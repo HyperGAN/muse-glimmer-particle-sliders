@@ -120,7 +120,11 @@ def sample(host, prompt, judge, path, strength=None):
         saved = read_json(path)
         if saved["prompt"] != prompt or saved["strength"] != strength:
             raise ValueError("Mismatched sample")
+        if (saved["finish_reason"] == "stop") != (saved["score"] is not None):
+            raise ValueError("Inconsistent stop reason and score")
         return saved
+    if host is None:
+        raise ValueError(f"Missing saved sample at {path}")
     strengths = {} if strength is None else {"probe": strength}
     reply = host.reply(prompt, strengths=strengths)
     score = None

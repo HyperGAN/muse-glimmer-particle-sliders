@@ -33,7 +33,7 @@ python research/export.py --snapshot "$SNAPSHOT" --out runs/kvothe
 muse-glimmer-vibe --snapshot "$SNAPSHOT" --prompt 'Why practice scales?' --adapter runs/kvothe/kvothe.safetensors --strength 1
 ```
 
-The offline export checks the selected file and recomputes held-out gains. It records the fitted dose in a new copy of the adapter, then checks that strength 0 and strength 1 reproduce the original control and selected answer exactly. It also compares a signed two-slider rack with its reloaded native merge. The second RAW is a numerical test input. Only the confirmed, calibrated slider and verification receipt are kept.
+The offline export verifies every planned checkpoint against its SHA-256 digest and frozen cohort. It rebuilds the entire ranking from saved replies and per-answer scores, including rejected settings, and recomputes held-out gains. It records the fitted dose in a new copy of the adapter, then checks that strength 0 and strength 1 reproduce the original control and selected answer exactly. It also compares a signed two-slider rack with its reloaded native merge. The second RAW is a numerical test input. Only the confirmed, calibrated slider and verification receipt are kept.
 
 ## Independent Studio demo
 

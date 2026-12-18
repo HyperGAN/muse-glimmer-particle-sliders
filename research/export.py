@@ -14,14 +14,38 @@ from muse_glimmer_sliders import MODEL
 from muse_glimmer_sliders.backend import TARGETS, identity
 
 if __package__:
-    from .compare import bind, choose, clear, intact, log, selected_file
+    from . import compare
 else:
-    from compare import bind, choose, clear, intact, log, selected_file
+    import compare
+
+
+def verify_search(root, plan):
+    """Reject missing trials, substituted weights or edited aggregate scores."""
+    off = compare.baseline(None, plan, "selection", root, None)
+    frozen = read_json(root / "frozen.json")
+    scores = []
+    for i, rates in enumerate(plan["rates"]):
+        directory = root / f"arm-{i}"
+        cases = []
+        for step in plan["checkpoints"]:
+            arm = directory / f"step-{step}"
+            binding = read_json(arm / "binding.json")
+            if binding["frozen"] != frozen:
+                raise ValueError("Mismatched frozen teachers")
+            config = {"arm": i, **rates, "updates": step, "sha256": binding["sha256"]}
+            compare.selected_file(root, plan, config)
+            for alpha in plan["strengths"]:
+                result = compare.evaluate(None, "selection", off, None, arm, alpha)
+                cases.append({**config, "alpha": alpha, **result})
+        if cases != read_json(directory / "scores.json"):
+            raise ValueError(f"Arm {i} scores differ from the complete planned sweep")
+        scores.extend(cases)
+    return scores
 
 
 def verify_choice(winner, confirmation, scores):
     if (
-        choose(scores) != winner
+        compare.choose(scores) != winner
         or confirmation.get("sha256") != winner["sha256"]
         or confirmation.get("replay") is not True
         or not confirmation.get("gain", 0)
@@ -54,7 +78,7 @@ def verify_panel(root, plan, winner, confirmation):
             any(
                 row["prompt"] != prompt
                 or row["finish_reason"] != "stop"
-                or not intact(row)
+                or not compare.intact(row)
                 for row in (off, on)
             )
             or off["strength"] is not None
@@ -85,7 +109,7 @@ def replay(host, prompt, slider, peer, union, expected):
         raise ValueError("Strength 0 or 1 differs from the selected RAW replay")
     host.load_adapter("b", peer)
     direct = check_reply(host, prompt, {"a": 1.0, "b": -0.25})
-    clear(host)
+    compare.clear(host)
     host.load_adapter("union", union)
     merged = check_reply(host, prompt, {"union": 1.0})
     if direct != merged:
@@ -100,21 +124,17 @@ def export(snapshot, root):
     plan = binding["plan"]
     winner = read_json(root / "selected.json")
     confirmation = read_json(root / "confirmed.json")
-    scores = [
-        row
-        for i in range(len(plan["rates"]))
-        for row in read_json(root / f"arm-{i}" / "scores.json")
-    ]
+    scores = verify_search(root, plan)
     fields = verify_choice(winner, confirmation, scores)
     verify_panel(root, plan, winner, confirmation)
-    raw = selected_file(root, plan, winner)
+    raw = compare.selected_file(root, plan, winner)
     # The second checkpoint is only a numerical probe. It is never published.
     other = next(
         row
         for row in scores
         if row["arm"] != winner["arm"] and row["updates"] == winner["updates"]
     )
-    ref = selected_file(root, plan, other)
+    ref = compare.selected_file(root, plan, other)
     baseline = read_json(root / "reload.json")
     expected = (baseline["0.0"], baseline[str(winner["alpha"])])
     out = root / "kvothe.safetensors"
@@ -132,7 +152,7 @@ def export(snapshot, root):
             or scores["ensemble_retention"] < 0.999999
         ):
             raise ValueError("Signed merge failed native branch verification")
-        log("merge", receipt["method"], scores["ensemble_retention"])
+        compare.log("merge", receipt["method"], scores["ensemble_retention"])
         with text_host(MODEL, snapshot, max_tokens=plan["max_tokens"]) as host:
             hashes = replay(host, plan["selection"][0], adapter, peer, union, expected)
         result = {
@@ -150,8 +170,8 @@ def export(snapshot, root):
                 raise ValueError("Existing export conflicts with the checked adapter")
         else:
             adapter.rename(out)
-        bind(root / "export.json", result)
-        log("verified calibrated export", result)
+        compare.bind(root / "export.json", result)
+        compare.log("verified calibrated export", result)
 
 
 def main():

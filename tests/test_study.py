@@ -113,6 +113,60 @@ def test_export_requires_a_confirmed_replay_and_same_raw_sweep():
         verify_choice(other, {**result, "sha256": "other"}, scores)
 
 
+def test_export_reconstructs_the_entire_sweep_without_running_a_model(tmp_path):
+    from research.export import verify_search
+
+    rates = {"generator_lr": 0.001, "critic_lr": 0.009}
+    plan = {
+        "selection": ["A"],
+        "rates": [rates],
+        "steps": 1,
+        "checkpoints": [1],
+        "strengths": [0.5, 1.0],
+    }
+    directory = tmp_path / "arm-0"
+    step = directory / "step-1"
+    frozen = {"sha256": "same"}
+    compare.write_json(tmp_path / "frozen.json", frozen)
+    directory.mkdir()
+    raw = directory / "trained.safetensors"
+    raw.write_bytes(b"checkpoint")
+    sha = compare.file_digest(raw)
+    compare.write_json(step / "binding.json", {"sha256": sha, "frozen": frozen})
+    common = {"arm": 0, "updates": 1, **rates, "sha256": sha}
+    scores = [
+        {**common, "alpha": 0.5, "gain": 0.5, "gains": [0.5]},
+        {**common, "alpha": 1.0, "gain": None, "reason": "length", "failed_at": 0},
+    ]
+    off = {
+        "prompt": "A",
+        "finish_reason": "stop",
+        "score": {"broken": 0.03, "effect": 0.25},
+        "strength": None,
+    }
+    on = {**off, "strength": 0.5, "score": {"broken": 0.03, "effect": 0.75}}
+    capped = {**off, "strength": 1.0, "score": None, "finish_reason": "length"}
+    compare.write_json(tmp_path / "selection" / "off" / "0.json", off)
+    compare.write_json(step / "selection" / "0.5" / "0.json", on)
+    cap = step / "selection" / "1.0" / "0.json"
+    compare.write_json(cap, capped)
+    for changed in (scores[:1], [{**scores[0], "gain": 1.0}, scores[1]]):
+        compare.write_json(directory / "scores.json", changed)
+        with pytest.raises(ValueError, match="planned sweep"):
+            verify_search(tmp_path, plan)
+    compare.write_json(directory / "scores.json", scores)
+    assert verify_search(tmp_path, plan) == scores
+    cap.unlink()
+    with pytest.raises(ValueError, match="Missing saved sample"):
+        verify_search(tmp_path, plan)
+    compare.write_json(cap, {**capped, "score": on["score"]})
+    with pytest.raises(ValueError, match="stop reason"):
+        verify_search(tmp_path, plan)
+    raw.write_bytes(b"another checkpoint")
+    with pytest.raises(ValueError, match="Selected file changed"):
+        verify_search(tmp_path, plan)
+
+
 def test_export_recomputes_each_confirmation_gain_from_complete_replies(tmp_path):
     from research.export import verify_panel
 
