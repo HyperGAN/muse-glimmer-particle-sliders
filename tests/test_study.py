@@ -44,3 +44,26 @@ def test_blind_paired_measurement_and_recovery(tmp_path):
         compare.evaluate(host, "selection", off, judge, tmp_path, 1.5)["gain"] is None
     )
     assert judge.measure.call_count == 1
+
+
+def test_capped_teachers_are_recorded_and_skipped_on_resume(tmp_path):
+    host = Mock()
+    host.reply.return_value = {
+        "text": "unfinished",
+        "tokens": [1],
+        "finish_reason": "length",
+    }
+    plan = {"train": ["test", "another"], "cues": ["cue"]}
+    judge = compare.StudyJudge(tmp_path, "test")
+    for _ in range(2):
+        with pytest.raises(RuntimeError, match="Not enough intact"):
+            compare.freeze(host, plan, tmp_path, judge)
+    assert host.reply.call_count == 2
+    assert "token limit" in compare.read_json(tmp_path / "teachers/01.json")["reason"]
+
+
+def test_missing_judge_reading_is_not_a_teacher_rejection(tmp_path, monkeypatch):
+    monkeypatch.setattr(compare.TextJudge, "measure", lambda *_: None)
+    judge = compare.StudyJudge(tmp_path, "test")
+    with pytest.raises(RuntimeError, match="Missing reading"):
+        judge.measure("test", {"text": "done", "finish_reason": "stop"})

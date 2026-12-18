@@ -14,9 +14,9 @@ description: Add or upgrade a model in HyperGAN Particle Sliders. Build its publ
 
 ## Tune before the demo
 
-Choose a visible effect with disjoint training, selection and confirmation prompts. Freeze matched neutral and cued teacher replies once. Compare generator and critic rates and an update budget on the same examples with a fixed seed, horizon and formulation. Record the exact recipe, output digests and resource use. Stop unstable arms. Rank the effect in complete, uncued ON and OFF outputs, report breakage and check task fidelity. Use loss and hidden-state probes for diagnosis. Reserve the untouched prompts for confirmation.
+Choose a visible effect with disjoint training, selection and confirmation prompts. Freeze matched neutral and cued teacher replies once. Compare generator and critic rates and an update budget on the same examples with a fixed seed, horizon and formulation. Record the exact recipe, output digests and resource use. Stop unstable arms. Rank the effect in complete, uncued ON and OFF outputs, report breakage and check task fidelity. Use loss and hidden-state probes for diagnosis. Reserve the untouched prompts for confirmation. The [Muse Glimmer 1.5 example](https://github.com/HyperGAN/muse-glimmer-particle-sliders/tree/main/research) includes a fixed text panel and reproducible CLI.
 
-Train the selected recipe on a useful demonstration through the intended demo account. Verify ownership and job completion, compare downloaded and reloaded artifacts, and check that zero restores baseline. A simulated run cannot qualify the native model. Confirm a visible effect on unseen prompts and keep failures in the record.
+Use a private staging instance or a restricted native worker to train a useful demonstration under the intended demo account while the public picker stays disabled. Transfer the selected training recipe. Let the demo calibrate its own strength. The raw dose from the screen and a calibrated export’s strength 1 can differ. Verify ownership and job completion, compare downloaded and reloaded artifacts, and check that zero restores baseline. A simulated run cannot qualify the native model. Confirm a visible effect on unseen prompts and keep failures in the record.
 
 ## Enable in Studio
 

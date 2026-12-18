@@ -45,6 +45,18 @@ def clear(host):
     torch.cuda.empty_cache()
 
 
+class StudyJudge(TextJudge):
+    """Do not score unfinished generations. Missing readings still stop the study."""
+
+    def measure(self, prompt, reply):
+        if reply.get("finish_reason") == "length":
+            return None
+        score = super().measure(prompt, reply)
+        if score is None:
+            raise RuntimeError("Missing reading. Check the judge before resuming.")
+        return score
+
+
 def freeze(host, plan, root, judge):
     """Use Vibe's admission thresholds on original, short, fixed tasks."""
     pairs = []
@@ -56,12 +68,11 @@ def freeze(host, plan, root, judge):
             log("collect", i + 1, prompt)
             options = [{"positive": cue, "explicit": cue} for cue in plan["cues"]]
             record = qualify_scene(host, judge, prompt, options, log)
-            if record["neutral_score"] is None or any(
-                trial["score"] is None for trial in record["candidates"]
-            ):
-                raise RuntimeError(
-                    "Missing teacher reading. Check the judge before resuming."
-                )
+            if record["neutral"] and record["neutral"].get("finish_reason") == "length":
+                record["reason"] = "Baseline reached the token limit"
+            for trial in record["candidates"]:
+                if trial["reply"] and trial["reply"].get("finish_reason") == "length":
+                    trial["reason"] = "Cued reply reached the token limit"
             write_json(path, record)
         if record["qualified"]:
             pairs.append(qualified_pair(record))
@@ -229,7 +240,7 @@ def selected_file(root, plan, winner):
 
 
 def run(host, plan, root):
-    judge = TextJudge(root, plan["effect"])
+    judge = StudyJudge(root, plan["effect"])
     off = baseline(host, plan, "selection", root, judge)
     rows = freeze(host, plan, root, judge)
     log("native rows", len(rows))
@@ -274,7 +285,7 @@ def run(host, plan, root):
 def confirm(host, plan, root):
     winner = read_json(root / "selected.json")
     path = selected_file(root, plan, winner)
-    judge = TextJudge(root, plan["effect"])
+    judge = StudyJudge(root, plan["effect"])
     verification = read_json(root / "reload.json")
     host.load_adapter("probe", path, calibrated=False)
     for alpha, expected in verification.items():
