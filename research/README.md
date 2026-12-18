@@ -32,3 +32,15 @@ muse-glimmer-vibe --snapshot "$SNAPSHOT" --prompt 'Why practice scales?' --adapt
 ```
 
 The offline export checks the selected file and recomputes held-out gains. It records the fitted dose in a new copy of the adapter, then checks that strength 0 and strength 1 reproduce the original control and selected answer exactly. It also compares a signed two-slider rack with its reloaded native merge. The second RAW is a numerical test input. Only the confirmed, calibrated slider and verification receipt are kept.
+
+## Independent Studio demo
+
+[The Last Lighthouse Keeper](keeper.json) is a separate style. Train it through the native Studio text workflow after the Kvothe screen. Use the selected learning rates, update count, horizon and seed. Collect new teachers and let Studio find the new slider's strength. Keep the six additional questions out of training and strength selection.
+
+Download the resulting native adapter and compare its checksum with the job artifact. With the same configured judge as the pilot, run the following in a new directory.
+
+```bash
+python research/check_demo.py --snapshot "$SNAPSHOT" --adapter "$ADAPTER" --out runs/keeper-check
+```
+
+The check requires an exact zero-strength replay on the first question, six complete matched pairs at the 4,096-token budget, mean effect gain of at least 0.20 and at least four individual gains of 0.10 or higher. Inspect the answers for relevance, coherence and repetition before enabling the model. The numerical rule alone does not establish that the slider still follows the user's request.

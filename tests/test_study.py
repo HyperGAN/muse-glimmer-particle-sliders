@@ -138,3 +138,19 @@ def test_export_recomputes_each_confirmation_gain_from_complete_replies(tmp_path
         compare.write_json(path, {**on, **edit})
         with pytest.raises(ValueError):
             verify_panel(tmp_path, plan, winner, confirmation)
+
+
+def test_demo_must_improve_multiple_new_prompts_without_breakage():
+    from particle_sliders_vibe.text_workflow import FULL_RANK
+
+    from research.check_demo import passes, validate_questions
+
+    plan = compare.read_json(Path(compare.__file__).with_name("keeper.json"))
+    validate_questions(plan)
+    for prompts in [[FULL_RANK[0]], ["HELLO.", "hello"]]:
+        with pytest.raises(ValueError, match="unique"):
+            validate_questions({**plan, "confirmation": prompts})
+    assert passes(plan, {"gain": 0.2, "gains": [0.3] * 4 + [0, 0]})
+    assert not passes(plan, {"gain": 0.5, "gains": [1.0] * 3 + [0, 0, 0]})
+    assert not passes(plan, {"gain": 0.15, "gains": [0.15] * 6})
+    assert not passes(plan, {"gain": None, "reason": "broken"})
