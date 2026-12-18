@@ -26,6 +26,8 @@ This checks the entry points, installed training defaults, target list and artif
 
 ## Tune before the demo
 
+Inspect native token boundaries before scoring. On chat models, test a second assistant message, a private recipient, and an incomplete channel transition. Show only the final answer to readers and judges. If the recipient can change mid-reply, stream counts until the answer is validated. Keep generated token IDs for exact replay. Rerun affected comparisons if decoding changes.
+
 Choose a visible effect with disjoint training, selection and confirmation prompts. Freeze matched neutral and cued teacher replies once. Compare generator and critic rates and an update budget on the same examples with a fixed seed, horizon and formulation. Record the exact recipe, output digests and resource use. Stop unstable arms. Rank the effect in complete, uncued ON and OFF outputs, report breakage and check task fidelity. Use loss and hidden-state probes for diagnosis. Reserve the untouched prompts for confirmation. The [Muse Glimmer 1.5 example](https://github.com/HyperGAN/muse-glimmer-particle-sliders/tree/main/research) includes a fixed text panel and reproducible CLI.
 
 Use a private staging instance or a restricted native worker to train a useful demonstration under the intended demo account while the public picker stays disabled. Transfer the selected training recipe. Let the demo calibrate its own strength. The raw dose from the screen and a calibrated export’s strength 1 can differ. Verify ownership and job completion, compare downloaded and reloaded artifacts, and check that zero restores baseline. A simulated run cannot qualify the native model. Confirm a visible effect on unseen prompts and keep failures in the record.

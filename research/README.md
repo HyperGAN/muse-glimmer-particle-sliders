@@ -9,6 +9,8 @@ The [fixed plan](kvothe.json) tests a first-person musician and arcanist voice o
 3. Select the largest positive mean ON minus OFF character score on four uncued questions. Break exact ties by fewer updates, lower dose, then earlier arm. Hidden-state diagnostics do not select a winner.
 4. Check all 208 output projections, reload and compare exact generated token digests including zero. In a fresh process, replay the selected adapter and test eight untouched questions. Require intact answers with positive average gain. Read the answers as well as the scores. The app's full-length demonstration trains separately and performs its own strength search.
 
+During the first arm, two replies exposed a second assistant message after an internal draft. The decoder now checks the native message boundary and shows only the final user-facing text. All 67 saved teacher responses (4,937 tokens) decoded identically under this change. We retained the frozen histories and the first fit, discarded the preliminary answer comparisons and restarted scoring from the controls. Every setting uses the same decoder. Token budgets and replay checks count the whole generated sequence.
+
 ## Run
 
 Install the product and verify the pinned checkpoint as in the [main guide](../README.md). Set `NANOGPT_API_KEY` for the shared judge. This experiment sends the synthetic prompts, requested effect and model replies to that provider. It writes local evidence and model files under the specified output directory. Use the same directory to resume after an interruption.

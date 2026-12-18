@@ -7,7 +7,7 @@ import torch
 from particle_slider_merging.task import merge
 from particle_sliders.calibration import calibrate, stamp
 from particle_sliders_vibe.text_backend import text_backend
-from particle_sliders_vibe.text_model import fit, freeze_rows, text_recipe
+from particle_sliders_vibe.text_model import TextModel, fit, freeze_rows, text_recipe
 from transformers import MuseGlimmerConfig, MuseGlimmerForConditionalGeneration
 
 from muse_glimmer_sliders import MODEL, main
@@ -17,6 +17,16 @@ from muse_glimmer_sliders.backend import BACKEND, TARGETS, MuseGlimmer, identity
 class Tokenizer:
     pad_token_id = 0
     eos_token_id = 2
+    all_special_ids = (0, 1, 2, 91, 92, 93)
+
+    def encode(self, text, *, add_special_tokens):
+        assert not add_special_tokens
+        assert text == "<|eom|><|start|>assistant to=user<|message|>"
+        return [91, 92, 8, 9, 93]
+
+    def decode(self, ids, *, skip_special_tokens):
+        assert skip_special_tokens
+        return "".join(chr(i) for i in ids)
 
     def apply_chat_template(self, messages, **kwargs):
         self.messages = messages
@@ -94,6 +104,26 @@ def test_answer_channel_and_budget(tiny):
     assert tiny.tokenizer.prefix.endswith("<|start|>assistant to=user<|message|>")
     with pytest.raises(ValueError, match="2048"):
         tiny.encode("x" * 2049)
+
+
+@pytest.mark.parametrize(
+    ("tokens", "answer"),
+    [
+        ([65, 2], "A"),
+        ([66, 91, 92, 8, 9, 93, 65, 2], "A"),
+        ([66, 91, 92, 8, 10, 93, 67, 91, 92, 8, 9, 93, 65, 2], "A"),
+        ([66, 91, 92, 8, 10, 93, 67, 2], ""),
+        ([66, 91, 92, 8, 9, 93, 65, 91, 2], ""),
+        ([66, 91, 92, 8, 9, 93, 2], ""),
+        ([66, 91, 92, 8], ""),
+    ],
+)
+def test_only_final_user_message_is_visible(tiny, monkeypatch, tokens, answer):
+    def generate(*_args, **_kwargs):
+        return {"tokens": tokens.copy(), "text": "A" if len(tokens) == 2 else "joined"}
+
+    monkeypatch.setattr(TextModel, "reply", generate)
+    assert tiny.reply("Hello") == {"tokens": tokens, "text": answer}
 
 
 def test_hidden_head_matches_native_forward(tiny):

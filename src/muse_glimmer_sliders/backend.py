@@ -15,6 +15,7 @@ TARGETS = tuple(
 # Keep prompt token IDs and teacher histories stable across days and replays.
 TEMPLATE_DATE = "2026-12-18"
 PROTOCOL = "muse-glimmer-1.5-answer-low-20261218-v1"
+ANSWER_HEADER = "<|start|>assistant to=user<|message|>"
 
 
 def identity():
@@ -42,8 +43,8 @@ class MuseGlimmer(TextModel):
         )
         if not prefix.endswith("<|start|>assistant"):
             raise ValueError("Unexpected Muse Glimmer 1.5 generation prompt")
-        # Prefill the final-answer recipient. Only answer tokens enter the
-        # matched histories and the visible text scored by Vibe.
+        # Prefill the final-answer recipient. The model can still emit a
+        # second message, so validate the recipient after generation too.
         ids = self.tokenizer(
             prefix + " to=user<|message|>",
             add_special_tokens=False,
@@ -52,6 +53,32 @@ class MuseGlimmer(TextModel):
         if ids.shape[1] > 2048:
             raise ValueError("Text prompt exceeds the 2048-token input budget")
         return ids.to(self.device)
+
+    def reply(self, prompt, **options):
+        reply = super().reply(prompt, **options)
+        # Keep the original tokens for native replay and matched histories.
+        # Decoding with skip_special_tokens alone joins internal messages to
+        # the answer, including their "assistant to=..." recipient headers.
+        tokens = reply["tokens"]
+        stops = self.model.generation_config.eos_token_id
+        stops = stops if isinstance(stops, (tuple, list)) else [stops]
+        body = tokens[:-1] if tokens and tokens[-1] in stops else tokens
+        special = set(self.tokenizer.all_special_ids)
+        end = next((i for i in reversed(range(len(body))) if body[i] in special), None)
+        if end is not None:
+            header = self.tokenizer.encode(
+                "<|eom|>" + ANSWER_HEADER, add_special_tokens=False
+            )
+            first = end + 1 - len(header)
+            # Reject unterminated internal channels and malformed transitions.
+            # Vibe treats an empty answer as broken and Studio drops it.
+            if first < 0 or body[first : end + 1] != header:
+                reply["text"] = ""
+            else:
+                reply["text"] = self.tokenizer.decode(
+                    body[end + 1 :], skip_special_tokens=True
+                ).strip()
+        return reply
 
 
 def load_model(snapshot):
