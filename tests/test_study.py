@@ -208,3 +208,53 @@ def test_demo_must_improve_multiple_new_prompts_without_breakage():
     assert not passes(plan, {"gain": 0.5, "gains": [1.0] * 3 + [0, 0, 0]})
     assert not passes(plan, {"gain": 0.15, "gains": [0.15] * 6})
     assert not passes(plan, {"gain": None, "reason": "broken"})
+
+
+def test_independent_longer_fit_keeps_the_cohort_and_replaces_the_holdout(tmp_path):
+    from research.prepare_refit import depth_plan, prepare
+
+    study = Path(compare.__file__).parent
+    plan = compare.read_json(study / "kvothe.json")
+    changes = compare.read_json(study / "kvothe-depth.json")
+    refit = depth_plan(plan, changes)
+    for key in ("seed", "effect", "selection", "train", "cues"):
+        assert refit[key] == plan[key]
+    assert refit["teacher_max_tokens"] == 192 and refit["max_tokens"] == 384
+    with pytest.raises(ValueError, match="fresh confirmation"):
+        depth_plan(plan, {**changes, "confirmation": [plan["confirmation"][0].upper()]})
+    with pytest.raises(ValueError, match="cannot change"):
+        depth_plan(plan, {**changes, "effect": "different"})
+
+    root = tmp_path / "depth"
+    binding = {"model": "bound model", "judge": "original judge", "plan": plan}
+    compare.write_json(tmp_path / "plan.json", binding)
+    pairs = []
+    for i, prompt in enumerate(plan["train"][: compare.TEACHER_TARGET]):
+        record = {
+            "qualified": True,
+            "prompt": prompt,
+            "neutral": {"text": "control"},
+            "candidates": [{"reply": {"text": "on"}, "cue": "cue", "explicit": "cue"}],
+            "selected_candidate": 0,
+        }
+        pairs.append(compare.qualified_pair(record))
+        compare.write_json(tmp_path / "teachers" / f"{i:02d}.json", record)
+    compare.write_json(tmp_path / "selected.json", {"never": "reuse"})
+    archive = tmp_path / "frozen.pt"
+    archive.write_bytes(b"frozen")
+    compare.write_json(
+        tmp_path / "frozen.json",
+        {"sha256": compare.file_digest(archive), "pairs": compare.digest(pairs)},
+    )
+    prepare(tmp_path, root, changes)
+    assert compare.read_json(root / "plan.json") == {**binding, "plan": refit}
+    assert not (root / "selected.json").exists()
+    assert (root / "teachers" / "00.json").is_file()
+    with pytest.raises(FileExistsError):
+        prepare(tmp_path, root, changes)
+    (tmp_path / "teachers" / "00.json").unlink()
+    with pytest.raises(ValueError, match="Incomplete"):
+        prepare(tmp_path, root, changes)
+    archive.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="cache changed"):
+        prepare(tmp_path, root, changes)

@@ -22,6 +22,20 @@ python research/compare.py --snapshot "$SNAPSHOT" --out runs/kvothe --confirm
 
 The selected file is a RAW checkpoint. Use the recorded raw `alpha` with a non-calibrated load. In Studio a calibrated export maps strength 1 to its own selected dose.
 
+### Longer fit if the short screen misses the character
+
+After the first rate pair, the best complete setting gained just 0.0125 on selection despite lower teacher KL. The [follow-up plan](kvothe-depth.json) was fixed before the remaining three arms finished and before opening any confirmation replies. Finish the original comparison first. Run the follow-up if there is no intact positive candidate or if the candidate fails to show a recognizable voice on the held-out questions. For this decision, look for a mean gain of 0.20 with at least four gains of 0.10 or more and inspect the actual replies for useful answers in character.
+
+The follow-up reuses the exact 16 admitted teacher pairs and matched positions, including their original 192-token budget. It tests two gentler generator rates over a 1,024-update schedule. It allows 384 tokens for evaluation to accommodate longer responses. It retains the four selection questions and uses eight **new** confirmation questions. Report the studies separately. The new answer budget makes direct comparisons between their scores unreliable.
+
+```bash
+python research/prepare_refit.py --source runs/kvothe --out runs/depth
+python research/compare.py --snapshot "$SNAPSHOT" --plan runs/depth/refit.json --out runs/depth
+python research/compare.py --snapshot "$SNAPSHOT" --plan runs/depth/refit.json --out runs/depth --confirm
+```
+
+For a successful longer fit, use `runs/depth` as the export directory in place of `runs/kvothe`.
+
 ### If the 24 training contexts run out
 
 The [supplementary panel](kvothe-reserve.json) adds 32 training tasks and two more specific Kvothe instructions. It was prepared after six original training contexts and before any fit. Use it only if fewer than 16 of the original 24 contexts qualify. Resume in the original directory with `--reserve research/kvothe-reserve.json`. The runner retains every admission and rejection, checks for overlapping prompts, locks the reserve on first use and stops at the first 16 admitted pairs. Unchanged admission thresholds, rates and selection and confirmation tasks apply. Report how many pairs came from each panel.

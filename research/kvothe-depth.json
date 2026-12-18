@@ -1,0 +1,21 @@
+{
+  "steps": 448,
+  "horizon": 1024,
+  "checkpoints": [112, 224, 336, 448],
+  "rates": [
+    {"generator_lr": 0.00075, "critic_lr": 0.009},
+    {"generator_lr": 0.0005, "critic_lr": 0.009}
+  ],
+  "strengths": [1.0, 0.5, 1.5, 2.0],
+  "max_tokens": 384,
+  "confirmation": [
+    "How could I win back a stranger's trust after giving bad directions? Keep it to two sentences.",
+    "What is a small luxury you'd miss on a long journey? Answer in two sentences.",
+    "An old rival has offered me a favor. Give me a two-sentence reply.",
+    "Why do some melodies stick in your head for days? Give a brief explanation.",
+    "Tell me about a time you learned more from failing than succeeding. Keep it brief.",
+    "How do you make a thin soup taste better? Use two sentences.",
+    "I have an hour to kill before the shops open. What would you do? Give a short answer.",
+    "In two sentences, explain the difference between courage and showing off."
+  ]
+}
