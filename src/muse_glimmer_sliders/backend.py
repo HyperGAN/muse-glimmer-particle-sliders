@@ -1,0 +1,115 @@
+"""Text-only, answer-channel binding for the frozen Muse Glimmer 1.5 tower."""
+
+import torch
+from particle_sliders_vibe.text_backend import TextBackend, TextGpuLimits, TextRecipe
+from particle_sliders_vibe.text_model import PROJECTIONS, TextModel
+
+from . import MODEL
+from .snapshot import INDEX, LOCK, REVISION, verify_snapshot
+
+TARGETS = tuple(
+    f"layers.{i}.self_attn.{projection}"
+    for i in range(52)
+    for projection in PROJECTIONS
+)
+# Keep prompt token IDs and teacher histories stable across days and replays.
+TEMPLATE_DATE = "2026-12-18"
+PROTOCOL = "muse-glimmer-1.5-answer-low-20261218-v1"
+
+
+def identity():
+    return {
+        "model": MODEL,
+        "revision": REVISION,
+        "config_sha256": LOCK["files"]["config.json"]["sha256"],
+        "weights_index_sha256": LOCK["files"][INDEX]["sha256"],
+        "protocol": PROTOCOL,
+        "precision": "nf4-bf16",
+    }
+
+
+class MuseGlimmer(TextModel):
+    keep_gpu_during_prompt_writing = True
+
+    def encode(self, prompt, cue=""):
+        content = f"{cue}\n\n{prompt}" if cue else prompt
+        prefix = self.tokenizer.apply_chat_template(
+            [{"role": "user", "content": content}],
+            tokenize=False,
+            add_generation_prompt=True,
+            current_date=TEMPLATE_DATE,
+            reasoning_effort="low",
+        )
+        if not prefix.endswith("<|start|>assistant"):
+            raise ValueError("Unexpected Muse Glimmer 1.5 generation prompt")
+        # Prefill the final-answer recipient. Only answer tokens enter the
+        # matched histories and the visible text scored by Vibe.
+        ids = self.tokenizer(
+            prefix + " to=user<|message|>",
+            add_special_tokens=False,
+            return_tensors="pt",
+        )["input_ids"]
+        if ids.shape[1] > 2048:
+            raise ValueError("Text prompt exceeds the 2048-token input budget")
+        return ids.to(self.device)
+
+
+def load_model(snapshot):
+    from transformers import (
+        AutoTokenizer,
+        BitsAndBytesConfig,
+        MuseGlimmerForConditionalGeneration,
+    )
+
+    snapshot = verify_snapshot(snapshot)
+    if torch.cuda.device_count() != 1 or not torch.cuda.is_bf16_supported():
+        raise ValueError("Select one BF16-capable CUDA GPU for Muse Glimmer 1.5")
+    tokenizer = AutoTokenizer.from_pretrained(snapshot, local_files_only=True)
+    model, loading = MuseGlimmerForConditionalGeneration.from_pretrained(
+        snapshot,
+        local_files_only=True,
+        use_safetensors=True,
+        device_map={"": 0},
+        dtype=torch.bfloat16,
+        attn_implementation="sdpa",
+        quantization_config=BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=torch.bfloat16,
+            bnb_4bit_quant_storage=torch.bfloat16,
+        ),
+        output_loading_info=True,
+    )
+    if any(
+        loading.get(name)
+        for name in ("missing_keys", "mismatched_keys", "error_msgs", "unexpected_keys")
+    ):
+        raise ValueError("Incompatible native Muse Glimmer 1.5 weights")
+    if any(p.device != torch.device("cuda:0") for p in model.parameters()):
+        raise ValueError("Muse Glimmer 1.5 must fit on the admitted GPU")
+    tower = model.model.language_model
+    if len(tower.layers) != 52 or tower.config.hidden_size != 6656:
+        raise ValueError("Unexpected Muse Glimmer 1.5 text tower")
+    for path in TARGETS:
+        projection = tower.get_submodule(path)
+        if not hasattr(projection, "in_features") or not hasattr(
+            projection, "out_features"
+        ):
+            raise ValueError(f"Missing native attention projection {path}")
+    return MuseGlimmer(model, tokenizer, tower, identity())
+
+
+BACKEND = TextBackend(
+    load=load_model,
+    recipe=TextRecipe(
+        steps=32, horizon=128, seed=7, generator_lr=0.001, critic_lr=0.018
+    ),
+    gpu_limits=TextGpuLimits(
+        max_gpu_gib=35, min_gpu_gib=26, max_rss_gib=78, load_headroom_gib=18
+    ),
+    targets=TARGETS,
+    formulation_targets=TARGETS,
+    writer_target="Meta Muse Glimmer 1.5 30B",
+    writer_model_env="MUSE_GLIMMER_15_PROMPT_MODEL",
+)

@@ -11,3 +11,38 @@ The [add-particle-slider-model skill](skills/add-particle-slider-model/SKILL.md)
 ## Status
 
 Native qualification is in progress. This repository does not include the base weights.
+
+## Install and check
+
+Use a fresh Python 3.12 environment on Linux with a BF16-capable NVIDIA GPU. The regular BF16 checkpoint takes about 60 GB on disk. The loader quantizes it on the selected device with bitsandbytes NF4 and BF16 compute. Keep at least 31 GiB free on one GPU for admission. This is a startup threshold, not a measured training peak.
+
+```bash
+uv venv --python 3.12
+source .venv/bin/activate
+uv pip install 'git+https://github.com/HyperGAN/muse-glimmer-particle-sliders.git@main'
+uv pip check
+export CUDA_VISIBLE_DEVICES=0
+export SNAPSHOT="$HOME/models/muse-glimmer-1.5-30b"
+hf download meta-models/Muse-Glimmer-1.5-30B --revision 4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa --local-dir "$SNAPSHOT"
+muse-glimmer-check "$SNAPSHOT" --recheck
+muse-glimmer-vibe --snapshot "$SNAPSHOT" --prompt 'Explain why a compass points north in two sentences.'
+```
+
+The first load checks SHA-256 digests for the metadata, tokenizer, template and twelve weight shards. Later loads recheck metadata and any changed shards. Use `--recheck` to force a full read. The digest cache is for trusted local storage. Use the original checkpoint folder without alternate tokenizers or weight files.
+
+## Train and replay
+
+```bash
+muse-glimmer-vibe --snapshot "$SNAPSHOT" --vibe 'A wry traveling musician who answers directly' --out runs/musician
+muse-glimmer-vibe --snapshot "$SNAPSHOT" --prompt 'What makes a good neighbor?' --adapter "$ADAPTER" --strength 1
+```
+
+Set `ADAPTER` to the exported native slider. The shared [Vibe workflow](https://github.com/HyperGAN/particle-sliders/tree/a4c21265c572ebd41314856df26dfe5f902203f8/packages/particle-sliders-vibe) uses a configured prompt writer and judge during training. Its default NanoGPT provider reads `NANOGPT_API_KEY` and receives the style, teaching prompts and replies. Generation with a downloaded snapshot runs locally. For calibrated exports, strength 1 uses the selected dose and 0 turns the slider off.
+
+The plugin registers the text and signed merge entry points under `muse-glimmer-1.5-30b`. It uses the 52 decoder layers' query, key, value and output projections. It pins the chat date for reproducible token histories and prefills the user-facing answer channel at low effort. Core owns the Joint2 rank-16 adapter, stock ParticleGAN 0.18.1 game and RAW weights. The package uses the 1.0 learning rates as starting candidates pending 1.5 measurements.
+
+## Test the installed package
+
+From a checkout, run `uv pip install '.[test]'` and `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 python -m pytest -q`. The tests use a tiny randomly initialized Glimmer with the shared trainer. They need no checkpoint or API credentials.
+
+The code is MIT licensed. See [Meta's license](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/LICENSE) for the model.

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muse-glimmer-particle-sliders"
+version = "0.1.0"
+description = "Text response particle sliders for Meta Muse Glimmer 1.5 30B"
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+license = "MIT"
+dependencies = [
+  "particle-sliders-vibe[text,glimmer] @ git+https://github.com/HyperGAN/particle-sliders.git@a4c21265c572ebd41314856df26dfe5f902203f8#subdirectory=packages/particle-sliders-vibe",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+muse-glimmer-vibe = "muse_glimmer_sliders:main"
+muse-glimmer-check = "muse_glimmer_sliders.snapshot:main"
+
+[project.entry-points."particle_sliders.text_vibe_backends"]
+"muse-glimmer-1.5-30b" = "muse_glimmer_sliders.backend:BACKEND"
+
+[project.entry-points."particle_sliders.merge_backends"]
+"muse-glimmer-1.5-30b" = "particle_sliders_vibe.text_merge:merge"
+
+[tool.setuptools.package-data]
+muse_glimmer_sliders = ["model-lock.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
