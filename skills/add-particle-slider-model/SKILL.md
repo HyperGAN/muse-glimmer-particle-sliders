@@ -8,9 +8,21 @@ description: Add or upgrade a model in HyperGAN Particle Sliders. Build its publ
 ## Establish the contract
 
 1. Verify the release and output modality with the model owner. Pin the exact checkpoint revision and inspect the architecture, tokenizer, chat format, precision and license. Give incompatible revisions distinct model IDs. Preserve older adapters and aliases.
-2. Check current HyperGAN repos and branches. Use the prevailing `<model>-particle-sliders` spelling for a new product unless directed otherwise. Check for an existing product before creating a public repo. Publish only when authorized. Commit and push working increments including the skill when requested. Keep weights, private app code, credentials and raw user data out of the public tree.
+2. Check current HyperGAN repos and branches. Use the prevailing `<model>-particle-sliders` spelling for a new product unless directed otherwise. Check for an existing product before creating a public repo. Publish only when authorized. Commit and push working increments including the skill when requested. Keep base weights, private app code, credentials and raw user data out of the public tree.
 3. Compare [Anima](https://github.com/HyperGAN/anima-particle-sliders) and a product of the same modality against the [shared packages](https://github.com/HyperGAN/particle-sliders/tree/develop/packages) pinned by the target app. Use the matching entry points. For text, register a `particle_sliders.text_vibe_backends` TextBackend, a compatible `particle_sliders.merge_backends` provider and a CLI delegating to `particle_sliders_vibe.text_cli`. Bind the actual projection names, recipe, resource limits and model identity. Leave shared training, calibration, serialization and merging in the shared libraries.
 4. Test an installed wheel. Check discovery, native conditioning, invalid snapshots and cross-model rejection. On real hardware compare baseline and zero strength, run an update, and reload the exported adapter in a fresh process. A CPU fixture verifies plumbing only.
+
+## Publish and check the product
+
+For an authorized public integration, create the new repository under the requested owner after checking for duplicates and inspecting at least two recent products. Publish the package and its tested install command together. Use the owner’s branch convention. HyperGAN products usually have a public `main` branch and a `develop` branch for release verification. Verify both refs in the new repository before depending on them. Pin the exact shared-library revision for every qualification run.
+
+For a text plugin, run the following from the installed skill directory using the worker environment. Supply the actual model ID and paths. Omit the catalog until staged and the artifact until trained.
+
+```sh
+python scripts/check_text_binding.py "$MODEL" --catalog "$STUDIO/models.json" --artifact "$SLIDER"
+```
+
+This checks the entry points, installed training defaults, target list and artifact header. Check `calibrated`, `alpha` and `confirmation` separately. A trainer can finish with confirmation still marked `not-run`. Always compare native replies and measure held-out prompts. Record the model revision and runtime in the run report.
 
 ## Tune before the demo
 
