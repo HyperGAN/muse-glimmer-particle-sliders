@@ -88,3 +88,53 @@ def test_fixed_reserve_is_disjoint_and_cannot_change_the_original_treatment(tmp_
         compare.write_json(other, {**reserve, **changes})
         with pytest.raises(ValueError, match="(?i)" + match):
             compare.validated_reserve(plan, other, tmp_path)
+
+
+def test_export_requires_a_confirmed_replay_and_same_raw_sweep():
+    from research.export import verify_choice
+
+    winner = {"alpha": 0.5, "gain": 0.2, "updates": 16, "arm": 2, "sha256": "selected"}
+    other = {**winner, "gain": 0.18, "sha256": "other", "arm": 0}
+    scores = [winner, other, {**winner, "gain": None, "alpha": 1.0}]
+    result = {"gain": 0.04, "replay": True, "sha256": "selected"}
+    fields = verify_choice(winner, result, scores)
+    assert fields["alpha"] == 0.5
+    assert fields["alpha_detail"]["sweep"] == [[0.5, 0.2], [1.0, None]]
+    assert fields["alpha_detail"]["confirmation"] == "passed"
+    for change in [
+        {"gain": None},
+        {"gain": -0.01},
+        {"replay": False},
+        {"sha256": "other"},
+    ]:
+        with pytest.raises(ValueError, match="confirmed"):
+            verify_choice(winner, {**result, **change}, scores)
+    with pytest.raises(ValueError, match="confirmed"):
+        verify_choice(other, {**result, "sha256": "other"}, scores)
+
+
+def test_export_recomputes_each_confirmation_gain_from_complete_replies(tmp_path):
+    from research.export import verify_panel
+
+    plan, winner = {"confirmation": ["A"]}, {"alpha": 0.5}
+    confirmation = {"gain": 0.5, "gains": [0.5]}
+    record = {
+        "prompt": "A",
+        "finish_reason": "stop",
+        "score": {"broken": 0.03, "effect": 0.25},
+        "strength": None,
+    }
+    on = {**record, "strength": 0.5, "score": {"broken": 0.03, "effect": 0.75}}
+    path = tmp_path / "confirmation" / "0.5" / "0.json"
+    compare.write_json(tmp_path / "confirmation" / "off" / "0.json", record)
+    compare.write_json(path, on)
+    verify_panel(tmp_path, plan, winner, confirmation)
+    for edit in (
+        {"finish_reason": "length"},
+        {"prompt": "B"},
+        {"strength": 0.25},
+        {"score": {"broken": 0, "effect": 0.5}},
+    ):
+        compare.write_json(path, {**on, **edit})
+        with pytest.raises(ValueError):
+            verify_panel(tmp_path, plan, winner, confirmation)
