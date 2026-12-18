@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add a Particle Slider Model"
+  short_description: "Integrate and test a model for Particle Sliders"
+  default_prompt: "Use $add-particle-slider-model to add a new model to Particle Sliders and qualify it for Studio."

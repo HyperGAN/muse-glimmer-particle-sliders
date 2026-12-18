@@ -1,0 +1,16 @@
+.babel-reports/
+.env*
+.venv*/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+runs/
+snapshots/
+*.safetensors
+*.pt
+*.bin
+*.gguf
