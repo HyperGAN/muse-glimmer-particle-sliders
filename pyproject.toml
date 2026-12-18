@@ -31,3 +31,4 @@ muse_glimmer_sliders = ["model-lock.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,21 @@
+# Kvothe learning-rate screen
+
+The [fixed plan](kvothe.json) tests a first-person musician and arcanist voice on original prompts. It uses no book passages. This is a small, single-seed experiment for this character. Keep the confirmation set separate from training, selection and any subsequent search.
+
+## Protocol
+
+1. Generate neutral answers and two cued answers on up to 24 fixed tasks. Keep the first 16 pairs admitted by the shared Vibe teacher checks. Freeze native responses at matched continuation positions once. Use the same examples, seed 7, stock Joint2 rank 16, batch 2, bank rate 0.03 and schedule horizon 128 for all four rate pairs.
+2. Inspect RAW updates 16, 32 and 64 at doses 1, 0.5 and 1.5. The shared Jev 1.14 judge sees the user request and answer without arm, dose or cue. A reply hitting the 192-token cap or judged broken makes the setting ineligible. Stop evaluating that setting at its first failure.
+3. Select the largest positive mean ON minus OFF character score on four uncued questions. Break exact ties by fewer updates, lower dose, then earlier arm. Hidden-state diagnostics do not select a winner.
+4. Check all 208 output projections, reload and compare exact generated token digests including zero. In a fresh process, replay the selected adapter and test eight untouched questions. Require intact answers with positive average gain. Read the answers as well as the scores. The app's full-length demonstration trains separately and performs its own strength search.
+
+## Run
+
+Install the product and verify the pinned checkpoint as in the [main guide](../README.md). Set `NANOGPT_API_KEY` for the shared judge. This experiment sends the synthetic prompts, requested effect and model replies to that provider. It writes local evidence and model files under the specified output directory. Use the same directory to resume after an interruption.
+
+```bash
+python research/compare.py --snapshot "$SNAPSHOT" --out runs/kvothe
+python research/compare.py --snapshot "$SNAPSHOT" --out runs/kvothe --confirm
+```
+
+The selected file is a RAW checkpoint. Use the recorded raw `alpha` with a non-calibrated load. In Studio a calibrated export maps strength 1 to its own selected dose.
