@@ -19,3 +19,7 @@ python research/compare.py --snapshot "$SNAPSHOT" --out runs/kvothe --confirm
 ```
 
 The selected file is a RAW checkpoint. Use the recorded raw `alpha` with a non-calibrated load. In Studio a calibrated export maps strength 1 to its own selected dose.
+
+### If the 24 training contexts run out
+
+The [supplementary panel](kvothe-reserve.json) adds 32 training tasks and two more specific Kvothe instructions. It was prepared after six original training contexts and before any fit. Use it only if fewer than 16 of the original 24 contexts qualify. Resume in the original directory with `--reserve research/kvothe-reserve.json`. The runner retains every admission and rejection, checks for overlapping prompts, locks the reserve on first use and stops at the first 16 admitted pairs. Unchanged admission thresholds, rates and selection and confirmation tasks apply. Report how many pairs came from each panel.

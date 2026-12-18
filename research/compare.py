@@ -57,16 +57,26 @@ class StudyJudge(TextJudge):
         return score
 
 
-def freeze(host, plan, root, judge):
+def training_tasks(plan, reserve=None):
+    """Exhaust the original panel before attempting any additional contexts."""
+    for panel in (plan, reserve):
+        if panel:
+            yield from ((prompt, panel["cues"]) for prompt in panel["train"])
+
+
+def freeze(host, plan, root, judge, reserve=None):
     """Use Vibe's admission thresholds on original, short, fixed tasks."""
     pairs = []
-    for i, prompt in enumerate(plan["train"]):
+    for i, (prompt, cues) in enumerate(training_tasks(plan, reserve)):
+        if i == len(plan["train"]):
+            bind(root / "reserve.json", reserve)
+            log("original panel exhausted", len(pairs), "admitted, using reserve")
         path = root / "teachers" / f"{i:02d}.json"
         if path.exists():
             record = read_json(path)
         else:
             log("collect", i + 1, prompt)
-            options = [{"positive": cue, "explicit": cue} for cue in plan["cues"]]
+            options = [{"positive": cue, "explicit": cue} for cue in cues]
             record = qualify_scene(host, judge, prompt, options, log)
             if record["neutral"] and record["neutral"].get("finish_reason") == "length":
                 record["reason"] = "Baseline reached the token limit"
@@ -239,10 +249,10 @@ def selected_file(root, plan, winner):
     return path
 
 
-def run(host, plan, root):
+def run(host, plan, root, reserve=None):
     judge = StudyJudge(root, plan["effect"])
     off = baseline(host, plan, "selection", root, judge)
-    rows = freeze(host, plan, root, judge)
+    rows = freeze(host, plan, root, judge, reserve)
     log("native rows", len(rows))
     scores = []
     for i in range(len(plan["rates"])):
@@ -332,15 +342,39 @@ def validate_plan(plan):
         raise ValueError("Use complete replies with a cap of 97 to 4096 tokens")
 
 
+def validated_reserve(plan, path, root):
+    saved = root / "reserve.json"
+    if path is None and not saved.is_file():
+        return None
+    reserve = read_json(path or saved)
+    if (
+        not isinstance(reserve, dict)
+        or set(reserve) != {"train", "cues"}
+        or not all(isinstance(v, list) for v in reserve.values())
+        or not reserve["train"]
+        or not reserve["cues"]
+        or not all(isinstance(c, str) and c.strip() for c in reserve["cues"])
+    ):
+        raise ValueError("A reserve can add only training prompts and cues")
+    validate_plan({**plan, "train": plan["train"] + reserve["train"]})
+    if saved.is_file() and read_json(saved) != reserve:
+        raise ValueError("Cannot change the bound teacher reserve")
+    return reserve
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--plan", type=Path, default=Path(__file__).with_name("kvothe.json"))
     p.add_argument("--snapshot", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--confirm", action="store_true")
+    p.add_argument(
+        "--reserve", type=Path, help="Additional fixed training tasks after exhaustion"
+    )
     args = p.parse_args()
     plan, root = read_json(args.plan), args.out
     validate_plan(plan)
+    reserve = validated_reserve(plan, args.reserve, root)
     if not os.getenv("NANOGPT_API_KEY"):
         p.error("Configure NANOGPT_API_KEY for the shared text judge")
     log("load", MODEL, "confirmation" if args.confirm else "search")
@@ -352,7 +386,10 @@ def main():
             round(torch.cuda.memory_allocated() / 2**30, 3),
         )
         bind(root / "plan.json", {"plan": plan, "model": host.identity, "judge": JEV})
-        (confirm if args.confirm else run)(host, plan, root)
+        if args.confirm:
+            confirm(host, plan, root)
+        else:
+            run(host, plan, root, reserve)
         stage = "confirmation" if args.confirm else "search"
         write_json(
             root / f"{stage}-memory.json",

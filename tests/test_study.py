@@ -67,3 +67,24 @@ def test_missing_judge_reading_is_not_a_teacher_rejection(tmp_path, monkeypatch)
     judge = compare.StudyJudge(tmp_path, "test")
     with pytest.raises(RuntimeError, match="Missing reading"):
         judge.measure("test", {"text": "done", "finish_reason": "stop"})
+
+
+def test_fixed_reserve_is_disjoint_and_cannot_change_the_original_treatment(tmp_path):
+    study = Path(compare.__file__).parent
+    plan = compare.read_json(study / "kvothe.json")
+    reserve = compare.validated_reserve(plan, study / "kvothe-reserve.json", tmp_path)
+    tasks = list(compare.training_tasks(plan, reserve))
+    assert tasks[:24] == list(compare.training_tasks(plan))
+    assert tasks[24] == (reserve["train"][0], reserve["cues"])
+    compare.bind(tmp_path / "reserve.json", reserve)
+    assert compare.validated_reserve(plan, None, tmp_path) == reserve
+    other = tmp_path / "changed.json"
+    for changes, match in [
+        ({"train": [plan["confirmation"][0]]}, "overlapping"),
+        ({"steps": 1}, "only training"),
+        ({"cues": "one"}, "only training"),
+        ({"cues": ["edit"]}, "cannot change"),
+    ]:
+        compare.write_json(other, {**reserve, **changes})
+        with pytest.raises(ValueError, match="(?i)" + match):
+            compare.validated_reserve(plan, other, tmp_path)
