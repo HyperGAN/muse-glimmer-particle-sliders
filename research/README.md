@@ -1,5 +1,7 @@
 # Kvothe learning-rate screen
 
+The original Kvothe screens and v20 checkpoint comparison used ParticleGAN 0.18.1. Reproduce them from the [pinned v20 checkout](https://github.com/HyperGAN/muse-glimmer-particle-sliders/tree/d47d45715990ea690b67713dc98109b0dbe2ded6) in a separate environment. Fresh fits on the current branch use 0.19.0 and `unified_v21`. Start each comparison in a new output directory and keep the original receipts.
+
 The [fixed plan](kvothe.json) tests a first-person musician and arcanist voice on original prompts. It uses no book passages. This is a small, single-seed experiment for this character. Keep the confirmation set separate from training, selection and any subsequent search.
 
 See the [native results](RESULTS.md) for the complete table, including rejected settings.

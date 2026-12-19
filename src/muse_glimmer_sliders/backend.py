@@ -34,6 +34,25 @@ class MuseGlimmer(TextModel):
     # Vibe can try another teaching cue or a reserve control without scoring a prefix.
     skip_capped_candidates = True
 
+    def accepts_raw_identity(self, meta):
+        # A portable v20 RAW can be replayed by v21. Require the recorded
+        # preset to match its own geometry, never the reader's new default.
+        # The shared reader checks the complete versioned geometry and the
+        # weight policy as well. A signed union has no top-level game stamp.
+        from particle_sliders_vibe.text_merge import UNION_FORMAT
+        from particle_sliders_vibe.text_model import PROFILE
+
+        if not super().accepts_raw_identity(meta) or meta.get("formulation") != PROFILE:
+            return False
+        if meta.get("format") == UNION_FORMAT:
+            return True
+        geometry = meta.get("geometry")
+        return (
+            isinstance(geometry, dict)
+            and bool(meta.get("preset"))
+            and meta["preset"] == geometry.get("preset")
+        )
+
     def encode(self, prompt, cue=""):
         content = f"{cue}\n\n{prompt}" if cue else prompt
         prefix = self.tokenizer.apply_chat_template(

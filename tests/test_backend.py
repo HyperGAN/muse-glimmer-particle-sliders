@@ -1,5 +1,6 @@
 """Exercise the installed plugin with a small, randomly initialized Glimmer."""
 
+import json
 from importlib.metadata import entry_points, version
 
 import pytest
@@ -8,6 +9,7 @@ from particle_slider_merging.task import merge
 from particle_sliders.calibration import calibrate, stamp
 from particle_sliders_vibe.text_backend import text_backend
 from particle_sliders_vibe.text_model import TextModel, fit, freeze_rows, text_recipe
+from safetensors.torch import load_file, save_file
 
 from muse_glimmer_sliders import MODEL, main
 from muse_glimmer_sliders.backend import BACKEND, TARGETS
@@ -139,12 +141,28 @@ def test_stock_fit_reload_and_zero(tiny, tmp_path):
         ("0.18.1", "unified_v20"),
         ("0.19.0", "unified_v21"),
     }
+    assert meta["geometry"]["preset"] == meta["preset"]
+    assert meta["geometry"]["rank"] == 16
+    assert meta["geometry"]["critic"] == "joint2"
+    assert meta["geometry"]["shared_net"]
+    assert meta["geometry"]["shared_cloud"]
+    assert meta["engine"]["pg_version"] == meta["particlegan"]
+    assert meta["ema_decay"] is None
     assert meta["targets"] == list(TARGETS[:8])
     assert not any(p.requires_grad for p in tiny.model.parameters())
     with tiny.mixer.scales({"training": 1.0}):
         on = tiny.response(ids).detach()
     assert torch.isfinite(on).all() and not torch.equal(on, off)
     tiny.mixer.close()
+    invalid = tmp_path / "mislabeled.safetensors"
+    save_file(
+        load_file(path),
+        invalid,
+        metadata={"text_vibe": json.dumps({**meta, "preset": "wrong"})},
+    )
+    with pytest.raises(ValueError, match="Incompatible"):
+        tiny.load_adapter("test", invalid, calibrated=False)
+    assert not tiny.mixer.adapters
     tiny.identity["model"] = "glimmer"
     with pytest.raises(ValueError, match="Incompatible"):
         tiny.load_adapter("test", path, calibrated=False)
