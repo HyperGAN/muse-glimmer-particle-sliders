@@ -1,6 +1,6 @@
 # Numerical response sessions
 
-Use the [text plugin](README.md) to train a voice from a phrase, run a chat prompt or merge sliders. This additional interface is for comparing the decoder's final hidden vector, saving optimizer state and resuming a fit. It follows the shared [response session](https://github.com/HyperGAN/particle-sliders/blob/a4c21265c572ebd41314856df26dfe5f902203f8/packages/particle-sliders-core/src/particle_sliders/response.py) and [native inference](https://github.com/HyperGAN/particle-sliders/blob/a4c21265c572ebd41314856df26dfe5f902203f8/packages/particle-sliders-core/NATIVE-INFERENCE.md) contracts.
+Use the [text plugin](README.md) to train a voice from a phrase, run a chat prompt or merge sliders. This additional interface is for comparing the decoder's final hidden vector, saving optimizer state and resuming a fit. It follows the shared [response session](https://github.com/HyperGAN/particle-sliders/blob/eeace85966813f29e3db5fb34c567d69b0e12c35/packages/particle-sliders-core/src/particle_sliders/response.py) and [native inference](https://github.com/HyperGAN/particle-sliders/blob/eeace85966813f29e3db5fb34c567d69b0e12c35/packages/particle-sliders-core/NATIVE-INFERENCE.md) contracts.
 
 The package registers `muse-glimmer-1.5-30b` with four Particle Sliders entry points.
 

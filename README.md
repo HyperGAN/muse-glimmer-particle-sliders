@@ -37,7 +37,9 @@ muse-glimmer-vibe --snapshot "$SNAPSHOT" --vibe 'A wry traveling musician who an
 muse-glimmer-vibe --snapshot "$SNAPSHOT" --prompt 'What makes a good neighbor?' --adapter "$ADAPTER" --strength 1
 ```
 
-Set `ADAPTER` to the exported native slider. The shared [Vibe workflow](https://github.com/HyperGAN/particle-sliders/tree/a4c21265c572ebd41314856df26dfe5f902203f8/packages/particle-sliders-vibe) uses a configured prompt writer and judge during training. Its default NanoGPT provider reads `NANOGPT_API_KEY` and receives the style, teaching prompts and replies. Generation with a downloaded snapshot runs locally. For calibrated exports, strength 1 uses the selected dose and 0 turns the slider off.
+Set `ADAPTER` to the exported native slider. The shared [Vibe workflow](https://github.com/HyperGAN/particle-sliders/tree/eeace85966813f29e3db5fb34c567d69b0e12c35/packages/particle-sliders-vibe) uses a configured prompt writer and judge during training. Its default NanoGPT provider reads `NANOGPT_API_KEY` and receives the style, teaching prompts and replies. Generation with a downloaded snapshot runs locally. For calibrated exports, strength 1 uses the selected dose and 0 turns the slider off.
+
+Studio keeps complete answers for training and scoring. If Muse exhausts its 4,096-token budget on a teaching reply, Vibe keeps a record of the attempt and tries another candidate. A truncated control uses a reserve question. A capped reply cannot earn a score or become a training pair. On a stopped Studio job with saved teaching progress, choose **Continue from saved progress** to retain accepted pairs and request new prompts for the remaining slots.
 
 The plugin registers the text and signed merge entry points under `muse-glimmer-1.5-30b`. It uses the 52 decoder layers' query, key, value and output projections. It pins the chat date for reproducible token histories and prefills the user-facing answer channel at low effort. Core owns the Joint2 rank-16 adapter, stock ParticleGAN 0.18.1 game and RAW weights. The 1.5 defaults use those two measured rates with seed 7 and a 1,024-update schedule. Each new style gets its own strength search.
 

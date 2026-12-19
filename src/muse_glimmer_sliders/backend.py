@@ -31,6 +31,8 @@ def identity():
 
 class MuseGlimmer(TextModel):
     keep_gpu_during_prompt_writing = True
+    # Vibe can try another teaching cue or a reserve control without scoring a prefix.
+    skip_capped_candidates = True
 
     def encode(self, prompt, cue=""):
         content = f"{cue}\n\n{prompt}" if cue else prompt

@@ -81,6 +81,21 @@ def test_truncation_keeps_the_stop_reason_and_no_partial_answer(tiny, monkeypatc
     }
 
 
+def test_training_skips_truncated_candidates_before_judging(tiny, tmp_path):
+    from unittest.mock import Mock
+
+    from particle_sliders_vibe import text_workflow as flow
+
+    capped = {"tokens": [65] * 4096, "text": "", "finish_reason": "length"}
+    judge = flow.TextJudge(tmp_path, "a musician")
+    judge.reader = Mock()
+    saved, score, reason = flow.measured_reply(tiny, judge, "A story", saved_reply=capped)
+    assert saved == capped and score is None and "token limit" in reason
+    with pytest.raises(ValueError, match="token limit"):
+        judge.measure("A story", capped)
+    judge.reader.decide.assert_not_called()
+
+
 def test_hidden_head_matches_native_forward(tiny):
     ids = tiny.encode("A small test.")
     with torch.no_grad():
