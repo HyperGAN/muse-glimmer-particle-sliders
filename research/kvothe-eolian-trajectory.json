@@ -1,0 +1,108 @@
+{
+  "plan": "kvothe-eolian.json",
+  "selection": "kvothe.json",
+  "max_tokens": 384,
+  "judge": "typesafe/jev-1.14",
+  "matched_teachers": 16,
+  "original_rows": 96,
+  "onset_rows": 160,
+  "fit": {
+    "steps": 336,
+    "horizon": 1024,
+    "seed": 7,
+    "generator_lr": 0.00075,
+    "critic_lr": 0.009
+  },
+  "screen": [
+    {
+      "policy": "original",
+      "raw_strength": 0.875,
+      "mean_gain": -0.00125,
+      "question_gains": [
+        -0.0025,
+        0.0,
+        0.0,
+        -0.0025
+      ]
+    },
+    {
+      "policy": "original",
+      "raw_strength": 1.0,
+      "mean_gain": -0.000625,
+      "question_gains": [
+        -0.0025,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "policy": "original",
+      "raw_strength": 1.25,
+      "mean_gain": 0.000625,
+      "question_gains": [
+        0.0025,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "policy": "original",
+      "raw_strength": 1.5,
+      "mean_gain": null,
+      "failed_question": 2,
+      "reason": "broken"
+    },
+    {
+      "policy": "original",
+      "raw_strength": 2.0,
+      "mean_gain": null,
+      "failed_question": 1,
+      "reason": "broken"
+    },
+    {
+      "policy": "onset",
+      "raw_strength": 0.875,
+      "mean_gain": 0.0525,
+      "question_gains": [
+        0.2025,
+        0.0075,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "policy": "onset",
+      "raw_strength": 1.0,
+      "mean_gain": 0.05375,
+      "question_gains": [
+        0.2075,
+        0.0075,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "policy": "onset",
+      "raw_strength": 1.25,
+      "mean_gain": null,
+      "failed_question": 2,
+      "reason": "broken"
+    },
+    {
+      "policy": "onset",
+      "raw_strength": 1.5,
+      "mean_gain": null,
+      "failed_question": 2,
+      "reason": "broken"
+    },
+    {
+      "policy": "onset",
+      "raw_strength": 2.0,
+      "mean_gain": null,
+      "failed_question": 2,
+      "reason": "broken"
+    }
+  ]
+}

@@ -117,3 +117,19 @@ about a street performer. There is no valid eight-question mean. This
 failure cannot be attributed to the slider, since the control ran with
 no slider loaded. The [next plan](kvothe-eolian.json) keeps the fitting
 recipe and asks Kvothe to draw on a more specific musical memory.
+
+## Kvothe at the Eolian, opening-token comparison
+
+All 16 admitted teaching requests asked for invitations. The two conditions often began with the same first word before diverging. The stock target rows did not observe that next decision. We [refit on the same 16 pairs](trajectory.py), including the first few words of each teacher reply and retaining both endings. This increased the row count from 96 to 160. Both fits used the same 336 updates, seed and rates.
+
+The [four-question development screen](kvothe-eolian-trajectory.json) used the pilot selection questions and a 384-token limit. It was separate from Studio's strength search and the full demo test.
+
+| Raw strength | Original | Opening histories |
+|---:|---:|---:|
+| 0.875 | −0.00125 | +0.05250 |
+| 1 | −0.000625 | +0.05375 |
+| 1.25 | +0.000625 | Broken Q2 |
+| 1.5 | Broken Q2 | Broken Q2 |
+| 2 | Broken Q1 | Broken Q2 |
+
+At strength 1, the refit turned the painting question into a first-person story. That single question supplied 0.2075 of the 0.215 total gain. Two questions showed no gain at all. The refit remains a research artifact. The [road trial](kvothe-road.json) keeps the original sampling policy and broadens the range of teaching requests.
