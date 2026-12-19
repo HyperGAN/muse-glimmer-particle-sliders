@@ -1,6 +1,7 @@
 """Test resumed core training and independent numerical replay on the short screen."""
 
 import argparse
+import os
 from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
@@ -106,8 +107,41 @@ def check_weights(network, ref):
     return len(network)
 
 
+def control(snapshot, root):
+    """Run the original Vibe trainer with a deterministic backward pass."""
+    if (root / "step-one.pt").exists() or (root / "control.json").exists():
+        raise ValueError("Select a new directory before changing the reference")
+    ref = read_json(root / "reference.json")
+    if file_digest(Path(ref["raw"])) != ref["sha256"]:
+        raise ValueError("Reference Vibe checkpoint changed")
+    rows = native._rows({"frozen_source": root / "source", "vibe": ref["vibe"]})
+    raw = root / "control" / "vibe.safetensors"
+    raw.parent.mkdir(exist_ok=True)
+    with native.text_host(native.MODEL, snapshot) as host:
+        compare.fit(
+            host,
+            rows,
+            raw,
+            progress=lambda step, total: compare.log("control", step, total),
+            **ref["recipe"],
+        )
+    write_json(
+        root / "control.json",
+        {
+            "reference_sha256": file_digest(root / "reference.json"),
+            "sha256": file_digest(raw),
+        },
+    )
+
+
 def train(snapshot, root, resume):
     ref = read_json(root / "reference.json")
+    controlled = (root / "control.json").exists()
+    if controlled:
+        record = read_json(root / "control.json")
+        if file_digest(root / "reference.json") != record["reference_sha256"]:
+            raise ValueError("The original study reference changed")
+        ref.update(raw=root / "control" / "vibe.safetensors", sha256=record["sha256"])
     recipe = TextRecipe(**ref["recipe"])
     config = native.response_config(
         snapshot,
@@ -132,9 +166,14 @@ def train(snapshot, root, resume):
             first = fingerprint(run.evaluate(index=0, strength=1))
             if first == off:
                 raise ValueError("First update did not change the response")
-            write_json(root / "first.json", {"off": off, "first": first})
+            write_json(
+                root / "first.json",
+                {"off": off, "first": first, "raw_sha256": ref["sha256"]},
+            )
         return
     previous = read_json(root / "first.json")
+    if previous["raw_sha256"] != ref["sha256"]:
+        raise ValueError("The chosen Vibe control changed after the first step")
     with open_response(config, resume=checkpoint) as run:
         if (
             run.game.completed_steps != 1
@@ -159,6 +198,7 @@ def train(snapshot, root, resume):
                 "export_sha256": file_digest(export),
                 "matching_tensors": measured,
                 "updates": recipe.steps,
+                "deterministic_control": controlled,
             },
         )
         compare.log("Matched Vibe RAW tensors", measured)
@@ -189,7 +229,9 @@ def replay(snapshot, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["prepare", "first", "resume", "replay"])
+    parser.add_argument(
+        "phase", choices=["prepare", "control", "first", "resume", "replay"]
+    )
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--study", type=Path)
     parser.add_argument("--snapshot", type=Path)
@@ -198,8 +240,19 @@ def main():
         if not a.study:
             parser.error("prepare requires --study")
         prepare(a.study, a.out)
-    elif not a.snapshot:
+        return
+    if not a.snapshot:
         parser.error("GPU phases require --snapshot")
+    deterministic = (
+        read_json(a.out / "resumed.json").get("deterministic_control", False)
+        if a.phase == "replay"
+        else a.phase == "control" or (a.out / "control.json").exists()
+    )
+    if deterministic:
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        torch.use_deterministic_algorithms(True)
+    if a.phase == "control":
+        control(a.snapshot, a.out)
     elif a.phase == "replay":
         replay(a.snapshot, a.out)
     else:

@@ -148,7 +148,10 @@ def test_invalid_frozen_source_rejected_before_acquiring_device(
     assert not host.mixer.handles
 
 
-def test_replay_study_needs_only_the_export_and_saved_vectors(cpu_runtime, tmp_path):
+@pytest.mark.parametrize("fresh_control", [False, True])
+def test_replay_study_needs_only_the_export_and_saved_vectors(
+    cpu_runtime, tmp_path, fresh_control
+):
     from particle_sliders_vibe import read_json
 
     from research import check_response
@@ -165,6 +168,14 @@ def test_replay_study_needs_only_the_export_and_saved_vectors(cpu_runtime, tmp_p
         "prompt": "Task 0",
     }
     write_json(tmp_path / "reference.json", ref)
+    if fresh_control:
+        check_response.control(tmp_path, tmp_path)
+        with pytest.raises(ValueError, match="new directory"):
+            check_response.control(tmp_path, tmp_path)
+        write_json(tmp_path / "reference.json", {**ref, "vibe": "different"})
+        with pytest.raises(ValueError, match="study reference"):
+            check_response.train(tmp_path, tmp_path, False)
+        write_json(tmp_path / "reference.json", ref)
     check_response.train(tmp_path, tmp_path, False)
     check_response.train(tmp_path, tmp_path, True)
     weights = load_file(raw)
@@ -180,6 +191,7 @@ def test_replay_study_needs_only_the_export_and_saved_vectors(cpu_runtime, tmp_p
         (tmp_path / name).rename(isolated / name)
     check_response.replay(tmp_path, isolated)
     proof = read_json(isolated / "proof.json")
+    assert proof["deterministic_control"] is fresh_control
     assert proof["matching_tensors"] == len(weights)
     assert proof["on"] != proof["off"] and proof["replay"]
     (isolated / "response.pt").write_bytes(b"altered")
