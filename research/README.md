@@ -53,16 +53,18 @@ muse-glimmer-vibe --snapshot "$SNAPSHOT" --prompt 'Why practice scales?' --adapt
 
 The offline export verifies every planned checkpoint against its SHA-256 digest and frozen cohort. It rebuilds the entire ranking from saved replies and per-answer scores, including rejected settings, and recomputes held-out gains. It records the fitted dose in a new copy of the adapter, then checks that strength 0 and strength 1 reproduce the original control and selected answer exactly. It also compares a signed two-slider rack with its reloaded native merge. The second RAW is a numerical test input. Only the confirmed, calibrated slider and verification receipt are kept.
 
-## Independent Studio demo
+## Kvothe in Studio
 
-[The Last Lighthouse Keeper](keeper.json) is a separate style. Train it through the native Studio text workflow after the Kvothe screen. Use the selected learning rates, update count, horizon and seed. Collect new teachers and let Studio find the new slider's strength. Keep the six additional questions out of training and strength selection.
+The first studies use the shared trainer directly. For the [Studio run](kvothe-studio.json), create a private **Kvothe** slider through the real text training form under the demo account. Supply the effect from that file and the winning rates, steps, horizon and seed. Studio collects a fresh set of teachers and searches for a strength. Use the training page to check the teaching examples, fit progress, selected strength and comparison replies. Confirm that the job used live compute. A checkpoint import does not create a training run.
+
+Keep the eight new questions out of training and selection. The earlier [Lighthouse Keeper plan](keeper.json) was superseded before any training. The Studio demo uses the same character as the initial experiments so its native workflow can be compared with the pilot.
 
 Download the resulting native adapter and compare its checksum with the job artifact. When you have the original Studio fit directory, set `FIT` to it. The check verifies the publication and the raw and frozen file digests. It also rejects any confirmation question seen in a teacher attempt, even a rejected one, or in strength selection. With the same configured judge as the pilot, run the following in a new directory.
 
 ```bash
-python research/check_demo.py --snapshot "$SNAPSHOT" --adapter "$ADAPTER" --fit "$FIT" --out runs/keeper-check
+python research/check_demo.py --snapshot "$SNAPSHOT" --adapter "$ADAPTER" --fit "$FIT" --out runs/kvothe-studio-check
 ```
 
 For a downloaded adapter alone, omit `--fit`. This skips the checks against the original job.
 
-The check requires an exact zero-strength replay on the first question, six complete matched pairs at the 4,096-token budget, mean effect gain of at least 0.20 and at least four individual gains of 0.10 or higher. Inspect the answers for relevance, coherence and repetition before enabling the model. The numerical rule alone does not establish that the slider still follows the user's request.
+The check requires an exact zero-strength replay on the first question, eight complete matched pairs at the 4,096-token budget, mean effect gain of at least 0.20 and at least four individual gains of 0.10 or higher. Inspect the answers for relevance, coherence and repetition before enabling the model. The numerical rule alone does not establish that the slider still follows the user's request.

@@ -208,14 +208,26 @@ def test_demo_must_improve_multiple_new_prompts_without_breakage():
 
     from research.check_demo import passes, validate_questions
 
-    plan = compare.read_json(Path(compare.__file__).with_name("keeper.json"))
+    plan = compare.read_json(Path(compare.__file__).with_name("kvothe-studio.json"))
     validate_questions(plan)
+    assert len(plan["confirmation"]) == 8
+    folder = Path(compare.__file__).parent
+    for file in ("kvothe.json", "kvothe-depth.json", "kvothe-reserve.json"):
+        previous = compare.read_json(folder / file)
+        validate_questions(
+            plan,
+            [
+                q
+                for name in ("train", "selection", "confirmation")
+                for q in previous.get(name, [])
+            ],
+        )
     for prompts in [[FULL_RANK[0]], ["HELLO.", "hello"]]:
         with pytest.raises(ValueError, match="unique"):
             validate_questions({**plan, "confirmation": prompts})
-    assert passes(plan, {"gain": 0.2, "gains": [0.3] * 4 + [0, 0]})
-    assert not passes(plan, {"gain": 0.5, "gains": [1.0] * 3 + [0, 0, 0]})
-    assert not passes(plan, {"gain": 0.15, "gains": [0.15] * 6})
+    assert passes(plan, {"gain": 0.2, "gains": [0.4] * 4 + [0] * 4})
+    assert not passes(plan, {"gain": 0.375, "gains": [1.0] * 3 + [0] * 5})
+    assert not passes(plan, {"gain": 0.15, "gains": [0.15] * 8})
     assert not passes(plan, {"gain": None, "reason": "broken"})
 
 
@@ -276,7 +288,7 @@ def test_download_bound_to_studio_fit_and_every_teacher_attempt(tmp_path):
     from muse_glimmer_sliders.backend import identity
     from research.check_demo import verify_publication
 
-    plan = compare.read_json(Path(compare.__file__).with_name("keeper.json"))
+    plan = compare.read_json(Path(compare.__file__).with_name("kvothe-studio.json"))
     size = plan["max_tokens"]
     path = tmp_path / "download.safetensors"
     path.write_bytes(b"fixture")

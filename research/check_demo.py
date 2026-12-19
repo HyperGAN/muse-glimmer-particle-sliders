@@ -121,7 +121,7 @@ def main():
     parser.add_argument("--fit", type=Path, help="Original Studio fit directory")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
-        "--plan", type=Path, default=Path(__file__).with_name("keeper.json")
+        "--plan", type=Path, default=Path(__file__).with_name("kvothe-studio.json")
     )
     args = parser.parse_args()
     plan = read_json(args.plan)
