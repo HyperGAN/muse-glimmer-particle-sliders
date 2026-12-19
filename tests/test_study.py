@@ -230,11 +230,12 @@ def test_demo_uses_the_selected_fit_and_calibrates_its_own_strength():
             verify_recipe(plan, {**record, "rates": {**record["rates"], key: 0.1}})
 
 
-def test_eolian_follow_up_keeps_the_recipe_and_rule_with_fresh_questions():
+@pytest.mark.parametrize("file", ["kvothe-eolian.json", "kvothe-road.json"])
+def test_follow_up_keeps_the_recipe_and_rule_with_fresh_questions(file):
     from research.check_demo import validate_questions, verify_recipe
 
     root = Path(compare.__file__).parent
-    plan = compare.read_json(root / "kvothe-eolian.json")
+    plan = compare.read_json(root / file)
     first = compare.read_json(root / "kvothe-studio.json")
     verify_recipe(plan, selected_fit())
     for key in ("minimum_mean_gain", "minimum_improved", "improved_gain", "max_tokens"):
@@ -242,6 +243,14 @@ def test_eolian_follow_up_keeps_the_recipe_and_rule_with_fresh_questions():
     assert len(plan["confirmation"]) == len(first["confirmation"]) == 8
     assert "Kvothe" in plan["effect"] and plan["effect"] != first["effect"]
     seen = list(first["confirmation"])
+    if file == "kvothe-road.json":
+        seen.extend(compare.read_json(root / "kvothe-eolian.json")["confirmation"])
+        assert set(plan["templates"]) == {"writer_system"}
+        assert plan["templates"]["writer_system"].startswith("{{default}}")
+        assert all(
+            "Kvothe" not in question and "lute" not in question
+            for question in plan["confirmation"]
+        )
     for name in ("kvothe.json", "kvothe-depth.json", "kvothe-reserve.json"):
         previous = compare.read_json(root / name)
         for panel in ("train", "selection", "confirmation"):

@@ -88,3 +88,9 @@ python research/trajectory.py --snapshot "$SNAPSHOT" --fit "$FIT" --out runs/ope
 ```
 
 Run in a new private directory with the judge configured. Use an original Studio fit with its complete receipts. The diagnostic reads it without updating the app or any of the source files. It scores raw strengths 0.875, 1, 1.25, 1.5 and 2 on the pilot's four short selection questions with a 384-token limit. A cap or broken answer disqualifies the setting. These are development questions. A promising result still needs fresh training in Studio and the separate full-length demo test.
+
+## Vary the teaching questions
+
+[The road plan](kvothe-road.json) keeps the same fit and grading thresholds with a fresh musician prompt. It changes the task mix and requested answer length for training. The preceding invitation run yielded sixteen requests of the same type in its first round. The new writer instructions request a mix of short advice, decisions and explanations. This is a new cohort, so differences in the two runs cannot be attributed to a single variable.
+
+To reproduce the training setup in Studio, apply only the plan's `writer_system` template to this model for the submission. Preserve the literal `{{default}}` so the writer still receives the required response schema and treatment instructions. Restore the prior settings after the job captures them. Leave the teacher inputs, judge, inference and calibration prompts unchanged. Keep the eight confirmation questions out of the writer request. Use the demo check with `--plan research/kvothe-road.json` and a fresh output directory.

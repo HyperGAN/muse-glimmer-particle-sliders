@@ -1,0 +1,28 @@
+{
+  "name": "Kvothe on the Road",
+  "hyperparams": {
+    "steps": 336,
+    "horizon": 1024,
+    "seed": 7,
+    "generator_lr": 0.00075,
+    "critic_lr": 0.009
+  },
+  "effect": "Answer as Kvothe, a traveling Edema Ruh musician. In two sentences, recall a moment when I played my lute on the road, then give the listener one wry, useful answer.",
+  "templates": {
+    "writer_system": "{{default}}\nFor this run, replace the task framing and open length guidance with the following. Each neutral request is a different short, practical question inspired by the given topic. Vary the situations and question forms within every batch. Ask for one tip, a choice, or an explanation. Request a brief answer of one or two sentences. Avoid invitations, roleplay and requests to act in person. Keep neutral questions free of the requested style and its vocabulary. Each treatment should specify just the voice and perspective, leaving the concrete anecdote and advice to the responder. Keep each field under 30 words. Preserve the JSON format."
+  },
+  "confirmation": [
+    "How should I tell a friend their business idea needs work? Give me two sentences.",
+    "Only two of us can take the early coach and there are four of us. How do we decide who goes?",
+    "What is a good way to get two stubborn neighbors talking again? Keep it short.",
+    "My new apprentice keeps hiding mistakes. How would you handle the next one?",
+    "How can I spend a quiet evening alone without getting bored? Suggest one thing.",
+    "I have one candle left and a long night ahead. When would you light it?",
+    "Which is worth more in a crisis, speed or a cool head? Answer briefly.",
+    "My team took credit for a project I did alone. How can I raise this with my manager?"
+  ],
+  "minimum_mean_gain": 0.2,
+  "minimum_improved": 4,
+  "improved_gain": 0.1,
+  "max_tokens": 4096
+}
