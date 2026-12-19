@@ -100,6 +100,39 @@ def test_training_skips_truncated_candidates_before_judging(tiny, tmp_path):
     judge.reader.decide.assert_not_called()
 
 
+def test_calibration_resumes_after_a_capped_muse_strength(tiny, tmp_path):
+    from unittest.mock import Mock
+
+    from particle_sliders_vibe import text_workflow as flow
+
+    # An earlier worker could already have stored this reply before failing.
+    path = tmp_path / "0.json"
+    capped = {"tokens": [65] * 4096, "text": "", "finish_reason": "length"}
+    request = {"prompt": "Tell me something", "alpha": 4.5, "schedule": "constant"}
+    flow.write_json(path, {"request": request, "reply": capped, "score": None})
+    control = {"text": "Done", "tokens": [2], "finish_reason": "stop"}
+    controls = [(control, {"effect": 0, "broken": 0})]
+    tiny.reply = Mock(side_effect=AssertionError("Must reuse the cached tokens"))
+    judge = Mock()
+    result = flow.compare(
+        tiny, judge, [request["prompt"]], controls, 4.5, "constant", evidence=tmp_path
+    )
+    assert not result["intact"] and result["gain"] is None
+    assert result["pairs"][0]["on_score"] is None
+    judge.measure.assert_not_called()
+    with pytest.raises(ValueError, match="token limit"):
+        flow.compare(
+            tiny,
+            judge,
+            [request["prompt"]],
+            controls,
+            4.5,
+            "constant",
+            evidence=tmp_path,
+            sealed=True,
+        )
+
+
 def test_hidden_head_matches_native_forward(tiny):
     ids = tiny.encode("A small test.")
     with torch.no_grad():
