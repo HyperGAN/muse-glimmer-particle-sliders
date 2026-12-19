@@ -62,7 +62,12 @@ class MuseGlimmer(TextModel):
         tokens = reply["tokens"]
         stops = self.model.generation_config.eos_token_id
         stops = stops if isinstance(stops, (tuple, list)) else [stops]
-        body = tokens[:-1] if tokens and tokens[-1] in stops else tokens
+        if not tokens or tokens[-1] not in stops:
+            # A length-limited prefix could still be followed by a recipient
+            # change. Leave the raw IDs and stop reason for budget accounting.
+            reply["text"] = ""
+            return reply
+        body = tokens[:-1]
         special = set(self.tokenizer.all_special_ids)
         end = next((i for i in reversed(range(len(body))) if body[i] in special), None)
         if end is not None:

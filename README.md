@@ -41,6 +41,8 @@ Set `ADAPTER` to the exported native slider. The shared [Vibe workflow](https://
 
 The plugin registers the text and signed merge entry points under `muse-glimmer-1.5-30b`. It uses the 52 decoder layers' query, key, value and output projections. It pins the chat date for reproducible token histories and prefills the user-facing answer channel at low effort. Core owns the Joint2 rank-16 adapter, stock ParticleGAN 0.18.1 game and RAW weights. The package uses the 1.0 learning rates as starting candidates pending 1.5 measurements.
 
+Glimmer may start another assistant message before finishing a turn. The decoder exposes the final user-facing message after a valid stop token. It returns empty text for a truncated or malformed answer. If this happens during generation, try a shorter task or a lower strength. The original token sequence is retained locally for exact replay.
+
 ## Test the installed package
 
 From a checkout, run `uv pip install '.[test]'` and `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 python -m pytest -q`. The tests use a tiny randomly initialized Glimmer with the shared trainer. They need no checkpoint or API credentials.

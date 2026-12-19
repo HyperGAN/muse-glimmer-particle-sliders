@@ -116,6 +116,9 @@ def test_answer_channel_and_budget(tiny):
         ([66, 91, 92, 8, 9, 93, 65, 91, 2], ""),
         ([66, 91, 92, 8, 9, 93, 2], ""),
         ([66, 91, 92, 8], ""),
+        ([65, 66], ""),
+        ([66, 91, 92, 8, 9, 93, 65], ""),
+        ([], ""),
     ],
 )
 def test_only_final_user_message_is_visible(tiny, monkeypatch, tokens, answer):
@@ -124,6 +127,23 @@ def test_only_final_user_message_is_visible(tiny, monkeypatch, tokens, answer):
 
     monkeypatch.setattr(TextModel, "reply", generate)
     assert tiny.reply("Hello") == {"tokens": tokens, "text": answer}
+
+
+def test_truncation_keeps_the_stop_reason_and_no_partial_answer(tiny, monkeypatch):
+    monkeypatch.setattr(
+        TextModel,
+        "reply",
+        lambda *_args, **_kwargs: {
+            "tokens": [65, 66],
+            "finish_reason": "length",
+            "text": "AB",
+        },
+    )
+    assert tiny.reply("answer") == {
+        "tokens": [65, 66],
+        "finish_reason": "length",
+        "text": "",
+    }
 
 
 def test_hidden_head_matches_native_forward(tiny):
