@@ -1,0 +1,88 @@
+from contextlib import nullcontext
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+import torch
+
+from research import trajectory
+
+
+def example():
+    return {
+        "prompt": "A new question",
+        "cue": "Tell a story",
+        "neutral": {"tokens": [11, 12, 13, 14, 15, 2], "finish_reason": "stop"},
+        "positive": {
+            "tokens": [11, 20, 21, 22, 23, 24, 25, 2],
+            "finish_reason": "stop",
+        },
+    }
+
+
+def test_teaching_positions(tiny):
+    pair = example()
+    expected = (
+        (),
+        (11,),
+        (11, 20),
+        (11, 20, 21, 22),
+        (11, 20, 21, 22, 23, 24, 25),
+        (11, 12, 13, 14),
+        (11, 12, 13, 14, 15),
+    )
+    assert trajectory.histories(pair) == expected
+    rows = trajectory.prepare(tiny, [pair])
+    assert len(rows) == len(expected)
+    for prepared, history in zip(rows, expected, strict=True):
+        row = prepared.row
+        assert row.latent.tolist() == [list(history)]
+        for cue, tokens, state in (
+            ("", row.neutral, prepared.neutral),
+            (pair["cue"], row.positive, prepared.target),
+        ):
+            assert torch.equal(
+                tokens, torch.cat([tiny.encode(pair["prompt"], cue), row.latent], dim=1)
+            )
+            assert not state.requires_grad
+            assert torch.equal(state, tiny.response(tokens))
+
+
+def test_short_and_capped_teaching_records():
+    pair = example()
+    pair["positive"]["tokens"] = pair["neutral"]["tokens"] = [8, 2]
+    assert trajectory.histories(pair) == ((), (8,))
+    pair["positive"]["finish_reason"] = "length"
+    with pytest.raises(ValueError, match="complete"):
+        trajectory.histories(pair)
+
+
+def test_onset_refit_keeps_recipe_and_reuses_raw(monkeypatch, tmp_path):
+    source, root = tmp_path / "input", tmp_path / "output"
+    source.mkdir()
+    (source / "trained.safetensors").write_bytes(b"original")
+    host = SimpleNamespace(
+        mixer=Mock(scales=Mock(return_value=nullcontext())), load_adapter=Mock()
+    )
+    params = {"steps": 336, "seed": 7}
+    monkeypatch.setattr(
+        trajectory, "load_source", lambda *_: ({"vibe": "voice"}, [example()], params)
+    )
+    for dep in ("baseline", "clear", "StudyJudge"):
+        monkeypatch.setattr(trajectory, dep, Mock())
+    monkeypatch.setattr(trajectory, "prepare", lambda *_: [0, 1])
+    monkeypatch.setattr(trajectory, "evaluate", lambda *_: {"gain": 0.0})
+    fit = Mock(side_effect=lambda h, r, path, **_: path.write_bytes(b"refit"))
+    monkeypatch.setattr(trajectory, "fit", fit)
+    plan = {"selection": ["q"], "strengths": [1.0]}
+    for _ in range(2):
+        trajectory.run(host, source, root, plan)
+    assert (source / "trained.safetensors").read_bytes() == b"original"
+    assert fit.call_count == 1 and host.load_adapter.call_count == 4
+    assert {key: fit.call_args.kwargs[key] for key in params} == params
+    assert [r["policy"] for r in trajectory.read_json(root / "screen.json")] == [
+        "original",
+        "onset",
+    ]
+    with pytest.raises(ValueError, match="Changed"):
+        trajectory.run(host, source, root, {**plan, "strengths": [0.5]})

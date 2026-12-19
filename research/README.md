@@ -76,3 +76,15 @@ The demo check records failures by question index and side. A failed control has
 The first idea lets the writer choose from several settings and memories. The [Eolian follow-up](kvothe-eolian.json) gives the same character one consistent experience to draw on. It pairs a brief stage mishap with an answer to the user's request. The fitting settings and acceptance criteria stay fixed. The training examples are newly generated, so this comparison cannot isolate a single causal effect.
 
 Use a fresh private Studio run and qualify its own export with `--plan research/kvothe-eolian.json` and a new output directory. The eight questions contain no character cues. Check that the mishaps vary and that the advice answers each question. A recurring name or repeated line alone would be a poor result.
+
+## Opening-token experiment
+
+A training pair can have the same first word on both sides and diverge on the second. The standard full-reply rows sample at zero, four and twelve tokens of the neutral answer, at both endings and halfway through the longer answer. That misses the decision immediately after the common word.
+
+[trajectory.py](trajectory.py) compares the original Studio RAW to a private refit on the exact same admitted pairs. The refit observes the first 0, 1, 2, 4, 8, 12 and 20 tokens of the teacher answer, the first four neutral tokens and both endings. At each position, both conditions share an identical token history. Neither receives a stop token. The number and distribution of observations change together. The script keeps the update budget, rates, seed, horizon and formulation fixed.
+
+```sh
+python research/trajectory.py --snapshot "$SNAPSHOT" --fit "$FIT" --out runs/opening
+```
+
+Run in a new private directory with the judge configured. Use an original Studio fit with its complete receipts. The diagnostic reads it without updating the app or any of the source files. It scores raw strengths 0.875, 1, 1.25, 1.5 and 2 on the pilot's four short selection questions with a 384-token limit. A cap or broken answer disqualifies the setting. These are development questions. A promising result still needs fresh training in Studio and the separate full-length demo test.
