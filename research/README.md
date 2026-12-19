@@ -96,3 +96,27 @@ Run in a new private directory with the judge configured. Use an original Studio
 [The road plan](kvothe-road.json) keeps the same fit and grading thresholds with a fresh musician prompt. It changes the task mix and requested answer length for training. The preceding invitation run yielded sixteen requests of the same type in its first round. The new writer instructions request a mix of short advice, decisions and explanations. This is a new cohort, so differences in the two runs cannot be attributed to a single variable.
 
 To reproduce the training setup in Studio, apply only the plan's `writer_system` template to this model for the submission. Preserve the literal `{{default}}` so the writer still receives the required response schema and treatment instructions. Restore the prior settings after the job captures them. Leave the teacher inputs, judge, inference and calibration prompts unchanged. Keep the eight confirmation questions out of the writer request. Use the demo check with `--plan research/kvothe-road.json` and a fresh output directory.
+
+## Probe the character opening
+
+Use the trusted Studio fit, its downloaded native slider and its original study plan. The [probe](decisions.py) compares greedy next tokens with the same continuation under all three conditions. It requires no remote scorer and reports aggregate counts only.
+
+```sh
+python research/decisions.py --snapshot "$SNAPSHOT" --fit "$EOLIAN_FIT" \
+    --adapter "$EOLIAN_SLIDER" --plan research/kvothe-eolian.json --out "$NEW_RESULT"
+```
+
+## Compare Unified v21 rates on the Road examples
+
+Keep the original 16 Studio pairs, frozen target vectors, seed, horizon, batch, particle rate and projection geometry fixed. The [plan](kvothe-road-rates.json) changes one rate at a time relative to the first v21 fit. For the engine comparison, match the original v20 fit to the v21 control at update 336. No optimizer state crosses versions.
+
+Use the current worker environment and a new private output directory. The scoring phase uses the same remote judge as the original screen. Set the provider credential privately. The `studio` comparison requires a completed original fit. The numbered fits can start as soon as the original frozen collection is committed. Use `--fit-only` on a numbered fit to train without a provider, then repeat the command without that flag to score the saved weights.
+
+```sh
+for arm in 0 1 2 studio; do
+    python research/road_rates.py --snapshot "$SNAPSHOT" --fit "$ROAD_FIT" \
+        --out "$STUDY" --arm "$arm"
+done
+```
+
+Each setting uses the same four short development questions and a 384-token cap. Stop a setting at the first incomplete or broken answer. Require a positive mean and a gain of at least 0.10 on at least two answers before comparing mean gains. Break ties by the worst individual gain, then by lower dose and fewer updates. No setting can qualify for release here. Studio calibrates its own fit and the independent eight-question test remains separate.

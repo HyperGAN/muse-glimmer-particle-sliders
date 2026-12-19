@@ -141,3 +141,24 @@ The [Eolian plan](kvothe-eolian.json) and [native measurements](kvothe-eolian-me
 The published particle slider replayed the saved tokens. The optional regular LoRA export failed. The downloaded native file matched the evaluated bytes, and setting strength to zero reproduced the first control. All eight controls finished. Three slider answers failed the integrity check, on questions 2, 4 and 7. The five valid changes were each at most +0.0025. No overall score is valid.
 
 For question 5, Studio's actual Generate action produced the same two texts as the independent evaluation. Both the visible comparison and the two authenticated artifact downloads matched. The slider shortened the answer but did not convey the character. This run verified the serving path and failed the character test.
+
+### Where the Eolian voice disappeared
+
+The last checkpoint repeated the orchestra question instead of recalling a performance. The first two checkpoints answered with generic refusals to invite the listener, and the third declined the request outright. These were four different **training** questions at raw strength 1.
+
+We [checked the next token](decisions.py) on all 16 admitted questions. At each position, the plain base, instructed base and exported slider saw the same preceding words of the instructed reply. The slider received no character instructions. The table counts cases where the base's most likely token changed under the instructions, then asks how often the slider chose that new token.
+
+| Words already supplied, in tokens | Choices changed by instructions | Slider chose the instructed token |
+| ---: | ---: | ---: |
+| 0 | 12 | 12 |
+| 1 | 16 | 0 |
+| 2 | 14 | 1 |
+| 4 | 11 | 0 |
+| 8 | 14 | 2 |
+| 12 | 10 | 1 |
+
+All 16 teachers opened with “I”. Eight continued with “remember”, seven with “once” and one with “snapped”. The slider matched every opening token and none of the second tokens. The stock training histories skipped that second prediction. They included the opening, two prefixes from the neutral answer, two endings and a midpoint. The last training probe matched all eight of its sampled token choices, but the unmodified base already matched seven of them. That small probe overstated how much of the voice had transferred.
+
+The [measurements](kvothe-eolian-decisions.json) use uncached forward passes. The instructed model reproduced 94 of 96 recorded token choices. The first two positions agreed in all cases. This identifies a weakness in the fit. The [opening-history refit](#kvothe-at-the-eolian-opening-token-comparison) shows that changing those positions alone was insufficient on unseen questions.
+
+The v21 reader replayed the v20 export on question 5. The control matched all 144 tokens and the adapted reply matched all 25. This tests compatibility independently of the quality of a new fit.

@@ -1,0 +1,62 @@
+{
+  "artifact_sha256": "f2a2da0c6905082efd1c3b41e6a4a2f73e1b749a4a0620b92488bf1263fa8a59",
+  "pairs": 16,
+  "positions": {
+    "0": {
+      "cued_differs": 12,
+      "cued_matches_saved": 16,
+      "left_agreement": 0,
+      "moved_to_cued": 12,
+      "observations": 16,
+      "other": 0,
+      "retained_plain": 0
+    },
+    "1": {
+      "cued_differs": 16,
+      "cued_matches_saved": 16,
+      "left_agreement": 0,
+      "moved_to_cued": 0,
+      "observations": 16,
+      "other": 10,
+      "retained_plain": 6
+    },
+    "12": {
+      "cued_differs": 10,
+      "cued_matches_saved": 15,
+      "left_agreement": 0,
+      "moved_to_cued": 1,
+      "observations": 16,
+      "other": 2,
+      "retained_plain": 7
+    },
+    "2": {
+      "cued_differs": 14,
+      "cued_matches_saved": 15,
+      "left_agreement": 0,
+      "moved_to_cued": 1,
+      "observations": 16,
+      "other": 6,
+      "retained_plain": 7
+    },
+    "4": {
+      "cued_differs": 11,
+      "cued_matches_saved": 16,
+      "left_agreement": 0,
+      "moved_to_cued": 0,
+      "observations": 16,
+      "other": 4,
+      "retained_plain": 7
+    },
+    "8": {
+      "cued_differs": 14,
+      "cued_matches_saved": 16,
+      "left_agreement": 0,
+      "moved_to_cued": 2,
+      "observations": 16,
+      "other": 5,
+      "retained_plain": 7
+    }
+  },
+  "raw_strength": 1.0,
+  "strength": 1.0
+}

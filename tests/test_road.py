@@ -1,0 +1,69 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from research import decisions, road_rates
+
+
+def test_opening_comparison_uses_same_prefix_without_next_token(tiny):
+    pair = {
+        "prompt": "Where?",
+        "cue": "Sing",
+        "positive": {"tokens": [4, 6, 2], "finish_reason": "stop"},
+    }
+    tiny.new_adapter("probe")
+    result = decisions.probe(tiny, [pair], "probe", 0, offsets=(0, 1, 2))
+    assert [v["observations"] for v in result["positions"].values()] == [1, 1, 0]
+    assert all(
+        not v["moved_to_cued"] and not v["other"] and not v["left_agreement"]
+        for v in result["positions"].values()
+    )
+    pair["positive"]["finish_reason"] = "length"
+    with pytest.raises(ValueError, match="complete"):
+        decisions.probe(tiny, [pair], "probe", 1)
+
+
+def test_observations_partition_choices():
+    s = decisions.summary(
+        [(0, 1, 1, 1), (0, 1, 0, 1), (0, 1, 2, 2), (0, 0, 2, 0), (0, 0, 0, 0)]
+    )
+    assert s == {
+        "observations": 5,
+        "cued_matches_saved": 4,
+        "cued_differs": 3,
+        "moved_to_cued": 1,
+        "retained_plain": 1,
+        "other": 1,
+        "left_agreement": 1,
+    }
+
+
+def test_screen_excludes_single_question_gains():
+    single = {"gain": 0.25, "gains": [1, 0, 0, 0], "updates": 224, "alpha": 1}
+    valid = {**single, "gain": 0.1, "gains": [0.2, 0.2, 0, 0], "alpha": 1.5}
+    low = {**valid, "alpha": 1}
+    assert road_rates.candidate([single, {"gain": None}]) is None
+    assert road_rates.candidate([single, valid, low]) == low
+
+
+def test_rates_fix_data_and_reject_leakage(tmp_path):
+    here = Path(road_rates.__file__).parent
+    study = json.loads((here / "kvothe-road.json").read_text())
+    prompts = [{"prompt": f"Study {i}"} for i in range(16)]
+    teachers = {"qualified": prompts, "attempts": prompts[:], "vibe": study["effect"]}
+    f = tmp_path / "teachers.json"
+    f.write_text(json.dumps(teachers))
+    plan, _ = road_rates.plan_for(tmp_path)
+    assert plan["steps"] <= plan["horizon"]
+    assert list(road_rates.arm_weights(tmp_path, plan, 0)) == [224, 336, 448]
+    assert plan["rates"][0] == {
+        k: study["hyperparams"][k] for k in ["generator_lr", "critic_lr"]
+    }
+    assert all(
+        sum(a[k] != plan["rates"][0][k] for k in a) == 1 for a in plan["rates"][1:]
+    )
+    teachers["attempts"].append({"prompt": "  " + study["confirmation"][0].upper()})
+    f.write_text(json.dumps(teachers))
+    with pytest.raises(ValueError, match="reserved"):
+        road_rates.plan_for(tmp_path)
