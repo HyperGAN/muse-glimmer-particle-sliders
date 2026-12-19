@@ -119,6 +119,31 @@ def test_report_checks_both_batches_and_the_active_formulation():
             draws([start, {**m, role: [4]}], "unified_v21", 1)
 
 
+def test_encore_uses_only_the_winning_new_engine_recipe():
+    here = Path(road_rates.__file__).parent
+    read = lambda name: json.loads((here / f"kvothe-{name}.json").read_text())
+    plan = read("road-rates")
+    report = read("road-rate-measurements")
+    encore = read("encore")
+    runs = [r for r in report["runs"] if r["preset"] == plan["preset"]]
+    assert len(runs) == len(plan["rates"]) == 3
+    assert len({r["draws_sha256"] for r in runs}) == 1
+    assert (
+        report["inputs_sha256"]
+        == read("road-opening-measurements")["original_inputs_sha256"]
+    )
+    scores = [row for r in runs for row in r["scores"]]
+    assert len(scores) == 27
+    selected = road_rates.candidate(scores)
+    assert selected == report["selected"]
+    assert encore["hyperparams"] == {
+        "steps": selected["updates"],
+        "horizon": plan["horizon"],
+        "seed": plan["seed"],
+        **plan["rates"][selected["arm"]],
+    }
+
+
 def test_report_matches_actual_initial_tensors_and_condition_digests():
     from particle_sliders import engine
 

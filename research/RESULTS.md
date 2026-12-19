@@ -199,3 +199,22 @@ At update 336 and raw strength 1, the original slider recovered 12 of 16 first-t
 At 224 updates and raw strength 1, three answers drew on music or performance. One recalled getting paid in turnips and a song. The storm answer gave poor advice, and none of the four mentioned a lute. Eight of nine settings failed the integrity check. Some told a plausible musical story and stopped before answering the question. This is a reason to test lower strengths and to keep the release decision separate.
 
 One of the 16 admitted teachers repeated almost the whole style instruction and the entire question before answering. The judge gave that example a breakage score of 0.07 and an effect score of 0.715. Both runs retained it to keep the comparison matched.
+
+## Matching the Road learning rates and training game
+
+The [v21 rate comparison](kvothe-road-rate-measurements.json) varied one rate at a time. Each run used the same 16 teacher pairs, 96 frozen observations, conditions and initial trainable tensors. We matched the generator and critic draws on all 448 v21 updates and the first 336 updates of the original v20 fit. The receipts identify the active preset in every update. Each new optimizer used a 1,024-update schedule, batch two, seed 7, particle rate 0.03, Joint2 rank 16 and live weights.
+
+The four selection questions and 384-token limit are common to these comparisons. All nine settings per v21 run use three checkpoints at 224, 336 and 448 updates, each at raw strengths 1, 1.5 and 2. The original v20 fit contributed its final checkpoint only.
+
+| ParticleGAN | Preset | Generator | Critic | Intact | Best updates | Best dose | Mean gain |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.19.0 | unified_v21 | 0.00075 | 0.009 | 8/9 | 336 | 2 | **+0.288750** |
+| 0.19.0 | unified_v21 | 0.00050 | 0.009 | 7/9 | 448 | 2 | +0.188125 |
+| 0.19.0 | unified_v21 | 0.00075 | 0.0045 | 5/9 | 336 | 2 | +0.205625 |
+| 0.18.1 | unified_v20 | 0.00075 | 0.009 | 1/3 | 336 | 1.5 | +0.073125 |
+
+Only one question improved by at least 0.10 in the intact v20 setting. It missed the selection rule. At update 336, the lower v21 critic rate gave the smallest divergence from the teacher on the eight training probes. It won fewer development points and broke more often than the original rates.
+
+The winning v21 setting gained +0.0875, +0.535, +0.1325 and +0.4. One reply traded a story for a ferry toll. Another recalled a storm from inside a truck. Across the 80 adapted answers in the 20 intact v21 settings, none mentioned a lute. The one mention of Kvothe was in the third person. These repeated development answers cannot establish character fidelity on new questions.
+
+The [Encore plan](kvothe-encore.json) carries the winning rate pair and update count into a fresh Studio optimizer with the original frozen targets. Studio will search its own strengths. The [consecutive-history study](#the-first-nine-decisions-on-the-road) changes the examples seen by the optimizer and is reported separately.

@@ -6,6 +6,13 @@
     "preset": "unified_v21",
     "formulation": "particle-joint2-r16-v1"
   },
+  "hyperparams": {
+    "steps": 336,
+    "horizon": 1024,
+    "seed": 7,
+    "generator_lr": 0.00075,
+    "critic_lr": 0.009
+  },
   "confirmation": [
     "I have to introduce myself to a room full of strangers. How would you begin?",
     "My best coat has a patch on the sleeve. Wear it to dinner or borrow one? Give me two sentences.",
