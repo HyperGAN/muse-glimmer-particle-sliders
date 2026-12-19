@@ -1,5 +1,7 @@
 """Text-only, answer-channel binding for the frozen Muse Glimmer 1.5 tower."""
 
+import os
+
 import torch
 from particle_sliders_vibe.text_backend import TextBackend, TextGpuLimits, TextRecipe
 from particle_sliders_vibe.text_model import PROJECTIONS, TextModel
@@ -153,14 +155,25 @@ def load_model(snapshot):
     return MuseGlimmer(model, tokenizer, tower, identity())
 
 
+def gpu_limits(profile):
+    """Budget the CUDA allocator. Vibe reserves another 5 GiB on the card."""
+    if profile == "standard":
+        minimum, maximum = 26, 35
+    elif profile == "bounded":
+        minimum = maximum = 23
+    else:
+        raise ValueError("MUSE_GLIMMER_15_GPU_PROFILE must be standard or bounded")
+    return TextGpuLimits(
+        max_gpu_gib=maximum, min_gpu_gib=minimum, max_rss_gib=78, load_headroom_gib=18
+    )
+
+
 BACKEND = TextBackend(
     load=load_model,
     recipe=TextRecipe(
         steps=336, horizon=1024, seed=7, generator_lr=0.00075, critic_lr=0.009
     ),
-    gpu_limits=TextGpuLimits(
-        max_gpu_gib=35, min_gpu_gib=26, max_rss_gib=78, load_headroom_gib=18
-    ),
+    gpu_limits=gpu_limits(os.environ.get("MUSE_GLIMMER_15_GPU_PROFILE", "standard")),
     targets=TARGETS,
     formulation_targets=TARGETS,
     writer_target="Meta Muse Glimmer 1.5 30B",

@@ -12,7 +12,20 @@ from particle_sliders_vibe.text_model import TextModel, fit, freeze_rows, text_r
 from safetensors.torch import load_file, save_file
 
 from muse_glimmer_sliders import MODEL, main
-from muse_glimmer_sliders.backend import BACKEND, TARGETS
+from muse_glimmer_sliders.backend import BACKEND, TARGETS, gpu_limits
+
+
+def test_bounded_profile_caps_memory_without_changing_host_limits():
+    standard = gpu_limits("standard")
+    bounded = gpu_limits("bounded")
+    assert (standard.min_gpu_gib, standard.max_gpu_gib) == (26, 35)
+    assert bounded.min_gpu_gib == bounded.max_gpu_gib == 23
+    assert bounded.max_rss_gib == standard.max_rss_gib == 78
+    assert bounded.load_headroom_gib == standard.load_headroom_gib == 18
+    for value in ("", "unbounded", "23", "private value"):
+        with pytest.raises(ValueError, match="standard or bounded") as error:
+            gpu_limits(value)
+        assert "private value" not in str(error.value)
 
 
 def test_discovery_and_cli():

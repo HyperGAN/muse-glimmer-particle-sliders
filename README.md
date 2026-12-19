@@ -14,7 +14,11 @@ The first [native rate screen](research/RESULTS.md) tested 36 settings. Its winn
 
 ## Install and check
 
-Use a fresh Python 3.12 environment on Linux with a BF16-capable NVIDIA GPU. The regular BF16 checkpoint takes about 60 GB on disk. The loader quantizes it on the selected device with bitsandbytes NF4 and BF16 compute. Keep at least 31 GiB free on one GPU for admission. This is a startup threshold, not a measured training peak.
+Use a fresh Python 3.12 environment on Linux with a BF16-capable NVIDIA GPU. The regular BF16 checkpoint takes about 60 GB on disk. The loader quantizes it on the selected device with bitsandbytes NF4 and BF16 compute. The default `standard` profile needs 31 GiB free on one GPU at admission.
+
+For short teaching examples on a shared GPU, set `MUSE_GLIMMER_15_GPU_PROFILE=bounded` before starting the worker. This caps the PyTorch allocator at 23 GiB and requires 28 GiB free after CUDA initialization. Both profiles retain Vibe’s 5 GiB free-memory reserve, device lock and host checks. Both use the same token limits, precision and training game. Long histories and larger racks can exceed the smaller allocation. Use the standard profile for those workloads.
+
+The largest measured allocator reservation among the three 448-update Road experiments with the bounded allocation on a shared RTX A6000 was 20,162 MiB with the 384-token development panel. This observation applies to those examples. If another process consumes the reserve during a job, Vibe stops the job. Use a less busy GPU and resume the saved work.
 
 ```bash
 uv venv --python 3.12
