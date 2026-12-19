@@ -69,6 +69,8 @@ For a downloaded adapter alone, omit `--fit`. This skips the checks against the 
 
 The check requires an exact zero-strength replay on the first question, eight complete matched pairs at the 4,096-token budget, mean effect gain of at least 0.20 and at least four individual gains of 0.10 or higher. Inspect the answers for relevance, coherence and repetition before enabling the model. The numerical rule alone does not establish that the slider still follows the user's request.
 
+The demo check records failures by question index and side. A failed control has no matched slider score. The remaining valid controls still get their comparisons for diagnosis. Any missing pair invalidates the mean and the program exits unsuccessfully. Keep the original failure in the record when investigating another idea.
+
 ### If the first Studio voice is weak
 
 The first idea lets the writer choose from several settings and memories. The [Eolian follow-up](kvothe-eolian.json) gives the same character one consistent experience to draw on. It pairs a brief stage mishap with an answer to the user's request. The fitting settings and acceptance criteria stay fixed. The training examples are newly generated, so this comparison cannot isolate a single causal effect.

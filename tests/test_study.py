@@ -277,6 +277,57 @@ def test_demo_must_improve_multiple_new_prompts_without_breakage():
     assert not passes(plan, {"gain": None, "reason": "broken"})
 
 
+def test_demo_keeps_diagnostics_without_averaging_a_partial_panel(tmp_path):
+    from research.check_demo import measure_pairs, passes
+
+    controls = [
+        {"prompt": p, "score": {"effect": 0.0, "broken": 0.02}}
+        for p in ("first", "second", "third", "fourth")
+    ]
+    controls[0].update(score=None, finish_reason="length")
+    host, judge = Mock(), Mock()
+    ok = {"tokens": [7, 2], "finish_reason": "stop", "text": "Done"}
+    host.reply.side_effect = [ok, {**ok, "finish_reason": "length"}, ok]
+    judge.measure.side_effect = [
+        {"effect": 0.95, "broken": 0.6},
+        {"effect": 0.8, "broken": 0.1},
+    ]
+    result = measure_pairs(host, controls, judge, tmp_path)
+    assert result == {
+        "gain": None,
+        "gains": [None, None, None, 0.8],
+        "failures": [
+            {"index": 0, "side": "baseline", "reason": "length"},
+            {"index": 1, "side": "slider", "reason": "broken"},
+            {"index": 2, "side": "slider", "reason": "length"},
+        ],
+    }
+    assert not passes({}, result)
+    assert [c.args[0] for c in host.reply.call_args_list] == [
+        "second",
+        "third",
+        "fourth",
+    ]
+    assert [c.args[0] for c in judge.measure.call_args_list] == ["second", "fourth"]
+    assert measure_pairs(None, controls, None, tmp_path) == result
+
+
+def test_demo_complete_panel_uses_signed_matched_gains(tmp_path):
+    from research.check_demo import measure_pairs
+
+    host, judge = Mock(), Mock()
+    host.reply.return_value = {"tokens": [1, 2], "finish_reason": "stop", "text": "OK"}
+    judge.measure.return_value = {"effect": 0.5, "broken": 0.02}
+    controls = [
+        {"prompt": "first", "score": {"effect": 0.0, "broken": 0.02}},
+        {"prompt": "second", "score": {"effect": 0.75, "broken": 0.02}},
+    ]
+    assert measure_pairs(host, controls, judge, tmp_path) == {
+        "gain": 0.125,
+        "gains": [0.5, -0.25],
+    }
+
+
 def test_independent_longer_fit_keeps_the_cohort_and_replaces_the_holdout(tmp_path):
     from research.prepare_refit import depth_plan, prepare
 

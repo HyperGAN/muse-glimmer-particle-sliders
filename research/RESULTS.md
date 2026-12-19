@@ -90,6 +90,30 @@ two-sentence limit. The judge assigned a breakage score of 0.57. The study
 stopped at that first failure, so there is no eight-question mean. We did
 not export this checkpoint.
 
-The next [Studio run](kvothe-studio.json) uses only the selected fit settings.
-Studio writes fresh training examples, fits a new adapter and evaluates its
-own strength. The plan reserves eight different questions for review.
+## Kvothe through Studio
+
+**The native export worked. The character did not qualify.** Studio collected
+fresh examples from the [first Studio plan](kvothe-studio.json), trained a
+new adapter and selected its own strength. The [measurements](kvothe-studio-measurements.json)
+include all 16 strength settings and the four individual gains at each one.
+
+Studio kept 16 distinct pairs from 55 attempts across four rounds. The
+adaptive cutoff moved from 0.65 to 0.60 and then 0.55. One plain reply
+and two style candidates reached the 4,096-token limit and received no
+score. Collection recovered the original two pairs in order. The 96
+observations took 336 updates at a mean of 9.065 seconds per update
+on the shared RTX A6000. That time excludes generation and evaluation.
+
+The prompted teaching examples averaged +0.64594 over their controls.
+On the four uncued ranking questions, the best intact setting averaged
+only **+0.01000**. Of 16 settings, eight were intact, six produced a
+broken answer and two hit the token limit. Strength 1 in the calibrated
+export maps to raw strength 0.9375. The native file passed token replay,
+and the downloaded bytes matched Studio's published checksum. The
+optional regular LoRA did not pass verification.
+
+The unmodified model hit the token limit on the first reserved question,
+about a street performer. There is no valid eight-question mean. This
+failure cannot be attributed to the slider, since the control ran with
+no slider loaded. The [next plan](kvothe-eolian.json) keeps the fitting
+recipe and asks Kvothe to draw on a more specific musical memory.

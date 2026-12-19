@@ -3,6 +3,7 @@
 import argparse
 import os
 from pathlib import Path
+from statistics import fmean
 
 from particle_sliders.calibration import read_record
 from particle_sliders_vibe import digest, file_digest, read_json
@@ -19,9 +20,9 @@ from muse_glimmer_sliders import MODEL
 from muse_glimmer_sliders.backend import identity
 
 if __package__:
-    from .compare import StudyJudge, baseline, bind, evaluate, log
+    from .compare import StudyJudge, bind, intact, log, sample
 else:
-    from compare import StudyJudge, baseline, bind, evaluate, log
+    from compare import StudyJudge, bind, intact, log, sample
 
 
 def validate_questions(plan, seen=()):
@@ -93,11 +94,33 @@ def verify_publication(fit, adapter, plan):
 def passes(plan, result):
     return (
         result["gain"] is not None
+        and not result.get("failures")
         and result["gain"] >= plan["minimum_mean_gain"]
         and len(result["gains"]) == len(plan["confirmation"])
+        and all(g is not None for g in result["gains"])
         and sum(g >= plan["improved_gain"] for g in result["gains"])
         >= plan["minimum_improved"]
     )
+
+
+def measure_pairs(host, controls, judge, directory):
+    """Finish the fixed panel for diagnosis. One invalid side voids the mean."""
+    gains, failures = [], []
+    for i, control in enumerate(controls):
+        row, side = control, "baseline"
+        if intact(control):
+            side = "slider"
+            path = directory / "1.0" / f"{i}.json"
+            row = sample(host, control["prompt"], judge, path, 1.0)
+        if intact(row):
+            gains.append(row["score"]["effect"] - control["score"]["effect"])
+        else:
+            reason = "broken" if row["score"] is not None else row["finish_reason"]
+            failures.append({"index": i, "side": side, "reason": reason})
+            gains.append(None)
+    if failures:
+        return {"gain": None, "gains": gains, "failures": failures}
+    return {"gain": fmean(gains), "gains": gains}
 
 
 def check(host, adapter, root, plan, publication=None):
@@ -111,20 +134,26 @@ def check(host, adapter, root, plan, publication=None):
         binding["publication"] = publication
     bind(root / "demo.json", binding)
     judge = StudyJudge(root, plan["effect"])
-    off = baseline(host, plan, "confirmation", root, judge)
+    directory = root / "confirmation"
+    off = [
+        sample(host, prompt, judge, directory / "off" / f"{i}.json")
+        for i, prompt in enumerate(plan["confirmation"])
+    ]
     meta = host.load_adapter("probe", adapter)
     if not meta.get("alpha_detail") or not meta["alpha_detail"].get("intact"):
         raise ValueError("Expected an intact, calibrated text adapter")
-    zero = host.reply(off[0]["prompt"], strengths={"probe": 0.0})
-    if digest(zero["tokens"]) != off[0]["token_sha256"]:
-        raise RuntimeError("Strength zero changed the control")
-    result = evaluate(host, "confirmation", off, judge, root, 1.0)
+    verify_zero = intact(off[0])
+    if verify_zero:
+        zero = host.reply(off[0]["prompt"], strengths={"probe": 0.0})
+        if digest(zero["tokens"]) != off[0]["token_sha256"]:
+            raise RuntimeError("Strength zero changed the control")
+    result = measure_pairs(host, off, judge, directory)
     receipt = {
         **result,
         "artifact": binding["artifact"],
-        "zero": True,
+        "zero": verify_zero,
         "alpha": meta["alpha"],
-        "passed": passes(plan, result),
+        "passed": verify_zero and passes(plan, result),
     }
     bind(root / "demo-verdict.json", receipt)
     log("demo", receipt)
