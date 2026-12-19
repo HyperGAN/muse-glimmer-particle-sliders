@@ -16,6 +16,14 @@ description: Add or upgrade a model in HyperGAN Particle Sliders. Build its publ
 
 For an authorized public integration, create the new repository under the requested owner after checking for duplicates and inspecting at least two recent products. Publish the package and its tested install command together. Use the owner’s branch convention. HyperGAN products usually have a public `main` branch and a `develop` branch for release verification. Verify both refs in the new repository before depending on them. Pin the exact shared-library revision for every qualification run.
 
+Run the repository helper from the skill directory with an authenticated GitHub CLI. Use the model stem without the suffix. It counts active public HyperGAN products, excludes forks and the proposed product, checks both spellings and reports the URL. For Muse Glimmer the following command finds the existing public repository.
+
+```sh
+python scripts/product_repo.py muse-glimmer
+```
+
+For a new model with authorization to publish, use `python scripts/product_repo.py "$SLUG" --create`. This creates an empty public repository when the plan says `planned`. It never pushes files or changes an existing repo. Inspect an existing name or an archived product before deciding how to proceed. For a newly created product, review the tracked files, set the returned URL as the remote, commit the source and skill, then publish both branches with `git push --atomic origin HEAD:main HEAD:develop`. Confirm both tips with `git ls-remote --heads origin main develop`.
+
 For a text plugin, run the following from the installed skill directory using the worker environment. Supply the actual model ID and paths. Omit the catalog until staged and the artifact until trained.
 
 ```sh

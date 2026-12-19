@@ -6,7 +6,7 @@ The model ID is `muse-glimmer-1.5-30b`. [Meta's 1.5 checkpoint](https://huggingf
 
 ## Integration skill
 
-The [add-particle-slider-model skill](skills/add-particle-slider-model/SKILL.md) covers model discovery, packaging, matched experiments and Studio rollout. Copy its directory into your Codex skills directory to use it on another model.
+The [add-particle-slider-model skill](skills/add-particle-slider-model/SKILL.md) covers model discovery, packaging, matched experiments and Studio rollout. Copy its directory into your Codex skills directory to use it on another model. It includes a [repository helper](skills/add-particle-slider-model/scripts/product_repo.py) that checks both naming conventions before creating a public product, and a [text binding check](skills/add-particle-slider-model/scripts/check_text_binding.py) for installed workers.
 
 ## Status
 
