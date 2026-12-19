@@ -50,7 +50,32 @@ def check_artifact(path, model, targets, formulation):
     }
 
 
-def inspect(model, catalog=None, artifact=None):
+def check_sessions(model):
+    from particle_sliders.inference import inference_backend
+    from particle_sliders.response import response_backend
+
+    trainer = response_backend(model).capabilities
+    reader = inference_backend(model)
+    for operation in ("train", "resume", "evaluate", "export", "response"):
+        trainer.check(operation)
+    reader.capabilities.check("response")
+    if not reader.response:
+        raise ValueError("The standalone backend has no response callback")
+    fields = (
+        "generator_arm",
+        "response_kind",
+        "response_domain",
+        "response_shape",
+        "pg_version",
+    )
+    if any(
+        getattr(trainer, k) != getattr(reader.capabilities, k, None) for k in fields
+    ):
+        raise ValueError("Training and inference response contracts differ")
+    return {key: getattr(trainer, key) for key in fields}
+
+
+def inspect(model, catalog=None, artifact=None, *, sessions=False):
     from particle_sliders_vibe.text_backend import text_backend
 
     backend = text_backend(model)
@@ -84,6 +109,8 @@ def inspect(model, catalog=None, artifact=None):
         result.update(enabled=spec["enabled"], formulation=formulation)
     if artifact:
         result["artifact"] = check_artifact(artifact, model, targets, formulation)
+    if sessions:
+        result["sessions"] = check_sessions(model)
     return result
 
 
@@ -94,8 +121,13 @@ def main():
     parser.add_argument(
         "--artifact", type=Path, help="Native RAW or calibrated Vibe file"
     )
+    parser.add_argument(
+        "--sessions",
+        action="store_true",
+        help="Require matching response and standalone inference backends",
+    )
     args = parser.parse_args()
-    report = inspect(args.model, args.catalog, args.artifact)
+    report = inspect(args.model, args.catalog, args.artifact, sessions=args.sessions)
     print(json.dumps(report, sort_keys=True, indent=2))
 
 

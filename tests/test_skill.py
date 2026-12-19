@@ -16,8 +16,10 @@ SCRIPTS = (
 
 def test_installed_text_skill_checks_catalog_drift(tmp_path):
     inspect = run_path(str(SCRIPTS / "check_text_binding.py"))["inspect"]
-    report = inspect(MODEL)
+    report = inspect(MODEL, sessions=True)
     assert report["projections"] == 208
+    assert report["sessions"]["response_shape"] == (1, 6656)
+    assert report["sessions"]["pg_version"] == report["runtime"]["particlegan"]
     assert (
         report["runtime"]["particlegan"] == report["runtime"]["particle-sliders-core"]
     )

@@ -32,6 +32,8 @@ python scripts/check_text_binding.py "$MODEL" --catalog "$STUDIO/models.json" --
 
 This checks the entry points, installed training defaults, target list and artifact header. Compare the installed runtime with the artifact’s ParticleGAN version and optimizer preset. A runtime may replay an older release while training new sliders differently. Keep each learning-rate study on one pinned engine. Check `calibrated`, `alpha` and `confirmation` separately. A trainer can finish with confirmation still marked `not-run`. Always compare native replies and measure held-out prompts. Record the model revision and runtime in the run report.
 
+When adding numerical response sessions, also register `particle_sliders.response_backends` and `particle_sliders.inference_backends`. Include `--sessions` in the check above. See the [Glimmer example](https://github.com/HyperGAN/muse-glimmer-particle-sliders/blob/main/NATIVE.md). Keep the native response shape and let Core own the updates. Resume from a checkpoint, compare the tensors against an uninterrupted Vibe fit, then open an inference-only export without teachers. Verify strength zero and a nonzero response. Keep the calibrated chat artifact separate from the numerical response export.
+
 ## Tune before the demo
 
 Inspect native token boundaries before scoring. On chat models, test a second assistant message, a private recipient, and an incomplete channel transition. Show only the final answer to readers and judges. If the recipient can change mid-reply, stream counts until the answer is validated. Keep generated token IDs for exact replay. Rerun affected comparisons if decoding changes.
