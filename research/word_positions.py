@@ -84,14 +84,29 @@ def count(tokenizer, pairs, saved, word):
     }
 
 
-def audit(fit, snapshot, word):
+def load_observations(fit, snapshot):
     teachers = read_json(fit / "teachers.json")
     rows = native._rows({"frozen_source": fit, "vibe": teachers["vibe"]})
     pairs = teachers["qualified"]
     tokenizer = AutoTokenizer.from_pretrained(snapshot, local_files_only=True)
     host = SimpleNamespace(device="cpu", tokenizer=tokenizer)
-    result = count(tokenizer, pairs, match_rows(host, pairs, rows), word)
-    return {"observations": len(rows), **result}
+    return tokenizer, pairs, match_rows(host, pairs, rows)
+
+
+def verify_observations(fit, snapshot, policy):
+    """Reject silently ignored worker settings, even if the row counts agree."""
+    if policy != "consecutive" or snapshot is None:
+        raise ValueError("Expected a local snapshot and consecutive teaching policy")
+    _, pairs, actual = load_observations(fit, snapshot)
+    if not pairs or actual != [set(openings(pair)) for pair in pairs]:
+        raise ValueError("Frozen inputs differ from the planned teaching positions")
+    return sum(map(len, actual))
+
+
+def audit(fit, snapshot, word):
+    tokenizer, pairs, saved = load_observations(fit, snapshot)
+    result = count(tokenizer, pairs, saved, word)
+    return {"observations": sum(map(len, saved)), **result}
 
 
 if __name__ == "__main__":

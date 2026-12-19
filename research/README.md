@@ -178,6 +178,14 @@ python research/road_doses.py --report --fit "$ROAD_FIT" \
 
 The [Broken String plan](kvothe-strings.json) reserves eight more neutral questions for a fresh private Studio run. Use it if the Encore fit fails to give useful answers in the musician's own voice. The [longer development prompts](RESULTS.md#applying-the-opening-fits-to-studios-longer-prompts) favor 224 updates over 448 for this comparison. Keep the selected rates and the v21 game.
 
-Use a worker with the consecutive-history option for new complete replies. Reconstruct the histories on both branches and verify that the frozen positions match [the tested rule](trajectory.py). Leave response length open on the neutral question. Ask for a short musical memory and advice only in the teaching instructions. Restore the writer settings after submission. No inference cue or judge template changes apply.
+Set `MUSE_GLIMMER_15_HISTORIES=consecutive` on the worker before starting a new full-length teaching collection. Leave response length open on the neutral question. Ask for a short musical memory and advice only in the teaching instructions. Restore the writer settings after submission. No inference cue or judge template changes apply.
+
+Use the original fit directory and local snapshot when checking this plan. The check reconstructs the histories on both branches and requires the exact [tested positions](trajectory.py) for each prompt. It rejects a worker that ignored the setting, even if it produced the expected total number of observations.
+
+```sh
+python research/word_positions.py --snapshot "$SNAPSHOT" --fit "$FIT" --word lute
+python research/check_demo.py --snapshot "$SNAPSHOT" --fit "$FIT" --adapter "$ADAPTER" \
+    --plan research/kvothe-strings.json --out "$NEW_TEST"
+```
 
 The data and observed positions both change, so a comparison with Encore measures the entire recipe. Record the two median training reply lengths, inspect whether the model copies instructions or speaks to Kvothe, and apply the existing eight-question threshold. Look for a specific incident that helps answer the question. A recurring opening line or a signature alone is insufficient.

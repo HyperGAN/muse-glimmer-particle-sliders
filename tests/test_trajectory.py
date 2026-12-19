@@ -133,6 +133,24 @@ def test_openings_cover_early_predictions_on_both_inputs(tiny):
         match_rows(tiny, [pair], rows)
 
 
+def test_planned_observations_require_the_actual_prefixes(monkeypatch):
+    from research import word_positions
+
+    pair = example()
+    actual = set(trajectory.openings(pair))
+    monkeypatch.setattr(
+        word_positions, "load_observations", lambda *_: (None, [pair], [actual])
+    )
+    verify = word_positions.verify_observations
+    assert verify("fit", "snapshot", "consecutive") == len(actual)
+    with pytest.raises(ValueError, match="policy"):
+        verify("fit", "snapshot", "unknown")
+    actual.remove((11,))
+    actual.add((12,))
+    with pytest.raises(ValueError, match="teaching positions"):
+        verify("fit", "snapshot", "consecutive")
+
+
 def test_word_coverage_requires_the_exact_teacher_history(tiny):
     from research.word_positions import count
 

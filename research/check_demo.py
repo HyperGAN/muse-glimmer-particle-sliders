@@ -21,8 +21,10 @@ from muse_glimmer_sliders.backend import identity
 
 if __package__:
     from .compare import StudyJudge, bind, intact, log, sample
+    from .word_positions import verify_observations
 else:
     from compare import StudyJudge, bind, intact, log, sample
+    from word_positions import verify_observations
 
 
 def validate_questions(plan, seen=()):
@@ -55,7 +57,7 @@ def verify_recipe(plan, meta):
         raise ValueError("The Studio fit differs from the selected training recipe")
 
 
-def verify_publication(fit, adapter, plan):
+def verify_publication(fit, adapter, plan, *, snapshot=None):
     """Check the downloaded file and all attempted contexts before generation."""
     saved = read_json(fit / "fit-complete.json")
     binding = saved["binding"]
@@ -65,6 +67,10 @@ def verify_publication(fit, adapter, plan):
         fit, plan["effect"], binding, evaluation_plan(MODEL, plan["max_tokens"])
     )
     verify_recipe(plan, record.get("fit", {}))
+    if "observations" in plan:
+        count = verify_observations(fit, snapshot, plan["observations"])
+        if count != record["frozen_rows"]:
+            raise ValueError("Observation count differs from the recorded fit")
     published = read_json(fit / "publication.json")
     report = published["report"]
     ranking = report["ranking"]
@@ -177,7 +183,13 @@ def main():
     validate_questions(plan)
     _, meta = read_record(args.adapter, "text_vibe")
     verify_recipe(plan, meta)
-    publication = verify_publication(args.fit, args.adapter, plan) if args.fit else None
+    if "observations" in plan and not args.fit:
+        parser.error("Supply --fit to verify the planned teaching positions")
+    publication = (
+        verify_publication(args.fit, args.adapter, plan, snapshot=args.snapshot)
+        if args.fit
+        else None
+    )
     if not os.getenv("NANOGPT_API_KEY"):
         parser.error("Configure NANOGPT_API_KEY for the shared text judge")
     with text_host(MODEL, args.snapshot, max_tokens=plan["max_tokens"]) as host:
