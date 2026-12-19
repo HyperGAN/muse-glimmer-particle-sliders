@@ -180,3 +180,22 @@ within the first nine tokens more often in Road. The [audit](word_positions.py)
 counts opportunities for direct supervision at that position. The model
 can still learn indirectly from the other observations. The last two columns
 describe proposed sampling policies and do not measure generation quality.
+
+## The first nine decisions on the Road
+
+The [consecutive-history comparison](kvothe-road-opening-measurements.json) kept the 16 Road examples, initialization, Unified v21, generator rate 0.00075, critic rate 0.009 and training budget. It followed the beginning of each instructed reply and retained a neutral prefix and both endings. This doubled the observations from 96 to 192. The two runs drew from different sets of positions. Both used the same four development questions and neutral outputs.
+
+| History | Updates | Raw 1 | Raw 1.5 | Raw 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 224 | +0.00750 | +0.09500 | +0.14188 |
+| Consecutive | 224 | **+0.44750** | Broken Q2 | Broken Q1 |
+| Original | 336 | +0.04125 | +0.13562 | **+0.28875** |
+| Consecutive | 336 | Broken Q2 | Broken Q2 | Broken Q1 |
+| Original | 448 | +0.03875 | +0.14500 | Broken Q2 |
+| Consecutive | 448 | Broken Q2 | Broken Q1 | Broken Q1 |
+
+At update 336 and raw strength 1, the original slider recovered 12 of 16 first-token choices changed by instructions, 2 of 16 second choices and 3 of 14 third choices. With consecutive positions the counts were 11, 8 and 7. These are decisions on the training examples. They do not measure the quality of a complete answer.
+
+At 224 updates and raw strength 1, three answers drew on music or performance. One recalled getting paid in turnips and a song. The storm answer gave poor advice, and none of the four mentioned a lute. Eight of nine settings failed the integrity check. Some told a plausible musical story and stopped before answering the question. This is a reason to test lower strengths and to keep the release decision separate.
+
+One of the 16 admitted teachers repeated almost the whole style instruction and the entire question before answering. The judge gave that example a breakage score of 0.07 and an effect score of 0.715. Both runs retained it to keep the comparison matched.
