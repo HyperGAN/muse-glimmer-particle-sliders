@@ -84,3 +84,74 @@ def test_repository_plan_rejects_ambiguous_and_invalid_names():
     for slug in ("a/b", "demo-particle-sliders", "-foo", "foo--bar", "a" * 95):
         with pytest.raises(ValueError):
             plan(slug, [single])
+
+
+def test_skill_checks_the_resolved_training_game(monkeypatch):
+    from types import SimpleNamespace
+
+    from particle_sliders import engine
+    from particle_sliders_vibe.text_model import PROFILE
+
+    script = run_path(str(SCRIPTS / "check_text_binding.py"))
+    resolve = script["resolve_engine"]
+    current = (engine.PG_VERSION, engine.DEFAULT_PRESET)
+    assert resolve(PROFILE, current) == {
+        "version": current[0],
+        "preset": current[1],
+        "formulation": PROFILE,
+    }
+    with pytest.raises(ValueError, match="Expected"):
+        resolve(PROFILE, (current[0], "stale"))
+    with pytest.raises(ValueError, match="formulation"):
+        resolve("stale")
+    with pytest.raises(ValueError, match="Supply an artifact"):
+        script["inspect"](MODEL, fresh=True)
+    monkeypatch.setattr(
+        engine,
+        "get_recipe",
+        lambda preset: SimpleNamespace(
+            name=preset, effective_critic_formulation="wrong"
+        ),
+    )
+    with pytest.raises(ValueError, match="recipe"):
+        resolve(PROFILE)
+
+
+def test_skill_distinguishes_archived_raw_from_a_fresh_export(tmp_path):
+    import torch
+    from particle_sliders_vibe.text_model import PROFILE, PROFILE_FORMATS, geometry
+    from safetensors.torch import save_file
+
+    script = run_path(str(SCRIPTS / "check_text_binding.py"))
+    game = script["resolve_engine"]()
+    version = "0.18.0"
+    archived = geometry(PROFILE, pg_version=version)
+    meta = {
+        "identity": {"model": MODEL},
+        "targets": ["q"],
+        "format": PROFILE_FORMATS[PROFILE],
+        "formulation": PROFILE,
+        "geometry": archived,
+        "preset": archived["preset"],
+        "particlegan": version,
+        "weights": "raw",
+        "ema_decay": None,
+        "updates": 32,
+        "rates": {},
+    }
+    path = tmp_path / "archived.safetensors"
+
+    def write():
+        save_file(
+            {"tensor": torch.zeros(1)}, path, metadata={"text_vibe": json.dumps(meta)}
+        )
+
+    write()
+    check = script["check_artifact"]
+    assert check(path, MODEL, ["q"], PROFILE)["particlegan"] == version
+    with pytest.raises(ValueError, match="fresh engine"):
+        check(path, MODEL, ["q"], PROFILE, fresh=game)
+    meta["preset"] = "wrong"
+    write()
+    with pytest.raises(ValueError, match="recorded geometry"):
+        check(path, MODEL, ["q"], PROFILE)

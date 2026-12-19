@@ -22,7 +22,26 @@ def check_catalog(path, model, recipe):
     return row
 
 
-def check_artifact(path, model, targets, formulation):
+def resolve_engine(formulation=None, expected=None):
+    """Check what the installed trainer will actually select for a fresh fit."""
+    from particle_sliders import engine
+    from particle_sliders_vibe.text_model import PROFILE, PROFILES, geometry
+
+    pg, preset = engine.PG_VERSION, engine.DEFAULT_PRESET
+    if expected and tuple(expected) != (pg, preset):
+        raise ValueError(f"Expected {' '.join(expected)}, found {pg} {preset}")
+    if version("particlegan") != pg:
+        raise ValueError("ParticleGAN distribution and imported core disagree")
+    recipe = engine.get_recipe(preset)
+    if recipe.name != preset or recipe.effective_critic_formulation != preset:
+        raise ValueError("Resolved ParticleGAN recipe differs from core preset")
+    chosen = formulation or PROFILE
+    if chosen not in PROFILES or geometry(chosen, pg_version=pg)["preset"] != preset:
+        raise ValueError("Text formulation and ParticleGAN preset disagree")
+    return {"version": pg, "preset": preset, "formulation": chosen}
+
+
+def check_artifact(path, model, targets, formulation, *, fresh=None):
     from particle_sliders.calibration import read_calibration, read_record
     from particle_sliders_vibe.text_model import raw_text_format, raw_weight_policy
 
@@ -35,6 +54,16 @@ def check_artifact(path, model, targets, formulation):
         or not raw_text_format(meta)
     ):
         raise ValueError("Wrong base model, target layout or RAW formulation")
+    if meta.get("formulation") and meta.get("preset") != meta["geometry"]["preset"]:
+        raise ValueError("Artifact preset differs from its recorded geometry")
+    if fresh and (
+        meta.get("particlegan"),
+        meta.get("preset"),
+        meta.get("formulation"),
+    ) != (fresh["version"], fresh["preset"], fresh["formulation"]):
+        raise ValueError(
+            "Artifact was not trained with this fresh engine and formulation"
+        )
     cal = read_calibration(meta, warn=False)
     with path.open("rb") as stream:
         sha = file_digest(stream, "sha256").hexdigest()
@@ -45,6 +74,7 @@ def check_artifact(path, model, targets, formulation):
         "confirmation": cal.confirmation,
         "particlegan": meta["particlegan"],
         "preset": meta.get("preset"),
+        "formulation": meta.get("formulation"),
         "updates": meta["updates"],
         "rates": meta["rates"],
     }
@@ -75,7 +105,15 @@ def check_sessions(model):
     return {key: getattr(trainer, key) for key in fields}
 
 
-def inspect(model, catalog=None, artifact=None, *, sessions=False):
+def inspect(
+    model,
+    catalog=None,
+    artifact=None,
+    *,
+    sessions=False,
+    expect_engine=None,
+    fresh=False,
+):
     from particle_sliders_vibe.text_backend import text_backend
 
     backend = text_backend(model)
@@ -107,10 +145,21 @@ def inspect(model, catalog=None, artifact=None, *, sessions=False):
         spec = check_catalog(catalog, model, recipe)
         formulation = spec.get("fresh_training_formulation")
         result.update(enabled=spec["enabled"], formulation=formulation)
+    result["engine"] = resolve_engine(formulation, expect_engine)
+    if fresh and not artifact:
+        raise ValueError("Supply an artifact for a fresh fit check")
     if artifact:
-        result["artifact"] = check_artifact(artifact, model, targets, formulation)
+        result["artifact"] = check_artifact(
+            artifact,
+            model,
+            targets,
+            formulation,
+            fresh=result["engine"] if fresh else None,
+        )
     if sessions:
         result["sessions"] = check_sessions(model)
+        if result["sessions"]["pg_version"] != result["engine"]["version"]:
+            raise ValueError("Response sessions and fresh training engine disagree")
     return result
 
 
@@ -126,8 +175,26 @@ def main():
         action="store_true",
         help="Require matching response and standalone inference backends",
     )
+    parser.add_argument(
+        "--expect-engine",
+        nargs=2,
+        metavar=("VERSION", "PRESET"),
+        help="Require this ParticleGAN release and resolved critic preset",
+    )
+    parser.add_argument(
+        "--fresh",
+        action="store_true",
+        help="Require the artifact to match the fresh training engine and formulation",
+    )
     args = parser.parse_args()
-    report = inspect(args.model, args.catalog, args.artifact, sessions=args.sessions)
+    report = inspect(
+        args.model,
+        args.catalog,
+        args.artifact,
+        sessions=args.sessions,
+        expect_engine=args.expect_engine,
+        fresh=args.fresh,
+    )
     print(json.dumps(report, sort_keys=True, indent=2))
 
 

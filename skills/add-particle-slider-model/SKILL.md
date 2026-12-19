@@ -30,6 +30,10 @@ For a text plugin, run the following from the installed skill directory using th
 python scripts/check_text_binding.py "$MODEL" --catalog "$STUDIO/models.json" --artifact "$SLIDER"
 ```
 
+Check the current shared core’s fresh training instructions and the product’s own pins separately. Older deployments may still require an earlier game for replay. Read the actual recipe, projection layout, weights policy and training release from a completed fit. Verify the profile in the catalog and native code. A model name or matching rank alone cannot establish the formulation.
+
+For a fresh Muse Glimmer 1.5 fit with the 0.19.0 core, add `--expect-engine 0.19.0 unified_v21 --fresh` to the command above. Use the release and preset selected for the product. Omit `--fresh` when testing replay of an archived file. Keep full optimizer checkpoints on their original runtime.
+
 This checks the entry points, installed training defaults, target list and artifact header. Compare the installed runtime with the artifact’s ParticleGAN version and optimizer preset. A runtime may replay an older release while training new sliders differently. Keep each learning-rate study on one pinned engine. Check `calibrated`, `alpha` and `confirmation` separately. A trainer can finish with confirmation still marked `not-run`. Always compare native replies and measure held-out prompts. Record the model revision and runtime in the run report.
 
 When adding numerical response sessions, also register `particle_sliders.response_backends` and `particle_sliders.inference_backends`. Include `--sessions` in the check above. See the [Glimmer example](https://github.com/HyperGAN/muse-glimmer-particle-sliders/blob/main/NATIVE.md). Keep the native response shape and let Core own the updates. Resume from a checkpoint, compare the tensors against an uninterrupted Vibe fit, then open an inference-only export without teachers. Verify strength zero and a nonzero response. Keep the calibrated chat artifact separate from the numerical response export.
