@@ -68,3 +68,9 @@ python research/check_demo.py --snapshot "$SNAPSHOT" --adapter "$ADAPTER" --fit 
 For a downloaded adapter alone, omit `--fit`. This skips the checks against the original job. In either mode, the check compares the exported update count, schedule horizon, seed and learning rates with the plan’s `hyperparams` before loading the GPU. A different Studio calibration strength is expected.
 
 The check requires an exact zero-strength replay on the first question, eight complete matched pairs at the 4,096-token budget, mean effect gain of at least 0.20 and at least four individual gains of 0.10 or higher. Inspect the answers for relevance, coherence and repetition before enabling the model. The numerical rule alone does not establish that the slider still follows the user's request.
+
+### If the first Studio voice is weak
+
+The first idea lets the writer choose from several settings and memories. The [Eolian follow-up](kvothe-eolian.json) gives the same character one consistent experience to draw on. It pairs a brief stage mishap with an answer to the user's request. The fitting settings and acceptance criteria stay fixed. The training examples are newly generated, so this comparison cannot isolate a single causal effect.
+
+Use a fresh private Studio run and qualify its own export with `--plan research/kvothe-eolian.json` and a new output directory. The eight questions contain no character cues. Check that the mishaps vary and that the advice answers each question. A recurring name or repeated line alone would be a poor result.

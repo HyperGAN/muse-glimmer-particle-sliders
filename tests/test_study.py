@@ -230,6 +230,25 @@ def test_demo_uses_the_selected_fit_and_calibrates_its_own_strength():
             verify_recipe(plan, {**record, "rates": {**record["rates"], key: 0.1}})
 
 
+def test_eolian_follow_up_keeps_the_recipe_and_rule_with_fresh_questions():
+    from research.check_demo import validate_questions, verify_recipe
+
+    root = Path(compare.__file__).parent
+    plan = compare.read_json(root / "kvothe-eolian.json")
+    first = compare.read_json(root / "kvothe-studio.json")
+    verify_recipe(plan, selected_fit())
+    for key in ("minimum_mean_gain", "minimum_improved", "improved_gain", "max_tokens"):
+        assert first[key] == plan[key]
+    assert len(plan["confirmation"]) == len(first["confirmation"]) == 8
+    assert "Kvothe" in plan["effect"] and plan["effect"] != first["effect"]
+    seen = list(first["confirmation"])
+    for name in ("kvothe.json", "kvothe-depth.json", "kvothe-reserve.json"):
+        previous = compare.read_json(root / name)
+        for panel in ("train", "selection", "confirmation"):
+            seen.extend(previous.get(panel, []))
+    validate_questions(plan, seen)
+
+
 def test_demo_must_improve_multiple_new_prompts_without_breakage():
     from particle_sliders_vibe.text_workflow import FULL_RANK
 

@@ -89,7 +89,9 @@ def test_training_skips_truncated_candidates_before_judging(tiny, tmp_path):
     capped = {"tokens": [65] * 4096, "text": "", "finish_reason": "length"}
     judge = flow.TextJudge(tmp_path, "a musician")
     judge.reader = Mock()
-    saved, score, reason = flow.measured_reply(tiny, judge, "A story", saved_reply=capped)
+    saved, score, reason = flow.measured_reply(
+        tiny, judge, "A story", saved_reply=capped
+    )
     assert saved == capped and score is None and "token limit" in reason
     with pytest.raises(ValueError, match="token limit"):
         judge.measure("A story", capped)
