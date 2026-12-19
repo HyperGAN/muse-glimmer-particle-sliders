@@ -57,10 +57,12 @@ The offline export verifies every planned checkpoint against its SHA-256 digest 
 
 [The Last Lighthouse Keeper](keeper.json) is a separate style. Train it through the native Studio text workflow after the Kvothe screen. Use the selected learning rates, update count, horizon and seed. Collect new teachers and let Studio find the new slider's strength. Keep the six additional questions out of training and strength selection.
 
-Download the resulting native adapter and compare its checksum with the job artifact. With the same configured judge as the pilot, run the following in a new directory.
+Download the resulting native adapter and compare its checksum with the job artifact. When you have the original Studio fit directory, set `FIT` to it. The check verifies the publication and the raw and frozen file digests. It also rejects any confirmation question seen in a teacher attempt, even a rejected one, or in strength selection. With the same configured judge as the pilot, run the following in a new directory.
 
 ```bash
-python research/check_demo.py --snapshot "$SNAPSHOT" --adapter "$ADAPTER" --out runs/keeper-check
+python research/check_demo.py --snapshot "$SNAPSHOT" --adapter "$ADAPTER" --fit "$FIT" --out runs/keeper-check
 ```
+
+For a downloaded adapter alone, omit `--fit`. This skips the checks against the original job.
 
 The check requires an exact zero-strength replay on the first question, six complete matched pairs at the 4,096-token budget, mean effect gain of at least 0.20 and at least four individual gains of 0.10 or higher. Inspect the answers for relevance, coherence and repetition before enabling the model. The numerical rule alone does not establish that the slider still follows the user's request.

@@ -267,3 +267,78 @@ def test_independent_longer_fit_keeps_the_cohort_and_replaces_the_holdout(tmp_pa
     archive.write_bytes(b"changed")
     with pytest.raises(ValueError, match="cache changed"):
         prepare(tmp_path, root, changes)
+
+
+def test_download_bound_to_studio_fit_and_every_teacher_attempt(tmp_path):
+    from particle_sliders_vibe.text_workflow import evaluation_plan, fit_inputs
+
+    from muse_glimmer_sliders import MODEL
+    from muse_glimmer_sliders.backend import identity
+    from research.check_demo import verify_publication
+
+    plan = compare.read_json(Path(compare.__file__).with_name("keeper.json"))
+    size = plan["max_tokens"]
+    path = tmp_path / "download.safetensors"
+    path.write_bytes(b"fixture")
+    raw = tmp_path / "trained.safetensors"
+    raw.write_bytes(b"raw")
+    frozen = tmp_path / "frozen-targets.pt"
+    frozen.write_bytes(b"positions")
+    journal = tmp_path / "teachers.json"
+
+    def publish(attempt):
+        compare.write_json(
+            journal,
+            {
+                "attempts": [{"prompt": attempt}],
+                "qualified": [{"prompt": "What do you cook for guests?"}],
+            },
+        )
+        compare.write_json(
+            tmp_path / "frozen-source.json",
+            {
+                "teachers_sha256": compare.file_digest(journal),
+                "targets_sha256": compare.file_digest(frozen),
+            },
+        )
+        record = {
+            "format": "text-vibe-fit-v1",
+            "binding": {
+                "model": identity(),
+                "max_tokens": size,
+                "judge": {"model": "another"},
+            },
+            "vibe": plan["effect"],
+            "source": fit_inputs(tmp_path),
+            "evaluation": evaluation_plan(MODEL, size),
+            "raw_sha256": compare.file_digest(raw),
+        }
+        compare.write_json(tmp_path / "fit-complete.json", record)
+        compare.write_json(
+            tmp_path / "publication.json",
+            {
+                "fit_sha256": compare.digest(record),
+                "adapter_sha256": compare.file_digest(path),
+                "report": {
+                    "vibe": plan["effect"],
+                    "raw_sha256": record["raw_sha256"],
+                    "ranking": {
+                        "intact": True,
+                        "pairs": [
+                            {"prompt": "Write me a note.", "on": {"tokens": [4, 2]}}
+                        ],
+                    },
+                    "replay_tokens": [4, 2],
+                },
+            },
+        )
+
+    publish(plan["confirmation"][1].upper())
+    with pytest.raises(ValueError, match="unique"):
+        verify_publication(tmp_path, path, plan)
+    publish("Describe a pet.")
+    result = verify_publication(tmp_path, path, plan)
+    assert result["attempts"] == 1 and not result["same_judge_model"]
+    path.write_bytes(b"different")
+    with pytest.raises(ValueError, match="do not match"):
+        verify_publication(tmp_path, path, plan)

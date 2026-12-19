@@ -8,9 +8,14 @@ from particle_sliders_vibe import digest, file_digest, read_json
 from particle_sliders_vibe.image_judge import JEV
 from particle_sliders_vibe.text_backend import prompt_key
 from particle_sliders_vibe.text_device import text_host
-from particle_sliders_vibe.text_workflow import reserved_prompt_keys
+from particle_sliders_vibe.text_workflow import (
+    evaluation_plan,
+    load_completed_fit,
+    reserved_prompt_keys,
+)
 
 from muse_glimmer_sliders import MODEL
+from muse_glimmer_sliders.backend import identity
 
 if __package__:
     from .compare import StudyJudge, baseline, bind, evaluate, log
@@ -18,15 +23,53 @@ else:
     from compare import StudyJudge, baseline, bind, evaluate, log
 
 
-def validate_questions(plan):
+def validate_questions(plan, seen=()):
     prompts = [prompt_key(p) for p in plan["confirmation"]]
     if (
         not prompts
         or not all(prompts)
         or len(set(prompts)) != len(prompts)
         or set(prompts) & reserved_prompt_keys(complete_replies=True)
+        or set(prompts) & {prompt_key(p) for p in seen}
     ):
-        raise ValueError("Use unique demo questions outside Vibe's evaluation panels")
+        raise ValueError("Use unique demo questions outside training and evaluation")
+
+
+def verify_publication(fit, adapter, plan):
+    """Check the downloaded file and all attempted contexts before generation."""
+    saved = read_json(fit / "fit-complete.json")
+    binding = saved["binding"]
+    if binding["model"] != identity() or binding["max_tokens"] != plan["max_tokens"]:
+        raise ValueError("Different demo model or reply budget")
+    record = load_completed_fit(
+        fit, plan["effect"], binding, evaluation_plan(MODEL, plan["max_tokens"])
+    )
+    published = read_json(fit / "publication.json")
+    report = published["report"]
+    ranking = report["ranking"]
+    if (
+        published["fit_sha256"] != digest(record)
+        or published["adapter_sha256"] != file_digest(adapter)
+        or report["raw_sha256"] != record["raw_sha256"]
+        or report["vibe"] != plan["effect"]
+        or not ranking["intact"]
+        or report["replay_tokens"] != ranking["pairs"][0]["on"]["tokens"]
+    ):
+        raise ValueError("Downloaded slider and Studio fit do not match")
+    teachers = read_json(fit / "teachers.json")
+    seen = [
+        row["prompt"]
+        for panel in (teachers["attempts"], teachers["qualified"], ranking["pairs"])
+        for row in panel
+    ]
+    validate_questions(plan, seen)
+    return {
+        "fit_sha256": published["fit_sha256"],
+        "attempts": len(teachers["attempts"]),
+        "admitted": len(teachers["qualified"]),
+        "ranking": len(ranking["pairs"]),
+        "same_judge_model": (binding.get("judge") or {}).get("model") == JEV,
+    }
 
 
 def passes(plan, result):
@@ -39,13 +82,15 @@ def passes(plan, result):
     )
 
 
-def check(host, adapter, root, plan):
+def check(host, adapter, root, plan, publication=None):
     binding = {
         "model": host.identity,
         "artifact": file_digest(adapter),
         "plan": plan,
         "judge": JEV,
     }
+    if publication is not None:
+        binding["publication"] = publication
     bind(root / "demo.json", binding)
     judge = StudyJudge(root, plan["effect"])
     off = baseline(host, plan, "confirmation", root, judge)
@@ -73,6 +118,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, required=True)
     parser.add_argument("--adapter", type=Path, required=True)
+    parser.add_argument("--fit", type=Path, help="Original Studio fit directory")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
         "--plan", type=Path, default=Path(__file__).with_name("keeper.json")
@@ -80,10 +126,11 @@ def main():
     args = parser.parse_args()
     plan = read_json(args.plan)
     validate_questions(plan)
+    publication = verify_publication(args.fit, args.adapter, plan) if args.fit else None
     if not os.getenv("NANOGPT_API_KEY"):
         parser.error("Configure NANOGPT_API_KEY for the shared text judge")
     with text_host(MODEL, args.snapshot, max_tokens=plan["max_tokens"]) as host:
-        check(host, args.adapter, args.out, plan)
+        check(host, args.adapter, args.out, plan, publication)
 
 
 if __name__ == "__main__":
