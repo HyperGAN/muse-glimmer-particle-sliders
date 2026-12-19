@@ -2,6 +2,8 @@
 
 The [fixed plan](kvothe.json) tests a first-person musician and arcanist voice on original prompts. It uses no book passages. This is a small, single-seed experiment for this character. Keep the confirmation set separate from training, selection and any subsequent search.
 
+See the [native results](RESULTS.md) for the complete table, including rejected settings.
+
 ## Protocol
 
 1. Generate neutral answers and two cued answers on up to 24 fixed tasks. Keep the first 16 pairs admitted by the shared Vibe teacher checks. Freeze native responses at matched continuation positions once. Use the same examples, seed 7, stock Joint2 rank 16, batch 2, bank rate 0.03 and schedule horizon 128 for all four rate pairs.

@@ -10,7 +10,7 @@ The [add-particle-slider-model skill](skills/add-particle-slider-model/SKILL.md)
 
 ## Status
 
-Native qualification is in progress. This repository does not include the base weights.
+The first [native rate screen](research/RESULTS.md) tested 36 settings. Its best selection gain was small. Character and Studio qualification are in progress. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
 
 ## Install and check
 
