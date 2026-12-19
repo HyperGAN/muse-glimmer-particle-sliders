@@ -60,6 +60,63 @@ def inputs(meta):
     )
 
 
+def read_arm(root, plan, i, off, *, source=None, reference=None):
+    """Rebuild all measurements from one completed set of saved replies."""
+    frozen = read_json(root / "frozen.json")
+    archived = i == "studio"
+    path = root / f"arm-{i}"
+    rates = plan["rates"][0 if archived else i]
+    preset = "unified_v20" if archived else plan["preset"]
+    weights = (
+        {336: source / "trained.safetensors"}
+        if archived
+        else road_rates.arm_weights(root, plan, i)
+    )
+    metrics = [
+        json.loads(line)
+        for line in ((source if archived else path) / "metrics.jsonl")
+        .read_text()
+        .splitlines()
+    ]
+    sequence = draws(metrics, preset, max(weights))
+    probes, scores = [], []
+    for step, raw in weights.items():
+        sha = road_rates.verify(raw, plan, rates, step, archived=archived)
+        with safe_open(raw, framework="pt", device="cpu") as f:
+            header = json.loads(f.metadata()["text_vibe"])
+        if reference is None:
+            reference = inputs(header)
+        if inputs(header) != reference:
+            raise ValueError(f"Different training inputs for arm {i} at {step}")
+        folder = path / f"step-{step}"
+        check(folder / "engine.json", {"sha256": sha, "frozen": frozen})
+        m = metrics[step]
+        probes.append(
+            {
+                "step": step,
+                "kl": m["kl_to_teacher"],
+                "top1_pct": m["teacher_top1_pct"],
+                "probe_rows": m["teacher_probe_rows"],
+            }
+        )
+        for alpha in plan["strengths"]:
+            result = compare.evaluate(None, "selection", off, None, folder, alpha)
+            scores.append(
+                dict(arm=i, **rates, updates=step, alpha=alpha, sha256=sha, **result)
+            )
+    check(path / "scores.json", scores)
+    run = {
+        "arm": i,
+        "preset": preset,
+        "draws_sha256": digest(sequence),
+        "updates": len(sequence),
+        "seconds_per_update": round(fmean(m["seconds"] for m in metrics[1:]), 3),
+        "probes": probes,
+        "scores": scores,
+    }
+    return run, sequence, reference
+
+
 def report(source, root):
     plan, pairs = road_rates.plan_for(source)
     road_rates.check_runtime(plan)
@@ -79,67 +136,16 @@ def report(source, root):
     off = compare.baseline(None, plan, "selection", root, None)
     all_scores, runs, reference_draws = [], [], None
     for i in [*range(len(plan["rates"])), "studio"]:
-        archived = i == "studio"
-        path = root / f"arm-{i}"
-        rates = plan["rates"][0 if archived else i]
-        preset = saved["fit"]["preset"] if archived else plan["preset"]
-        weights = (
-            {336: source / "trained.safetensors"}
-            if archived
-            else road_rates.arm_weights(root, plan, i)
+        run, sequence, _ = read_arm(
+            root, plan, i, off, source=source, reference=reference
         )
-        metrics = [
-            json.loads(line)
-            for line in ((source if archived else path) / "metrics.jsonl")
-            .read_text()
-            .splitlines()
-        ]
-        sequence = draws(metrics, preset, max(weights))
         if reference_draws is None:
             reference_draws = sequence
         if sequence != reference_draws[: len(sequence)]:
             raise ValueError(f"Different training draws for arm {i}")
-        probes, scores = [], []
-        for step, raw in weights.items():
-            sha = road_rates.verify(raw, plan, rates, step, archived=archived)
-            with safe_open(raw, framework="pt", device="cpu") as f:
-                header = json.loads(f.metadata()["text_vibe"])
-            if inputs(header) != reference:
-                raise ValueError(f"Different training inputs for arm {i} at {step}")
-            folder = path / f"step-{step}"
-            check(folder / "engine.json", {"sha256": sha, "frozen": frozen})
-            m = metrics[step]
-            probes.append(
-                {
-                    "step": step,
-                    "kl": m["kl_to_teacher"],
-                    "top1_pct": m["teacher_top1_pct"],
-                    "probe_rows": m["teacher_probe_rows"],
-                }
-            )
-            for alpha in plan["strengths"]:
-                result = compare.evaluate(None, "selection", off, None, folder, alpha)
-                scores.append(
-                    dict(
-                        arm=i, **rates, updates=step, alpha=alpha, sha256=sha, **result
-                    )
-                )
-        check(path / "scores.json", scores)
-        if not archived:
-            all_scores.extend(scores)
-        runs.append(
-            {
-                "arm": i,
-                "preset": preset,
-                "draws_sha256": digest(sequence),
-                "updates": len(sequence),
-                "seconds_per_update": round(
-                    fmean(m["seconds"] for m in metrics[1:]), 3
-                ),
-                "probes": probes,
-                "scores": scores,
-            }
-        )
+        if i != "studio":
+            all_scores.extend(run["scores"])
+        runs.append(run)
     return {
         "plan": "kvothe-road-rates.json",
         "judge": JEV,

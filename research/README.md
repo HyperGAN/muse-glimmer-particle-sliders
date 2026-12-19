@@ -140,3 +140,16 @@ python research/word_positions.py --snapshot "$SNAPSHOT" --fit "$ROAD_FIT" --wor
 ```
 
 The sparse rule comes from the Eolian comparison. The consecutive rule observes teacher prefixes of lengths zero through eight, the first four neutral tokens and both complete histories before the stop token. Both deduplicate identical histories within each pair. Neither rule looks for a particular word when choosing training positions.
+
+### Compare consecutive teacher positions
+
+After the first v21 rate pair finishes, run the [opening comparison](road_openings.py) in a separate directory.
+
+```sh
+python research/road_openings.py --snapshot "$SNAPSHOT" --fit "$ROAD_FIT" \
+    --base "$STUDY" --out "$OPENINGS"
+```
+
+The comparison reuses the 16 admitted Road pairs and the four original control readings. It changes the histories from 96 observations to 192, keeping the engine, initialization, rates, update budget, horizon and strengths fixed. The draws can differ because the table of observations changes. Both branches at each position get the same continuation up to, but excluding, the next token.
+
+Compare all nine settings using the same ranking rule. Check the second and third token choices on the training examples separately. Before changing the product, require an improvement over the original screen and inspect whether the replies combine a relevant incident from the musician’s life with a useful answer. Reserve the new eight-question panel for a real Studio refit.

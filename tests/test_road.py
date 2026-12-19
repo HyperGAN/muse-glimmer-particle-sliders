@@ -142,3 +142,58 @@ def test_report_matches_actual_initial_tensors_and_condition_digests():
         assert inputs({**m, "engine": {**receipt, key: "3" * 64}}) != ref
     with pytest.raises(ValueError, match="build"):
         inputs({**m, "engine": {**receipt, "pg_source_commit": "other"}})
+
+
+def test_opening_study_never_writes_inside_the_original_fit_or_screen(tmp_path):
+    from research.road_openings import prepare_study
+
+    fit, base = tmp_path / "fit", tmp_path / "rates"
+    for root in (tmp_path, fit, fit / "other", base, base / "other"):
+        with pytest.raises(ValueError, match="separate"):
+            prepare_study(fit, base, root)
+
+
+def test_opening_study_preserves_controls_and_rejects_changed_inputs(
+    tmp_path, monkeypatch
+):
+    from research import road_openings as study
+
+    fit, base, out = (tmp_path / k for k in ("fit", "rates", "openings"))
+    plan = {"selection": ["demo"]}
+    pair = {
+        "neutral": {"tokens": [1, 3, 2], "finish_reason": "stop"},
+        "positive": {"tokens": [4, 5, 6, 2], "finish_reason": "stop"},
+    }
+    record = {"binding": {"model": "test"}, "frozen_rows": 5, "fit": {}}
+    control = {
+        "prompt": "demo",
+        "strength": None,
+        "score": {"effect": 0.1, "broken": 0},
+        "finish_reason": "stop",
+    }
+    study.compare.bind(fit / "frozen-source.json", {"data": "test"})
+    study.compare.bind(base / "frozen.json", {"data": "test"})
+    study.compare.bind(
+        base / "plan.json",
+        {"plan": plan, "model": "test", "judge": study.JEV, "rows": 5},
+    )
+    study.compare.bind(base / "selection" / "off" / "0.json", control)
+    monkeypatch.setattr(study.road_rates, "plan_for", lambda _: (plan, [pair]))
+    monkeypatch.setattr(study.road_rates, "check_runtime", lambda _: None)
+    monkeypatch.setattr(
+        study.trajectory, "load_source", lambda *_: (record, None, None)
+    )
+    monkeypatch.setattr(
+        study.rate_report, "inputs", lambda _: ("rows", "conditions", "tensors")
+    )
+    monkeypatch.setattr(
+        study.rate_report,
+        "read_arm",
+        lambda *a, **kw: ({"scores": [1]}, [], kw["reference"]),
+    )
+    _, _, count, _, _ = study.prepare_study(fit, base, out)
+    assert count == len(study.trajectory.openings(pair))
+    assert study.read_json(out / "selection" / "off" / "0.json") == control
+    pair["positive"]["tokens"][0] = 9
+    with pytest.raises(ValueError, match="Changed"):
+        study.prepare_study(fit, base, out)
