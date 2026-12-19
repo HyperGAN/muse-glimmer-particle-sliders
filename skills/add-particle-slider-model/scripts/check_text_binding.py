@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from dataclasses import asdict
 from hashlib import file_digest
 from importlib.metadata import entry_points, version
@@ -41,6 +42,36 @@ def resolve_engine(formulation=None, expected=None):
     return {"version": pg, "preset": preset, "formulation": chosen}
 
 
+def check_provenance(meta, fresh):
+    """Cross-check the game signature inside a paired Vibe RAW export."""
+    from particle_sliders import engine
+
+    receipt = meta.get("engine")
+    if receipt is None and not fresh:
+        return
+    if (
+        not isinstance(receipt, dict)
+        or receipt.get("pg_version") != meta["particlegan"]
+    ):
+        raise ValueError("Missing or contradictory ParticleGAN training receipt")
+    if not fresh:
+        return
+    release = {
+        "pg_version": engine.PG_VERSION,
+        "pg_source_profile": engine.PG_SOURCE_PROFILE,
+        "pg_release_wheel_sha256": engine.PG_WHEEL_SHA256,
+        "pg_source_commit": engine.PG_SOURCE_COMMIT,
+        "pg_sources_sha256": engine.PG_SOURCES_SHA256,
+    }
+    for key, expected in release.items():
+        if receipt.get(key) != expected:
+            raise ValueError(f"Training receipt differs from the pinned core on {key}")
+    for key in ("rows_sha256", "conditions_sha256"):
+        value = receipt.get(key)
+        if not isinstance(value, str) or not re.fullmatch("[0-9a-f]{64}", value):
+            raise ValueError(f"Missing or malformed training receipt field {key}")
+
+
 def check_artifact(path, model, targets, formulation, *, fresh=None):
     from particle_sliders.calibration import read_calibration, read_record
     from particle_sliders_vibe.text_model import raw_text_format, raw_weight_policy
@@ -64,6 +95,8 @@ def check_artifact(path, model, targets, formulation, *, fresh=None):
         raise ValueError(
             "Artifact was not trained with this fresh engine and formulation"
         )
+    if meta.get("formulation"):
+        check_provenance(meta, fresh)
     cal = read_calibration(meta, warn=False)
     with path.open("rb") as stream:
         sha = file_digest(stream, "sha256").hexdigest()
