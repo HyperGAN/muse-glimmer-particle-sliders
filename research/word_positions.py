@@ -1,0 +1,103 @@
+"""Count exact teacher prefixes in frozen text observations. No generation or scoring."""
+
+import argparse
+import json
+import re
+from collections import Counter
+from pathlib import Path
+from types import SimpleNamespace
+
+from particle_sliders_vibe import read_json
+from transformers import AutoTokenizer
+
+from muse_glimmer_sliders import native
+from muse_glimmer_sliders.backend import MuseGlimmer
+
+if __package__:
+    from .trajectory import histories, openings
+else:
+    from trajectory import histories, openings
+
+
+def locate(tokenizer, reply, word):
+    """Find the token containing the first character, ignoring a leading space."""
+    if reply["finish_reason"] != "stop" or not reply["tokens"]:
+        raise ValueError("Expected a complete reply")
+    tokens = reply["tokens"][:-1]
+    text = tokenizer.decode(tokens, skip_special_tokens=True)
+    if text.strip() != reply["text"]:
+        raise ValueError("This check needs a single visible reply")
+    match = re.search(r"\b" + re.escape(word) + r"\b", text, re.IGNORECASE)
+    if match is None:
+        return None
+    for i in range(len(tokens)):
+        prefix = tokenizer.decode(tokens[: i + 1], skip_special_tokens=True)
+        if len(prefix) > match.start() and text.startswith(prefix):
+            return tuple(tokens[:i])
+    raise ValueError("Could not align the word to its token prefix")
+
+
+def match_rows(host, pairs, rows):
+    """Recover the actual histories from both saved input branches."""
+    buckets = {}
+    for pair in pairs:
+        key = tuple(MuseGlimmer.encode(host, pair["prompt"]).tolist()[0])
+        if key in buckets:
+            raise ValueError("Duplicate neutral input")
+        target = tuple(
+            MuseGlimmer.encode(host, pair["prompt"], pair["cue"]).tolist()[0]
+        )
+        buckets[key] = (target, set())
+    for prepared in rows:
+        row = prepared.row
+        suffix = tuple(row.latent.tolist()[0])
+        n, p = (tuple(t.tolist()[0]) for t in (row.neutral, row.positive))
+        plain = n[: len(n) - len(suffix)]
+        if plain not in buckets:
+            raise ValueError("Unknown frozen prompt")
+        target, observations = buckets[plain]
+        if n != plain + suffix or p != target + suffix or suffix in observations:
+            raise ValueError("Different or duplicate continuation history")
+        observations.add(suffix)
+    if any(not seen for _, seen in buckets.values()):
+        raise ValueError("Missing training examples")
+    return [seen for _, seen in buckets.values()]
+
+
+def count(tokenizer, pairs, saved, word):
+    offsets = Counter()
+    coverage = {"frozen": 0, "sparse": 0, "consecutive": 0}
+    for pair, actual in zip(pairs, saved, strict=True):
+        prefix = locate(tokenizer, pair["positive"], word)
+        if prefix is None:
+            continue
+        offsets[len(prefix)] += 1
+        coverage["frozen"] += prefix in actual
+        coverage["sparse"] += prefix in histories(pair)
+        coverage["consecutive"] += prefix in openings(pair)
+    return {
+        "pairs": len(pairs),
+        "word": word,
+        "containing_word": sum(offsets.values()),
+        "first_token_offset": dict(sorted(offsets.items())),
+        "matching_prefixes": coverage,
+    }
+
+
+def audit(fit, snapshot, word):
+    teachers = read_json(fit / "teachers.json")
+    rows = native._rows({"frozen_source": fit, "vibe": teachers["vibe"]})
+    pairs = teachers["qualified"]
+    tokenizer = AutoTokenizer.from_pretrained(snapshot, local_files_only=True)
+    host = SimpleNamespace(device="cpu", tokenizer=tokenizer)
+    result = count(tokenizer, pairs, match_rows(host, pairs, rows), word)
+    return {"observations": len(rows), **result}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--snapshot", type=Path, required=True)
+    parser.add_argument("--fit", type=Path, required=True)
+    parser.add_argument("--word", required=True)
+    args = parser.parse_args()
+    print(json.dumps(audit(args.fit, args.snapshot, args.word), indent=2))

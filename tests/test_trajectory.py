@@ -86,3 +86,44 @@ def test_onset_refit_keeps_recipe_and_reuses_raw(monkeypatch, tmp_path):
     ]
     with pytest.raises(ValueError, match="Changed"):
         trajectory.run(host, source, root, {**plan, "strengths": [0.5]})
+
+
+def test_openings_cover_early_predictions_on_both_inputs(tiny):
+    from research.word_positions import match_rows
+
+    pair = example()
+    pair["positive"]["tokens"] = list(range(31, 44)) + [2]
+    expected = trajectory.openings(pair)
+    assert expected[:9] == tuple(tuple(range(31, 31 + i)) for i in range(9))
+    assert expected[-3:] == (
+        (11, 12, 13, 14),
+        tuple(range(31, 44)),
+        (11, 12, 13, 14, 15),
+    )
+    rows = trajectory.prepare(tiny, [pair], policy=trajectory.openings)
+    assert match_rows(tiny, [pair], rows) == [set(expected)]
+    rows[1].row.positive[0, -1] += 1
+    with pytest.raises(ValueError, match="continuation history"):
+        match_rows(tiny, [pair], rows)
+
+
+def test_word_coverage_requires_the_exact_teacher_history(tiny):
+    from research.word_positions import count
+
+    pair = example()
+    reply = pair["positive"]
+    reply.update(tokens=[*map(ord, "My lute"), 2], text="My lute")
+    expected = tuple(map(ord, "My "))
+    result = count(tiny.tokenizer, [pair], [{tuple(map(ord, "My!")), ()}], "lute")
+    assert result["first_token_offset"] == {3: 1}
+    assert result["matching_prefixes"] == {"frozen": 0, "sparse": 0, "consecutive": 1}
+    assert (
+        count(tiny.tokenizer, [pair], [{expected}], "lute")["matching_prefixes"][
+            "frozen"
+        ]
+        == 1
+    )
+    assert count(tiny.tokenizer, [pair], [{expected}], "lut")["containing_word"] == 0
+    reply.update(text="other answer")
+    with pytest.raises(ValueError, match="visible reply"):
+        count(tiny.tokenizer, [pair], [set()], "lute")

@@ -1,0 +1,47 @@
+{
+  "eolian": {
+    "observations": 96,
+    "pairs": 16,
+    "word": "lute",
+    "containing_word": 13,
+    "first_token_offset": {
+      "3": 1,
+      "4": 1,
+      "5": 2,
+      "6": 1,
+      "8": 1,
+      "10": 1,
+      "12": 1,
+      "13": 1,
+      "16": 1,
+      "17": 1,
+      "18": 1,
+      "30": 1
+    },
+    "matching_prefixes": {
+      "frozen": 0,
+      "sparse": 3,
+      "consecutive": 6
+    }
+  },
+  "road": {
+    "observations": 96,
+    "pairs": 16,
+    "word": "lute",
+    "containing_word": 16,
+    "first_token_offset": {
+      "1": 2,
+      "3": 3,
+      "4": 6,
+      "5": 1,
+      "6": 2,
+      "8": 1,
+      "20": 1
+    },
+    "matching_prefixes": {
+      "frozen": 0,
+      "sparse": 10,
+      "consecutive": 15
+    }
+  }
+}

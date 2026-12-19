@@ -162,3 +162,21 @@ All 16 teachers opened with “I”. Eight continued with “remember”, seven 
 The [measurements](kvothe-eolian-decisions.json) use uncached forward passes. The instructed model reproduced 94 of 96 recorded token choices. The first two positions agreed in all cases. This identifies a weakness in the fit. The [opening-history refit](#kvothe-at-the-eolian-opening-token-comparison) shows that changing those positions alone was insufficient on unseen questions.
 
 The v21 reader replayed the v20 export on question 5. The control matched all 144 tokens and the adapted reply matched all 25. This tests compatibility independently of the quality of a new fit.
+
+## Which word choices reached training?
+
+Every Road teacher and 13 of the 16 Eolian teachers used the word “lute”.
+For each one we reconstructed the complete input immediately before its
+first use. We checked that history against the actual saved neutral and
+cued inputs for the same example. Each collection had 96 observations.
+
+| Collection | Replies with “lute” | Exact histories in the fit | Earlier sparse proposal | Consecutive proposal |
+| --- | ---: | ---: | ---: | ---: |
+| Eolian | 13 | 0 | 3 | 6 |
+| Road | 16 | 0 | 10 | 15 |
+
+The [offset counts](kvothe-word-positions.json) show that the word appeared
+within the first nine tokens more often in Road. The [audit](word_positions.py)
+counts opportunities for direct supervision at that position. The model
+can still learn indirectly from the other observations. The last two columns
+describe proposed sampling policies and do not measure generation quality.

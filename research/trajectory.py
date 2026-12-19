@@ -26,15 +26,18 @@ else:
     from compare import StudyJudge, baseline, bind, clear, evaluate, log
 
 
-def histories(pair):
-    """Keep the first token prediction, then follow both plausible histories."""
+def _responses(pair):
     neutral, positive = (pair[k] for k in ("neutral", "positive"))
     if any(
         r.get("finish_reason") != "stop" or not r["tokens"] for r in (neutral, positive)
     ):
         raise ValueError("Expected complete teaching replies")
-    n = tuple(neutral["tokens"][:-1])
-    p = tuple(positive["tokens"][:-1])
+    return tuple(neutral["tokens"][:-1]), tuple(positive["tokens"][:-1])
+
+
+def histories(pair):
+    """Keep the first token prediction, then follow both plausible histories."""
+    n, p = _responses(pair)
     # In particular, observe the token AFTER a common first word. Leave stop
     # tokens out of all input histories, including the two ending probes.
     return tuple(
@@ -42,14 +45,20 @@ def histories(pair):
     )
 
 
+def openings(pair):
+    """Follow the first nine teacher decisions, a neutral prefix and both ends."""
+    n, p = _responses(pair)
+    return tuple(dict.fromkeys([p[:i] for i in range(9)] + [n[:4], p, n]))
+
+
 @torch.no_grad()
-def prepare(host, pairs):
+def prepare(host, pairs, *, policy=histories):
     rows = []
     with host.mixer.scales({}):
         for pair in pairs:
             plain = host.encode(pair["prompt"])
             cued = host.encode(pair["prompt"], pair["cue"])
-            for history in histories(pair):
+            for history in policy(pair):
                 check_resources()
                 suffix = plain.new_tensor([history])
                 n, p = (torch.cat((prefix, suffix), dim=1) for prefix in (plain, cued))
