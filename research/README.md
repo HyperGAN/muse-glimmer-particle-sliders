@@ -122,3 +122,11 @@ done
 Each setting uses the same four short development questions and a 384-token cap. Stop a setting at the first incomplete or broken answer. Require a positive mean and a gain of at least 0.10 on at least two answers before comparing mean gains. Break ties by the worst individual gain, then by lower dose and fewer updates. No setting can qualify for release here. Studio calibrates its own fit and the independent eight-question test remains separate.
 
 The [Encore panel](kvothe-encore.json) reserves eight new questions for an independent Studio refit using the same effect and examples with Unified v21. Choose rates from the development screen before asking these questions. The original Road panel is reserved for the v20 Studio job. Both require eight completed, intact pairs, a mean gain of at least 0.20 and at least four gains of 0.10 or higher. Inspect the actual answers for character, usefulness and repetition as well.
+
+After all four arms finish, recompute the scores from their saved control and slider readings on CPU. Use the original Studio fit directory containing the update log. A later recovery that only ran strength selection may omit that log.
+
+```sh
+python research/rate_report.py --fit "$ROAD_FIT" --study "$STUDY" > "$STUDY/report.json"
+```
+
+The report checks the active preset recorded on every update, the initial trainable tensors, both sets of training draws, the checkpoint and input hashes, and each saved score against the paired readings. The older Studio arm contributes a comparison through update 336. Only v21 settings are eligible for the next fit. The report contains aggregate metrics and digests. Keep generated replies, credentials and app records private.

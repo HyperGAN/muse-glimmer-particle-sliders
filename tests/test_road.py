@@ -97,3 +97,48 @@ def test_encore_panel_and_engine_are_distinct_from_the_original_study():
     check_demo.verify_recipe({"engine": game}, game)
     with pytest.raises(ValueError, match="game"):
         check_demo.verify_recipe(new, {**game, "preset": "unified_v20"})
+
+
+def test_report_checks_both_batches_and_the_active_formulation():
+    from research.rate_report import draws
+
+    m = {
+        "step": 1,
+        "g_rows": [4, 7],
+        "d_rows": [7, 6],
+        "unified_v21_step_scale": 0.5,
+    }
+    start = {"step": 0}
+    assert draws([start, m], "unified_v21", 1) == [([4, 7], [7, 6])]
+    with pytest.raises(ValueError, match="formulation"):
+        draws([start, m], "unified_v20", 1)
+    with pytest.raises(ValueError, match="sequence"):
+        draws([start, m, m], "unified_v21", 2)
+    for role in ("g_rows", "d_rows"):
+        with pytest.raises(ValueError, match="examples"):
+            draws([start, {**m, role: [4]}], "unified_v21", 1)
+
+
+def test_report_matches_actual_initial_tensors_and_condition_digests():
+    from particle_sliders import engine
+
+    from research.rate_report import inputs
+
+    receipt = {
+        "pg_version": engine.PG_VERSION,
+        "pg_source_profile": engine.PG_SOURCE_PROFILE,
+        "pg_release_wheel_sha256": engine.PG_WHEEL_SHA256,
+        "pg_source_commit": engine.PG_SOURCE_COMMIT,
+        "pg_sources_sha256": engine.PG_SOURCES_SHA256,
+        "rows_sha256": "1" * 64,
+        "conditions_sha256": "2" * 64,
+    }
+    init = {"components": {"trainables": "unchanged"}}
+    m = {"particlegan": engine.PG_VERSION, "engine": receipt, "initialization": init}
+    ref = inputs(m)
+    assert inputs({**m, "initialization": {**init, "helper_source": "changed"}}) == ref
+    assert inputs({**m, "initialization": {"components": {}}}) != ref
+    for key in ("rows_sha256", "conditions_sha256"):
+        assert inputs({**m, "engine": {**receipt, key: "3" * 64}}) != ref
+    with pytest.raises(ValueError, match="build"):
+        inputs({**m, "engine": {**receipt, "pg_source_commit": "other"}})
