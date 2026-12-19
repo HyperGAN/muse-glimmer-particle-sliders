@@ -31,10 +31,20 @@ def identity():
     }
 
 
+def teacher_openings(policy):
+    """Choose observation positions when Vibe freezes a new teaching set."""
+    if policy not in ("standard", "consecutive"):
+        raise ValueError("MUSE_GLIMMER_15_HISTORIES must be standard or consecutive")
+    return policy == "consecutive"
+
+
 class MuseGlimmer(TextModel):
     keep_gpu_during_prompt_writing = True
     # Vibe can try another teaching cue or a reserve control without scoring a prefix.
     skip_capped_candidates = True
+    observe_teacher_openings = teacher_openings(
+        os.environ.get("MUSE_GLIMMER_15_HISTORIES", "standard")
+    )
 
     def accepts_raw_identity(self, meta):
         # A portable v20 RAW can be replayed by v21. Require the recorded

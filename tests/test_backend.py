@@ -162,8 +162,8 @@ def teaching_rows(tiny):
         {
             "prompt": prompt,
             "cue": "Sing",
-            "neutral": {"tokens": [4, 6, 2]},
-            "positive": {"tokens": [7, 5, 2]},
+            "neutral": {"tokens": [4, 6, 2], "finish_reason": "stop"},
+            "positive": {"tokens": [7, 5, 2], "finish_reason": "stop"},
         }
         for prompt in ("North", "South")
     ]

@@ -58,8 +58,8 @@ def cpu_runtime(tmp_path, tiny, monkeypatch):
         {
             "prompt": f"Task {i}",
             "cue": "Make it musical",
-            "neutral": {"tokens": [7, 3, 2]},
-            "positive": {"tokens": [9, 5, 2]},
+            "neutral": {"tokens": [7, 3, 2], "finish_reason": "stop"},
+            "positive": {"tokens": [9, 5, 2], "finish_reason": "stop"},
         }
         for i in range(16)
     ]

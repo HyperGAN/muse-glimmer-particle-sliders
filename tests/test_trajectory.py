@@ -4,7 +4,9 @@ from unittest.mock import Mock
 
 import pytest
 import torch
+from particle_sliders_vibe.text_model import freeze_rows
 
+from muse_glimmer_sliders.backend import teacher_openings
 from research import trajectory
 
 
@@ -18,6 +20,30 @@ def example():
             "finish_reason": "stop",
         },
     }
+
+
+def test_new_teaching_positions_match_the_measured_policy(tiny):
+    tiny.max_tokens = 4096
+    pair = example()
+    pair["positive"]["tokens"] = [11, *range(20, 34), 2]
+    tiny.observe_teacher_openings = teacher_openings("standard")
+    standard = freeze_rows(tiny, [pair])
+    assert [len(r.row.latent[0]) for r in standard] == [0, 4, 5, 8, 15]
+    tiny.observe_teacher_openings = teacher_openings("consecutive")
+    actual = freeze_rows(tiny, [pair])
+    expected = trajectory.prepare(tiny, [pair], policy=trajectory.openings)
+    assert len(actual) == 12
+    for left, right in zip(actual, expected, strict=True):
+        for key in ("neutral", "positive", "latent"):
+            assert torch.equal(getattr(left.row, key), getattr(right.row, key))
+        assert torch.equal(left.neutral, right.neutral)
+        assert torch.equal(left.target, right.target)
+    pair["positive"]["finish_reason"] = "length"
+    with pytest.raises(ValueError, match="complete"):
+        freeze_rows(tiny, [pair])
+    with pytest.raises(ValueError, match="standard or consecutive") as error:
+        teacher_openings("private value")
+    assert "private value" not in str(error.value)
 
 
 def test_teaching_positions(tiny):
