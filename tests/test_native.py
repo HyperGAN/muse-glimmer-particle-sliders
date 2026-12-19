@@ -1,0 +1,148 @@
+"""Run the actual response lifecycle and installed entry points on a tiny tower."""
+
+from contextlib import contextmanager
+from dataclasses import asdict, replace
+from pathlib import Path
+
+import pytest
+import torch
+from particle_sliders.inference import inference_backend, open_inference, read_inference
+from particle_sliders.lifecycle import UnsupportedOperation
+from particle_sliders.response import open_response, response_backend
+from particle_sliders_vibe import file_digest, write_json
+from particle_sliders_vibe.text_model import fit, freeze_rows
+from safetensors.torch import load_file
+
+from muse_glimmer_sliders import MODEL, native
+from muse_glimmer_sliders.backend import BACKEND, TARGETS
+
+
+def test_response_registration():
+    assert response_backend(MODEL) is native.RESPONSE
+    assert inference_backend(MODEL) is native.INFERENCE
+    assert native.CAPS.response_shape == (1, 6656)
+    assert native.CAPS.penalty_input_domain == "continuous"
+    with pytest.raises(UnsupportedOperation):
+        native.CAPS.check("render")
+    with pytest.raises(UnsupportedOperation):
+        native.CAPS.check("response", strength=3)
+    with pytest.raises(ValueError, match="runtime options"):
+        native.validate({})
+
+
+@pytest.fixture
+def cpu_runtime(tmp_path, tiny, monkeypatch):
+    @contextmanager
+    def local(name, snapshot):
+        assert name == MODEL and Path(snapshot) == tmp_path
+        try:
+            yield tiny
+        finally:
+            tiny.mixer.close()
+
+    caps = replace(native.CAPS, response_shape=(1, 32), base_precisions=("float32",))
+    for name, value in {
+        "WIDTH": 32,
+        "VOCAB": 96,
+        "DEVICE": "cpu",
+        "PRECISION": "float32",
+        "TARGETS": TARGETS[:8],
+        "identity": lambda: tiny.identity,
+        "text_host": local,
+        "verify_snapshot": lambda p: None,
+        "RESPONSE": replace(native.RESPONSE, capabilities=caps),
+        "INFERENCE": replace(native.INFERENCE, capabilities=caps),
+    }.items():
+        monkeypatch.setattr(native, name, value)
+    pairs = [
+        {
+            "prompt": f"Task {i}",
+            "cue": "Make it musical",
+            "neutral": {"tokens": [7, 3, 2]},
+            "positive": {"tokens": [9, 5, 2]},
+        }
+        for i in range(16)
+    ]
+    rows = freeze_rows(tiny, pairs)
+    root = tmp_path / "source"
+    root.mkdir()
+    write_json(
+        root / "teachers.json", {"qualified": pairs, "binding": {"max_tokens": 4096}}
+    )
+    torch.save([asdict(row) for row in rows], root / "frozen-targets.pt")
+    write_json(
+        root / "frozen-source.json",
+        {
+            "identity": tiny.identity,
+            "vibe": "music",
+            "format": "text-vibe-frozen-v1",
+            "teachers_sha256": file_digest(root / "teachers.json"),
+            "targets_sha256": file_digest(root / "frozen-targets.pt"),
+        },
+    )
+    recipe = replace(BACKEND.recipe, steps=2, horizon=8)
+    config = native.response_config(
+        tmp_path, root, cohort="test", vibe="music", recipe=recipe
+    )
+    return tiny, config, rows, recipe
+
+
+def test_response_resume_and_standalone_inference(cpu_runtime, tmp_path, monkeypatch):
+    host, config, rows, recipe = cpu_runtime
+    checkpoint = tmp_path / "step-1.pt"
+    export = tmp_path / "raw.pt"
+    with open_response(config) as session:
+        assert torch.equal(session.evaluate(strength=0), rows[0].neutral)
+        session.step()
+        session.checkpoint(checkpoint)
+        session.train(stop_after=recipe.steps)
+        expected = session.evaluate(strength=1)
+        assert not torch.equal(expected, rows[0].neutral)
+    assert not host.mixer.handles
+    with open_response(config, resume=checkpoint) as resumed:
+        resumed.step()
+        assert torch.equal(expected, resumed.evaluate(strength=1))
+        with pytest.raises(ValueError, match="row"):
+            resumed.evaluate(split="missing")
+        resumed.export_inference(export)
+    packet = read_inference(export)
+    assert packet["origin"]["completed_steps"] == 2
+    assert str(tmp_path) not in str(packet["specification"])
+    assert not host.tower.is_gradient_checkpointing
+    # The separate core entry point must follow the same updates as Vibe.
+    fit(host, rows, tmp_path / "vibe.safetensors", steps=2, horizon=8)
+    expected_weights = load_file(tmp_path / "vibe.safetensors")
+    assert expected_weights.keys() == packet["network"].keys()
+    assert all(
+        torch.equal(value, packet["network"][name])
+        for name, value in expected_weights.items()
+    )
+    host.mixer.close()
+    # Prove inference needs neither a training game nor the frozen teachers.
+    monkeypatch.setattr(native, "Joint2Game", None)
+    monkeypatch.setattr(native, "load_frozen", None)
+    opts = native.runtime(tmp_path)
+    with pytest.raises(ValueError, match="runtime options"):
+        open_inference(export, operation="response", options={**opts, "vibe": "music"})
+    with open_inference(export, options=opts, operation="response") as reader:
+        assert torch.equal(
+            reader.response(prompt="Task 0", strength=0), rows[0].neutral
+        )
+        assert torch.equal(reader.response(prompt="Task 0", strength=1), expected)
+        with pytest.raises(ValueError, match="prompt"):
+            reader.response(prompt=" ")
+        with pytest.raises(UnsupportedOperation):
+            reader.train()
+    assert not host.mixer.handles
+
+
+def test_invalid_frozen_source_rejected_before_acquiring_device(
+    cpu_runtime, monkeypatch
+):
+    host, config, _, _ = cpu_runtime
+    monkeypatch.setattr(native, "text_host", None)
+    root = Path(config.options["frozen_source"])
+    (root / "teachers.json").write_text("{}")
+    with pytest.raises(ValueError, match="source hash"):
+        open_response(config)
+    assert not host.mixer.handles

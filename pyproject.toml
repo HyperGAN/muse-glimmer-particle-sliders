@@ -23,6 +23,12 @@ muse-glimmer-check = "muse_glimmer_sliders.snapshot:main"
 [project.entry-points."particle_sliders.text_vibe_backends"]
 "muse-glimmer-1.5-30b" = "muse_glimmer_sliders.backend:BACKEND"
 
+[project.entry-points."particle_sliders.response_backends"]
+"muse-glimmer-1.5-30b" = "muse_glimmer_sliders.native:RESPONSE"
+
+[project.entry-points."particle_sliders.inference_backends"]
+"muse-glimmer-1.5-30b" = "muse_glimmer_sliders.native:INFERENCE"
+
 [project.entry-points."particle_sliders.merge_backends"]
 "muse-glimmer-1.5-30b" = "particle_sliders_vibe.text_merge:merge"
 

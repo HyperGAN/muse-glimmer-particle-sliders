@@ -43,6 +43,10 @@ The plugin registers the text and signed merge entry points under `muse-glimmer-
 
 Glimmer may start another assistant message before finishing a turn. The decoder exposes the final user-facing message after a valid stop token. It returns empty text for a truncated or malformed answer. If this happens during generation, try a shorter task or a lower strength. The original token sequence is retained locally for exact replay.
 
+## Numerical experiments
+
+The [response and inference guide](NATIVE.md) shows how to resume an update from a checkpoint, inspect the native 6,656-wide last-token vector and reload a standalone RAW response adapter without teacher data.
+
 ## Test the installed package
 
 From a checkout, run `uv pip install '.[test]'` and `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 python -m pytest -q`. The tests use a tiny randomly initialized Glimmer with the shared trainer. They need no checkpoint or API credentials.
