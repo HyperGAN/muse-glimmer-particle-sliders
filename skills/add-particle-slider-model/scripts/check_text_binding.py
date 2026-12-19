@@ -42,6 +42,37 @@ def resolve_engine(formulation=None, expected=None):
     return {"version": pg, "preset": preset, "formulation": chosen}
 
 
+def check_defaults(path, game):
+    """Check a pinned Particle Sliders selection against the loaded trainer."""
+    from hypergan import backend
+    from particle_sliders import engine
+
+    defaults = json.loads(path.read_text())
+    if defaults.get("schema") != "psf-defaults-v1":
+        raise ValueError("Unexpected Particle Sliders defaults schema")
+    text = defaults.get("modality_defaults", {}).get("text-generation", {})
+    if text.get("candidate_id") != game["formulation"]:
+        raise ValueError("Text generation defaults and training formulation differ")
+    installed = backend.sources_sha256()
+    if installed != engine.PG_SOURCES_SHA256:
+        raise ValueError("Installed ParticleGAN sources differ from the pinned core")
+    expected = {
+        "version": game["version"],
+        "preset": game["preset"],
+        "sources_sha256": f"sha256:{installed}",
+        "source_profile": engine.PG_SOURCE_PROFILE,
+        "ema_decay": None,
+    }
+    selected = defaults.get("particlegan", {})
+    for key, value in expected.items():
+        if key not in selected or selected[key] != value:
+            raise ValueError(f"ParticleGAN selection disagrees on {key}")
+    recipe = engine.get_recipe(game["preset"])
+    if recipe.ema_decay != 0.0 or recipe.reg_every != 1:
+        raise ValueError("Expected live weights and regularization at every update")
+    return expected
+
+
 def check_provenance(meta, fresh):
     """Cross-check the game signature inside a paired Vibe RAW export."""
     from particle_sliders import engine
@@ -114,6 +145,7 @@ def check_artifact(path, model, targets, formulation, *, fresh=None):
 
 
 def check_sessions(model):
+    from particle_sliders import engine
     from particle_sliders.inference import inference_backend
     from particle_sliders.response import response_backend
 
@@ -130,12 +162,24 @@ def check_sessions(model):
         "response_domain",
         "response_shape",
         "pg_version",
+        "pg_source_profile",
+        "penalty_input_domain",
     )
     if any(
         getattr(trainer, k) != getattr(reader.capabilities, k, None) for k in fields
     ):
         raise ValueError("Training and inference response contracts differ")
-    return {key: getattr(trainer, key) for key in fields}
+    if trainer.pg_source_profile != engine.PG_SOURCE_PROFILE:
+        raise ValueError("Response session uses a different source profile")
+    domain = engine.validate_engine_domain(
+        trainer.response_shape,
+        response_domain=trainer.response_domain,
+        pg_source_profile=trainer.pg_source_profile,
+        penalty_input_domain=trainer.penalty_input_domain,
+    )
+    result = {key: getattr(trainer, key) for key in fields}
+    result["resolved_penalty_domain"] = domain["resolved_penalty_domain"]
+    return result
 
 
 def inspect(
@@ -145,6 +189,7 @@ def inspect(
     *,
     sessions=False,
     expect_engine=None,
+    defaults=None,
     fresh=False,
 ):
     from particle_sliders_vibe.text_backend import text_backend
@@ -179,6 +224,10 @@ def inspect(
         formulation = spec.get("fresh_training_formulation")
         result.update(enabled=spec["enabled"], formulation=formulation)
     result["engine"] = resolve_engine(formulation, expect_engine)
+    if defaults:
+        if catalog and not formulation:
+            raise ValueError("The catalog lacks an explicit fresh training formulation")
+        result["selection"] = check_defaults(defaults, result["engine"])
     if fresh and not artifact:
         raise ValueError("Supply an artifact for a fresh fit check")
     if artifact:
@@ -200,6 +249,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model")
     parser.add_argument("--catalog", type=Path, help="Studio models.json")
+    parser.add_argument(
+        "--defaults",
+        type=Path,
+        help="Particle Sliders research/selections/defaults.json",
+    )
     parser.add_argument(
         "--artifact", type=Path, help="Native RAW or calibrated Vibe file"
     )
@@ -226,6 +280,7 @@ def main():
         args.artifact,
         sessions=args.sessions,
         expect_engine=args.expect_engine,
+        defaults=args.defaults,
         fresh=args.fresh,
     )
     print(json.dumps(report, sort_keys=True, indent=2))

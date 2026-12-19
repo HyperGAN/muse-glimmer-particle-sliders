@@ -67,6 +67,8 @@ python skills/add-particle-slider-model/scripts/check_text_binding.py muse-glimm
 
 After training, add `--artifact "$ADAPTER" --fresh` to compare the export to this recipe. Omit `--fresh` for an archived file. The original Kvothe screens and Studio trials used [the 0.18.1 worker](https://github.com/HyperGAN/muse-glimmer-particle-sliders/tree/d47d45715990ea690b67713dc98109b0dbe2ded6) with `unified_v20`. Its Joint2 RAWs retain their original version and preset when read by the new worker. Keep a full optimizer checkpoint in its original environment. Merge only sliders trained on the same model and ParticleGAN release.
 
+To compare the installed game against the [shared text-generation selection](https://github.com/HyperGAN/particle-sliders/blob/7c8dc1e333c937fe509a34f8f02c06b6b4551ce7/research/selections/defaults.json), download that JSON and add `--defaults path/to/defaults.json`. The check hashes the ParticleGAN Python files loaded from the installed package. The text sessions expose a 6,656-wide continuous vector and select the continuous penalty explicitly.
+
 ## Numerical experiments
 
 The [response and inference guide](NATIVE.md) shows how to resume an update from a checkpoint, inspect the native 6,656-wide last-token vector and reload a standalone RAW response adapter without teacher data.

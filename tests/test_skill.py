@@ -19,6 +19,8 @@ def test_installed_text_skill_checks_catalog_drift(tmp_path):
     report = inspect(MODEL, sessions=True)
     assert report["projections"] == 208
     assert report["sessions"]["response_shape"] == (1, 6656)
+    assert report["sessions"]["penalty_input_domain"] == "continuous"
+    assert report["sessions"]["resolved_penalty_domain"] == "continuous"
     assert report["sessions"]["pg_version"] == report["runtime"]["particlegan"]
     assert (
         report["runtime"]["particlegan"] == report["runtime"]["particle-sliders-core"]
@@ -38,6 +40,52 @@ def test_installed_text_skill_checks_catalog_drift(tmp_path):
         inspect(MODEL, path)
     with pytest.raises(ValueError, match="provider"):
         inspect("no-such-model")
+
+
+def test_skill_checks_shared_text_defaults_and_installed_sources(tmp_path, monkeypatch):
+    from hypergan import backend
+    from particle_sliders import engine
+
+    script = run_path(str(SCRIPTS / "check_text_binding.py"))
+    game = script["resolve_engine"]()
+    path = tmp_path / "defaults.json"
+    stamp = {
+        "version": game["version"],
+        "preset": game["preset"],
+        "source_profile": engine.PG_SOURCE_PROFILE,
+        "sources_sha256": "sha256:" + engine.PG_SOURCES_SHA256,
+        "ema_decay": None,
+    }
+
+    def write(candidate=game["formulation"], selection=stamp):
+        path.write_text(
+            json.dumps(
+                {
+                    "schema": "psf-defaults-v1",
+                    "modality_defaults": {
+                        "text-generation": {"candidate_id": candidate}
+                    },
+                    "particlegan": selection,
+                }
+            )
+        )
+
+    write()
+    assert script["inspect"](MODEL, defaults=path)["selection"] == stamp
+    write(candidate="other")
+    with pytest.raises(ValueError, match="formulation"):
+        script["inspect"](MODEL, defaults=path)
+    for field in stamp:
+        write(selection={**stamp, field: "other"})
+        with pytest.raises(ValueError, match=field):
+            script["check_defaults"](path, game)
+    write(selection={k: v for k, v in stamp.items() if k != "ema_decay"})
+    with pytest.raises(ValueError, match="ema_decay"):
+        script["check_defaults"](path, game)
+    write()
+    monkeypatch.setattr(backend, "sources_sha256", lambda: "changed")
+    with pytest.raises(ValueError, match="Installed ParticleGAN"):
+        script["check_defaults"](path, game)
 
 
 def test_product_repo_uses_active_peer_convention_and_keeps_legacy_name(monkeypatch):
