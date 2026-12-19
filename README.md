@@ -10,7 +10,7 @@ The [add-particle-slider-model skill](skills/add-particle-slider-model/SKILL.md)
 
 ## Status
 
-The first [native rate screen](research/RESULTS.md) tested 36 settings. Its winner improved one of eight unseen replies by at least 0.10, so it did not qualify for export. A longer fit is in progress. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
+The first [native rate screen](research/RESULTS.md) tested 36 settings. Its winner improved one of eight unseen replies by at least 0.10, so it did not qualify for export. The [longer comparison](research/RESULTS.md#kvothe-448-update-comparison) evaluated another 32 settings. It selected 336 updates at generator rate 0.00075 and critic rate 0.009 for the Studio experiment. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
 
 ## Install and check
 
@@ -39,7 +39,7 @@ muse-glimmer-vibe --snapshot "$SNAPSHOT" --prompt 'What makes a good neighbor?' 
 
 Set `ADAPTER` to the exported native slider. The shared [Vibe workflow](https://github.com/HyperGAN/particle-sliders/tree/a4c21265c572ebd41314856df26dfe5f902203f8/packages/particle-sliders-vibe) uses a configured prompt writer and judge during training. Its default NanoGPT provider reads `NANOGPT_API_KEY` and receives the style, teaching prompts and replies. Generation with a downloaded snapshot runs locally. For calibrated exports, strength 1 uses the selected dose and 0 turns the slider off.
 
-The plugin registers the text and signed merge entry points under `muse-glimmer-1.5-30b`. It uses the 52 decoder layers' query, key, value and output projections. It pins the chat date for reproducible token histories and prefills the user-facing answer channel at low effort. Core owns the Joint2 rank-16 adapter, stock ParticleGAN 0.18.1 game and RAW weights. The package uses the 1.0 learning rates as starting candidates pending 1.5 measurements.
+The plugin registers the text and signed merge entry points under `muse-glimmer-1.5-30b`. It uses the 52 decoder layers' query, key, value and output projections. It pins the chat date for reproducible token histories and prefills the user-facing answer channel at low effort. Core owns the Joint2 rank-16 adapter, stock ParticleGAN 0.18.1 game and RAW weights. The 1.5 defaults use those two measured rates with seed 7 and a 1,024-update schedule. Each new style gets its own strength search.
 
 Glimmer may start another assistant message before finishing a turn. The decoder exposes the final user-facing message after a valid stop token. It returns empty text for a truncated or malformed answer. If this happens during generation, try a shorter task or a lower strength. The original token sequence is retained locally for exact replay.
 

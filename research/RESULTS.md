@@ -55,3 +55,28 @@ A fresh process reproduced the original control and selected answer exactly, the
 The strongest answer described a childhood sewing lesson. It had a first-person memory but little that identified the musician. Another answer ignored the requested two-sentence limit. This checkpoint missed both thresholds for a usable Kvothe slider and was withheld from export.
 
 The [longer comparison](kvothe-depth.json) reuses the 94 fixed training positions. It has its own confirmation panel and a 384-token answer budget. Its scores must be reported separately.
+
+## Kvothe, 448-update comparison
+
+The [longer study](kvothe-depth.json) selected **336 updates, generator LR 0.00075 and critic LR 0.009** for the next training run. It kept the original 16 teachers, all 94 matched positions, batch size 2, seed 7 and particle LR 0.03. The two fits used a 1,024-update schedule. We increased the evaluation budget to 384 tokens. That makes the scores unsuitable for a direct comparison with the 64-update screen.
+
+Of 32 tested settings, 24 completed the four-question panel. Three hit the cap and five produced a broken response. The [full measurements](depth-scores.json) include both training curves, checkpoint hashes and all rejected settings. The selectable dose comes from scoring generated answers. Loss alone would have favored the last checkpoint of both runs.
+
+| Generator LR | Critic LR | Updates | Dose 1 | Dose 0.5 | Dose 1.5 | Dose 2 |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0.00075 | 0.009 | 112 | cap Q2 | +0.0112 | +0.0675 | +0.2019 |
+| 0.00075 | 0.009 | 224 | cap Q1 | +0.0119 | broken Q2 | +0.4400 |
+| 0.00075 | 0.009 | 336 | +0.1131 | +0.0069 | +0.4075 | **+0.6194** |
+| 0.00075 | 0.009 | 448 | +0.0950 | +0.0112 | +0.3788 | broken Q2 |
+| 0.0005 | 0.009 | 112 | +0.0262 | +0.0094 | broken Q2 | +0.1462 |
+| 0.0005 | 0.009 | 224 | +0.0844 | +0.0500 | broken Q2 | +0.3756 |
+| 0.0005 | 0.009 | 336 | +0.1375 | +0.0513 | +0.4125 | cap Q2 |
+| 0.0005 | 0.009 | 448 | +0.1144 | +0.0087 | +0.5162 | broken Q2 |
+
+The winner gained 0.619375 at raw strength 2.0. All 208 output projections changed. At zero the reloaded adapter reproduced the control tokens. At 2.0 it reproduced the selected tokens. The second learning rate peaked at 0.51625 at 448 updates and strength 1.5.
+
+On the question about an embarrassing first painting, the selected model described a master laughing at its first portrait. It ended the anecdote with the line
+
+> I ground my colors again, and painted her again, and again, until the laughter grew tired of me.
+
+The first-person story, wry comparisons and pride are audible. The model often exceeded the requested two sentences and its storm story prioritized bravado over good advice. The style judge does not verify factual accuracy. This is a creative-writing experiment.

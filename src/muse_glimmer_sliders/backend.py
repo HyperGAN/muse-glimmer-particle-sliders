@@ -135,7 +135,7 @@ def load_model(snapshot):
 BACKEND = TextBackend(
     load=load_model,
     recipe=TextRecipe(
-        steps=32, horizon=128, seed=7, generator_lr=0.001, critic_lr=0.018
+        steps=336, horizon=1024, seed=7, generator_lr=0.00075, critic_lr=0.009
     ),
     gpu_limits=TextGpuLimits(
         max_gpu_gib=35, min_gpu_gib=26, max_rss_gib=78, load_headroom_gib=18
