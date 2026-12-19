@@ -173,3 +173,11 @@ python research/road_doses.py --snapshot "$SNAPSHOT" --fit "$ROAD_FIT" \
 python research/road_doses.py --report --fit "$ROAD_FIT" \
     --base "$STUDY" --openings "$OPENINGS" --out "$DOSES" > "$DOSES/report.json"
 ```
+
+## If the speaker or length still fails in Studio
+
+The [Broken String plan](kvothe-strings.json) reserves eight more neutral questions for a fresh private Studio run. Use it if the Encore fit fails to give useful answers in the musician's own voice. The [longer development prompts](RESULTS.md#applying-the-opening-fits-to-studios-longer-prompts) favor 224 updates over 448 for this comparison. Keep the selected rates and the v21 game.
+
+Use a worker with the consecutive-history option for new complete replies. Reconstruct the histories on both branches and verify that the frozen positions match [the tested rule](trajectory.py). Leave response length open on the neutral question. Ask for a short musical memory and advice only in the teaching instructions. Restore the writer settings after submission. No inference cue or judge template changes apply.
+
+The data and observed positions both change, so a comparison with Encore measures the entire recipe. Record the two median training reply lengths, inspect whether the model copies instructions or speaks to Kvothe, and apply the existing eight-question threshold. Look for a specific incident that helps answer the question. A recurring opening line or a signature alone is insufficient.

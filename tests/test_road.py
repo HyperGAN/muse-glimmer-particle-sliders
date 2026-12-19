@@ -144,6 +144,36 @@ def test_encore_uses_only_the_winning_new_engine_recipe():
     }
 
 
+def test_strings_uses_a_new_panel_and_only_customizes_the_writer():
+    from research import check_demo
+
+    here = Path(road_rates.__file__).parent
+    study = json.loads((here / "kvothe-strings.json").read_text())
+    assert list(study["templates"]) == ["writer_system"]
+    assert study["templates"]["writer_system"].startswith("{{default}}")
+    assert len(study["confirmation"]) == 8
+    existing = []
+    for name in (
+        "kvothe",
+        "kvothe-depth",
+        "kvothe-studio",
+        "kvothe-eolian",
+        "kvothe-road",
+        "kvothe-encore",
+    ):
+        earlier = json.loads((here / f"{name}.json").read_text())
+        for key in ("train", "selection", "confirmation"):
+            existing.extend(earlier.get(key, []))
+    check_demo.validate_questions(study, existing)
+    encore = json.loads((here / "kvothe-encore.json").read_text())
+    assert study["engine"] == encore["engine"]
+    assert study["observations"] == "consecutive"
+    best = json.loads((here / "kvothe-road-opening-measurements.json").read_text())[
+        "selected"
+    ]
+    assert study["hyperparams"] == {**encore["hyperparams"], "steps": best["updates"]}
+
+
 def test_report_matches_actual_initial_tensors_and_condition_digests():
     from particle_sliders import engine
 

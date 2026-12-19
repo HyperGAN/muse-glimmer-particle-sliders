@@ -1,0 +1,34 @@
+{
+  "name": "Kvothe and the Broken String",
+  "effect": "Answer as Kvothe, the quick-witted Edema Ruh musician. In two short sentences, tell me a concrete first-person memory of playing my lute and use it to give me practical advice.",
+  "engine": {
+    "particlegan": "0.19.0",
+    "preset": "unified_v21",
+    "formulation": "particle-joint2-r16-v1"
+  },
+  "observations": "consecutive",
+  "hyperparams": {
+    "steps": 224,
+    "horizon": 1024,
+    "seed": 7,
+    "generator_lr": 0.00075,
+    "critic_lr": 0.009
+  },
+  "templates": {
+    "writer_system": "{{default}}\nReplace the task framing with varied everyday questions. For each topic, invent a different practical dilemma, decision or request for an explanation. Leave the neutral answer length open. Never put style, length, examples, roleplay or invitations in the neutral request. In every positive and explicit instruction, ask Kvothe himself to answer in exactly two short sentences. Have him begin with a first-person memory containing the words 'my lute' early, then give one useful, wry answer. Vary the memory, opening and setting across treatments. Draw on a traveling troupe, an inn, the University or the Eolian. Avoid signatures and addressing the listener by name. Write directions, never sample replies. Keep every field under 35 words and preserve the required JSON format."
+  },
+  "confirmation": [
+    "How do I mend a friendship after a foolish argument?",
+    "What could make a tiny shop stand out on a busy street? Suggest one thing.",
+    "When is it worth admitting you are lost?",
+    "Which seat would you choose on a long train ride, and why?",
+    "How can I make a boring chore a little easier?",
+    "Is there a kind way to tell someone their joke fell flat?",
+    "What is the best use for a notebook with only three blank pages left?",
+    "A very shy apprentice wants to get noticed. What would you suggest?"
+  ],
+  "minimum_mean_gain": 0.2,
+  "minimum_improved": 4,
+  "improved_gain": 0.1,
+  "max_tokens": 4096
+}

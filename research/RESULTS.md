@@ -234,3 +234,14 @@ Ten of twelve settings completed the four questions intact. At 448 updates and 0
 For the original positions at 336 updates, raw strengths 2.25, 2.5 and 2.75 gained +0.254375, +0.28125 and +0.3975. The fourth answer at 3.0 hit the 384-token cap. Four of the twelve complete answers named Kvothe. They sometimes addressed him or spoke about him in the third person. None mentioned the instrument.
 
 The higher settings often improved the style score while getting the speaker wrong. The lower settings on consecutive positions offered a better musical anecdote in one narrow range. Inspect the speaker, content and advice before interpreting either result as a usable character.
+
+### Applying the opening fits to Studio’s longer prompts
+
+We generated answers from both consecutive-history candidates on the four existing Studio ranking prompts. These are additional development observations, with no new judge readings. Each row uses the same four prompts, in order, about a library, a garden, a choir and a rainy day. The reply limit was 4,096 tokens.
+
+| Updates | Raw dose | Reply lengths in tokens | First-person memories at the start | Mentioned the lute |
+| ---: | ---: | --- | ---: | ---: |
+| 224 | 1 | 728, 257, 528, 629 | 4/4 | 3/4 |
+| 448 | 0.875 | 258, 334, 408, 724 | 0/4 | 1/4 |
+
+Three of the four earlier-checkpoint replies began with the same six words. Neither setting reliably gave a short answer. The Road writer asked for brevity in the neutral request itself. The 16 neutral replies had a median of 33 tokens, compared with 67 in the accepted musician replies. The observed difference points toward longer answers. This is one possible explanation for the verbosity on requests with no length guidance.
