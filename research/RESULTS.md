@@ -133,3 +133,11 @@ The [four-question development screen](kvothe-eolian-trajectory.json) used the p
 | 2 | Broken Q1 | Broken Q2 |
 
 At strength 1, the refit turned the painting question into a first-person story. That single question supplied 0.2075 of the 0.215 total gain. Two questions showed no gain at all. The refit remains a research artifact. The [road trial](kvothe-road.json) keeps the original sampling policy and broadens the range of teaching requests.
+
+## Kvothe at the Eolian, Studio result
+
+The [Eolian plan](kvothe-eolian.json) and [native measurements](kvothe-eolian-measurements.json) cover the original fit. Each of the first 16 requests yielded a qualifying pair at the initial 0.65 cutoff. One candidate hit the reply cap and received no score. The prompted teacher gain averaged +0.88266. Only four of the twelve tested strengths produced intact replies on all four Studio questions. The selected raw strength of 1 averaged **+0.00875**.
+
+The published particle slider replayed the saved tokens. The optional regular LoRA export failed. The downloaded native file matched the evaluated bytes, and setting strength to zero reproduced the first control. All eight controls finished. Three slider answers failed the integrity check, on questions 2, 4 and 7. The five valid changes were each at most +0.0025. No overall score is valid.
+
+For question 5, Studio's actual Generate action produced the same two texts as the independent evaluation. Both the visible comparison and the two authenticated artifact downloads matched. The slider shortened the answer but did not convey the character. This run verified the serving path and failed the character test.

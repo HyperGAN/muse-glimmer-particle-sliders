@@ -1,0 +1,200 @@
+{
+  "plan": "kvothe-eolian.json",
+  "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+  "judge": "typesafe/jev-1.14",
+  "teaching": {
+    "attempts": 16,
+    "accepted": 16,
+    "distinct": 16,
+    "rounds": 1,
+    "cutoffs": [
+      0.65
+    ],
+    "unscored_at_limit": {
+      "style": 1
+    },
+    "observations": 96,
+    "mean_teacher_gain": 0.882656,
+    "minimum_teacher_gain": 0.715,
+    "withheld_questions": 8
+  },
+  "fit": {
+    "steps": 336,
+    "horizon": 1024,
+    "seed": 7,
+    "generator_lr": 0.00075,
+    "critic_lr": 0.009
+  },
+  "seconds_per_update": 5.915,
+  "ranking": [
+    {
+      "raw_strength": 1.0,
+      "mean_gain": 0.00875,
+      "question_gains": [
+        0.0,
+        0.035,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "raw_strength": 0.75,
+      "mean_gain": 0.0,
+      "question_gains": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "raw_strength": 1.25,
+      "mean_gain": null,
+      "question_gains": [
+        "broken",
+        0.06,
+        "broken",
+        "broken"
+      ]
+    },
+    {
+      "raw_strength": 0.875,
+      "mean_gain": 0.0,
+      "question_gains": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "raw_strength": 1.125,
+      "mean_gain": null,
+      "question_gains": [
+        "broken",
+        "broken",
+        "broken",
+        0.0
+      ]
+    },
+    {
+      "raw_strength": 0.9375,
+      "mean_gain": null,
+      "question_gains": [
+        0.0,
+        0.0,
+        0.0,
+        "length"
+      ]
+    },
+    {
+      "raw_strength": 1.0625,
+      "mean_gain": null,
+      "question_gains": [
+        0.0,
+        "broken",
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "raw_strength": 0.96875,
+      "mean_gain": 0.000625,
+      "question_gains": [
+        0.0,
+        0.0,
+        0.0025,
+        0.0
+      ]
+    },
+    {
+      "raw_strength": 1.03125,
+      "mean_gain": null,
+      "question_gains": [
+        0.0,
+        "length",
+        0.0025,
+        0.0
+      ]
+    },
+    {
+      "raw_strength": 0.5,
+      "mean_gain": null,
+      "question_gains": [
+        0.0,
+        0.0,
+        0.0,
+        "length"
+      ]
+    },
+    {
+      "raw_strength": 1.5,
+      "mean_gain": null,
+      "question_gains": [
+        "broken",
+        0.02,
+        "broken",
+        "broken"
+      ]
+    },
+    {
+      "raw_strength": 2.0,
+      "mean_gain": null,
+      "question_gains": [
+        "broken",
+        "broken",
+        "broken",
+        "length"
+      ]
+    }
+  ],
+  "selected_strength": 1.0,
+  "ranking_gain": 0.00875,
+  "native_replay": true,
+  "demo": {
+    "zero_replay": true,
+    "mean_gain": null,
+    "passed": false,
+    "questions": [
+      {
+        "question": 1,
+        "gain": 0.0
+      },
+      {
+        "question": 2,
+        "failed_side": "slider",
+        "reason": "broken"
+      },
+      {
+        "question": 3,
+        "gain": 0.0025
+      },
+      {
+        "question": 4,
+        "failed_side": "slider",
+        "reason": "broken"
+      },
+      {
+        "question": 5,
+        "gain": 0.0
+      },
+      {
+        "question": 6,
+        "gain": 0.0
+      },
+      {
+        "question": 7,
+        "failed_side": "slider",
+        "reason": "broken"
+      },
+      {
+        "question": 8,
+        "gain": 0.0025
+      }
+    ]
+  },
+  "studio_comparison": {
+    "question": 5,
+    "matched_control_and_slider": true
+  }
+}
