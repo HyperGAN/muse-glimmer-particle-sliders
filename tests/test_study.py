@@ -203,6 +203,33 @@ def test_export_recomputes_each_confirmation_gain_from_complete_replies(tmp_path
             verify_panel(tmp_path, plan, winner, confirmation)
 
 
+def selected_fit():
+    folder = Path(compare.__file__).parent
+    study = compare.read_json(folder / "depth-scores.json")
+    winner = study["selected"]
+    return {
+        "updates": winner["updates"],
+        "seed": study["seed"],
+        "schedule_horizon": study["horizon"],
+        "rates": {"g": winner["generator_lr"], "d": winner["critic_lr"]},
+        "alpha": winner["alpha"] / 2,
+    }
+
+
+def test_demo_uses_the_selected_fit_and_calibrates_its_own_strength():
+    from research.check_demo import verify_recipe
+
+    plan = compare.read_json(Path(compare.__file__).with_name("kvothe-studio.json"))
+    record = selected_fit()
+    verify_recipe(plan, record)
+    for key in ("updates", "seed", "schedule_horizon"):
+        with pytest.raises(ValueError, match="training recipe"):
+            verify_recipe(plan, {**record, key: record[key] + 1})
+    for key in ("g", "d"):
+        with pytest.raises(ValueError, match="training recipe"):
+            verify_recipe(plan, {**record, "rates": {**record["rates"], key: 0.1}})
+
+
 def test_demo_must_improve_multiple_new_prompts_without_breakage():
     from particle_sliders_vibe.text_workflow import FULL_RANK
 
@@ -315,6 +342,7 @@ def test_download_bound_to_studio_fit_and_every_teacher_attempt(tmp_path):
         )
         record = {
             "format": "text-vibe-fit-v1",
+            "fit": selected_fit(),
             "binding": {
                 "model": identity(),
                 "max_tokens": size,
@@ -351,6 +379,9 @@ def test_download_bound_to_studio_fit_and_every_teacher_attempt(tmp_path):
     publish("Describe a pet.")
     result = verify_publication(tmp_path, path, plan)
     assert result["attempts"] == 1 and not result["same_judge_model"]
+    wrong = {**plan["hyperparams"], "steps": 1}
+    with pytest.raises(ValueError, match="training recipe"):
+        verify_publication(tmp_path, path, {**plan, "hyperparams": wrong})
     path.write_bytes(b"different")
     with pytest.raises(ValueError, match="do not match"):
         verify_publication(tmp_path, path, plan)

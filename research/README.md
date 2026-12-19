@@ -65,6 +65,6 @@ Download the resulting native adapter and compare its checksum with the job arti
 python research/check_demo.py --snapshot "$SNAPSHOT" --adapter "$ADAPTER" --fit "$FIT" --out runs/kvothe-studio-check
 ```
 
-For a downloaded adapter alone, omit `--fit`. This skips the checks against the original job.
+For a downloaded adapter alone, omit `--fit`. This skips the checks against the original job. In either mode, the check compares the exported update count, schedule horizon, seed and learning rates with the plan’s `hyperparams` before loading the GPU. A different Studio calibration strength is expected.
 
 The check requires an exact zero-strength replay on the first question, eight complete matched pairs at the 4,096-token budget, mean effect gain of at least 0.20 and at least four individual gains of 0.10 or higher. Inspect the answers for relevance, coherence and repetition before enabling the model. The numerical rule alone does not establish that the slider still follows the user's request.

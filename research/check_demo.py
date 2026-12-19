@@ -4,6 +4,7 @@ import argparse
 import os
 from pathlib import Path
 
+from particle_sliders.calibration import read_record
 from particle_sliders_vibe import digest, file_digest, read_json
 from particle_sliders_vibe.image_judge import JEV
 from particle_sliders_vibe.text_backend import prompt_key
@@ -35,6 +36,22 @@ def validate_questions(plan, seen=()):
         raise ValueError("Use unique demo questions outside training and evaluation")
 
 
+def verify_recipe(plan, meta):
+    """Match Studio's submitted fields to the native fit or exported header."""
+    if "hyperparams" not in plan:
+        return
+    rates = meta.get("rates") or {}
+    actual = {
+        "steps": meta.get("updates"),
+        "horizon": meta.get("schedule_horizon"),
+        "seed": meta.get("seed"),
+        "generator_lr": rates.get("g"),
+        "critic_lr": rates.get("d"),
+    }
+    if actual != plan["hyperparams"]:
+        raise ValueError("The Studio fit differs from the selected training recipe")
+
+
 def verify_publication(fit, adapter, plan):
     """Check the downloaded file and all attempted contexts before generation."""
     saved = read_json(fit / "fit-complete.json")
@@ -44,6 +61,7 @@ def verify_publication(fit, adapter, plan):
     record = load_completed_fit(
         fit, plan["effect"], binding, evaluation_plan(MODEL, plan["max_tokens"])
     )
+    verify_recipe(plan, record.get("fit", {}))
     published = read_json(fit / "publication.json")
     report = published["report"]
     ranking = report["ranking"]
@@ -126,6 +144,8 @@ def main():
     args = parser.parse_args()
     plan = read_json(args.plan)
     validate_questions(plan)
+    _, meta = read_record(args.adapter, "text_vibe")
+    verify_recipe(plan, meta)
     publication = verify_publication(args.fit, args.adapter, plan) if args.fit else None
     if not os.getenv("NANOGPT_API_KEY"):
         parser.error("Configure NANOGPT_API_KEY for the shared text judge")
