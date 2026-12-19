@@ -10,7 +10,9 @@ The [add-particle-slider-model skill](skills/add-particle-slider-model/SKILL.md)
 
 ## Status
 
-The first [native rate screen](research/RESULTS.md) tested 36 settings. Its winner improved one of eight unseen replies by at least 0.10, so it did not qualify for export. The [longer comparison](research/RESULTS.md#kvothe-448-update-comparison) evaluated another 32 settings. It selected 336 updates at generator rate 0.00075 and critic rate 0.009 for the Studio experiment. At raw strength 2, the reply missed the first unseen request for advice. Neither study produced a qualified export. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
+The [first two Kvothe studies](research/RESULTS.md) screened 68 settings. Neither qualified on unseen questions. A later [Studio run](research/RESULTS.md#kvothe-on-the-road-studio-result) passed all eight comparisons with a mean style gain of +0.4941. The character still sounded like a generic traveler. The native particle slider replayed correctly. The optional ordinary LoRA did not pass verification.
+
+New fits use ParticleGAN 0.19.0. The [27-setting comparison](research/RESULTS.md#matching-the-road-learning-rates-and-training-game) selected the default rates and training budget. The completed Road test used a saved 0.18.1 fit. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
 
 ## Install and check
 

@@ -245,3 +245,22 @@ We generated answers from both consecutive-history candidates on the four existi
 | 448 | 0.875 | 258, 334, 408, 724 | 0/4 | 1/4 |
 
 Three of the four earlier-checkpoint replies began with the same six words. Neither setting reliably gave a short answer. The Road writer asked for brevity in the neutral request itself. The 16 neutral replies had a median of 33 tokens, compared with 67 in the accepted musician replies. The observed difference points toward longer answers. This is one possible explanation for the verbosity on requests with no length guidance.
+
+## Kvothe on the Road, Studio result
+
+**The [native slider](kvothe-road-measurements.json) passed the numerical test. Its musical identity remained weak.** Studio accepted 16 of 18 teaching requests from the [Road plan](kvothe-road.json) at the original 0.65 cutoff. The prompted replies gained +0.782813 on average. The 336-update fit averaged 8.075 seconds per update. This excludes teaching and evaluation.
+
+We completed calibration from the saved ParticleGAN 0.18.1 Unified v20 fit. We verified the original RAW and frozen inputs byte for byte after recovery. The newer worker did not change the training game recorded in those weights. Of 26 settings, 22 had four intact answers, two produced a broken answer and two hit the 4,096-token limit. The selected strength gained +0.665 on the four ranking questions. Strength 1 on the downloaded slider corresponds to a raw dose of 3.55224609375. The native export reproduced its saved token sequence. The optional regular LoRA did not pass verification.
+
+The eight reserved questions had no character cues. All eight pairs were intact and each gained more than 0.10. The mean improvement was **+0.4940625** and strength zero reproduced the original control tokens. On question 3, both visible Studio answers and both downloaded text files matched the independently generated text byte for byte. This was a separate test after download. The original artifact retains its training-time confirmation status.
+
+| Across the eight questions | Control | Slider |
+| --- | ---: | ---: |
+| Mentioned the road | 0 | 8 |
+| Mentioned a lute | 0 | 0 |
+| Named Kvothe, the Edema Ruh or the Eolian | 0 | 0 |
+| Median generated tokens | 174.5 | 237.5 |
+
+All eight adapted answers began in the first person. Three mentioned a song. The answer about two stubborn neighbors used a shared meal to make a practical point about pride. Several others repeated images of mud, boots or a pack, and many exceeded two sentences. The strongest gain came on a workplace question that turned into a long campfire story. The scores capture a large shift toward a traveling storyteller. Reading the replies revealed how little of the musician came through.
+
+The [Encore plan](kvothe-encore.json) keeps the original 96 observations, learning rates, update count, seed and schedule. It starts a fresh Unified v21 optimizer and reserves another eight questions. The different questions preclude a direct paired comparison of the two confirmation means.
