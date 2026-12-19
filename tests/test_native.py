@@ -146,3 +146,42 @@ def test_invalid_frozen_source_rejected_before_acquiring_device(
     with pytest.raises(ValueError, match="source hash"):
         open_response(config)
     assert not host.mixer.handles
+
+
+def test_replay_study_needs_only_the_export_and_saved_vectors(cpu_runtime, tmp_path):
+    from particle_sliders_vibe import read_json
+
+    from research import check_response
+
+    host, _, rows, recipe = cpu_runtime
+    raw = tmp_path / "vibe.safetensors"
+    fit(host, rows, raw, **asdict(recipe))
+    host.mixer.close()
+    ref = {
+        "recipe": asdict(recipe),
+        "raw": str(raw),
+        "sha256": file_digest(raw),
+        "vibe": "music",
+        "prompt": "Task 0",
+    }
+    write_json(tmp_path / "reference.json", ref)
+    check_response.train(tmp_path, tmp_path, False)
+    check_response.train(tmp_path, tmp_path, True)
+    weights = load_file(raw)
+    with pytest.raises(ValueError, match="Different resumed tensor"):
+        key = next(iter(weights))
+        check_response.check_weights({**weights, key: weights[key] + 1}, ref)
+    raw.unlink()
+    with pytest.raises(FileNotFoundError):
+        check_response.check_weights(weights, ref)
+    isolated = tmp_path / "reader"
+    isolated.mkdir()
+    for name in ("resumed.json", "response.pt"):
+        (tmp_path / name).rename(isolated / name)
+    check_response.replay(tmp_path, isolated)
+    proof = read_json(isolated / "proof.json")
+    assert proof["matching_tensors"] == len(weights)
+    assert proof["on"] != proof["off"] and proof["replay"]
+    (isolated / "response.pt").write_bytes(b"altered")
+    with pytest.raises(ValueError, match="export changed"):
+        check_response.replay(tmp_path, isolated)

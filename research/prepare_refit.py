@@ -36,11 +36,8 @@ def depth_plan(original, changes, reserve=None):
     return plan
 
 
-def prepare(source, root, changes):
-    binding = read_json(source / "plan.json")
-    original = binding["plan"]
-    reserve = validated_reserve(original, None, source)
-    plan = depth_plan(original, changes, reserve)
+def frozen_cohort(source, original, reserve):
+    """Validate the fixed-panel history before giving it to another fit."""
     frozen = read_json(source / "frozen.json")
     if file_digest(source / "frozen.pt") != frozen["sha256"]:
         raise ValueError("Frozen teacher cache changed")
@@ -60,6 +57,15 @@ def prepare(source, root, changes):
                 break
     if len(pairs) != TEACHER_TARGET or digest(pairs) != frozen["pairs"]:
         raise ValueError("Admitted pairs differ from the frozen cohort")
+    return frozen, pairs, paths
+
+
+def prepare(source, root, changes):
+    binding = read_json(source / "plan.json")
+    original = binding["plan"]
+    reserve = validated_reserve(original, None, source)
+    plan = depth_plan(original, changes, reserve)
+    _, _, paths = frozen_cohort(source, original, reserve)
     # Keep the original model and judge bound. Do not copy checkpoints, scores
     # or previous winners into this study.
     root.mkdir(parents=True, exist_ok=False)

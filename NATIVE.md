@@ -60,3 +60,17 @@ with open_inference(
 ```
 
 Use the calibrated Vibe `.safetensors` file for chat, Studio and signed merges. The `.pt` response artifact has a distinct purpose and format. It cannot resume training or render media.
+
+## Reproduce the checkpoint comparison
+
+The [comparison script](research/check_response.py) reuses the original [short study](research/README.md) and its first 16-update checkpoint at generator rate 0.001 and critic rate 0.009. This test measures the numerical interface independently of the style scores. It requires no judge or writer. Use the same device and pinned packages as the study.
+
+```bash
+python research/check_response.py prepare --study runs/kvothe --out runs/response
+for phase in first resume replay
+do
+    python research/check_response.py "$phase" --snapshot "$SNAPSHOT" --out runs/response || break
+done
+```
+
+The first process checks the neutral response and saves step 1. The next resumes through step 16 and compares the name, dtype and value of every tensor with the uninterrupted Vibe fit. The last process reads only the response export, its expected results and the original model. It checks both vector digests before writing `proof.json`. The local working directory also contains training inputs and checkpoint paths. Keep it private.
