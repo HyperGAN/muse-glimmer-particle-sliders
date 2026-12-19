@@ -18,6 +18,9 @@ def test_installed_text_skill_checks_catalog_drift(tmp_path):
     inspect = run_path(str(SCRIPTS / "check_text_binding.py"))["inspect"]
     report = inspect(MODEL)
     assert report["projections"] == 208
+    assert (
+        report["runtime"]["particlegan"] == report["runtime"]["particle-sliders-core"]
+    )
     row = {
         "id": MODEL,
         "modality": "llm",

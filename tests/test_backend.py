@@ -1,6 +1,6 @@
 """Exercise the installed plugin with a small, randomly initialized Glimmer."""
 
-from importlib.metadata import entry_points
+from importlib.metadata import entry_points, version
 
 import pytest
 import torch
@@ -158,7 +158,15 @@ def test_stock_fit_reload_and_zero(tiny, tmp_path):
     meta = fit(tiny, rows, path, steps=2, horizon=8)
     assert meta["weights"] == "raw" and meta["updates"] == 2
     assert meta["formulation"] == "particle-joint2-r16-v1"
-    assert meta["particlegan"] == "0.18.1"
+    assert (
+        meta["particlegan"]
+        == version("particlegan")
+        == version("particle-sliders-core")
+    )
+    assert (meta["particlegan"], meta["preset"]) in {
+        ("0.18.1", "unified_v20"),
+        ("0.19.0", "unified_v21"),
+    }
     assert meta["targets"] == list(TARGETS[:8])
     assert not any(p.requires_grad for p in tiny.model.parameters())
     with tiny.mixer.scales({"training": 1.0}):

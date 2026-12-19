@@ -22,7 +22,7 @@ For a text plugin, run the following from the installed skill directory using th
 python scripts/check_text_binding.py "$MODEL" --catalog "$STUDIO/models.json" --artifact "$SLIDER"
 ```
 
-This checks the entry points, installed training defaults, target list and artifact header. Check `calibrated`, `alpha` and `confirmation` separately. A trainer can finish with confirmation still marked `not-run`. Always compare native replies and measure held-out prompts. Record the model revision and runtime in the run report.
+This checks the entry points, installed training defaults, target list and artifact header. Compare the installed runtime with the artifact’s ParticleGAN version and optimizer preset. A runtime may replay an older release while training new sliders differently. Keep each learning-rate study on one pinned engine. Check `calibrated`, `alpha` and `confirmation` separately. A trainer can finish with confirmation still marked `not-run`. Always compare native replies and measure held-out prompts. Record the model revision and runtime in the run report.
 
 ## Tune before the demo
 

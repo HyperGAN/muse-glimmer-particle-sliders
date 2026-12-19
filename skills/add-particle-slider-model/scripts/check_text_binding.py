@@ -4,7 +4,7 @@ import argparse
 import json
 from dataclasses import asdict
 from hashlib import file_digest
-from importlib.metadata import entry_points
+from importlib.metadata import entry_points, version
 from pathlib import Path
 
 
@@ -43,6 +43,8 @@ def check_artifact(path, model, targets, formulation):
         "calibrated": cal.calibrated,
         "alpha": cal.alpha if cal.calibrated else None,
         "confirmation": cal.confirmation,
+        "particlegan": meta["particlegan"],
+        "preset": meta.get("preset"),
         "updates": meta["updates"],
         "rates": meta["rates"],
     }
@@ -61,7 +63,20 @@ def inspect(model, catalog=None, artifact=None):
     if not targets or len(set(targets)) != len(targets):
         raise ValueError("Missing or duplicated attention projections")
     recipe = asdict(backend.recipe)
-    result = {"model": model, "projections": len(targets), "recipe": recipe}
+    result = {
+        "model": model,
+        "projections": len(targets),
+        "recipe": recipe,
+        "runtime": {
+            package: version(package)
+            for package in (
+                "particle-sliders-core",
+                "particle-sliders-vibe",
+                "particlegan",
+                "hypergan",
+            )
+        },
+    }
     formulation = None
     if catalog:
         spec = check_catalog(catalog, model, recipe)
