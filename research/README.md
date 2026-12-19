@@ -162,3 +162,14 @@ python research/road_openings.py --fit "$ROAD_FIT" --base "$STUDY" \
 ```
 
 Both reports include the first three next-token decisions at update 336 and raw strength 1. They also count replies containing the words “lute”, “Kvothe”, “Edema Ruh” or “Eolian” and replies that repeat the whole question. The [counter](voice_checks.py) ignores punctuation and case. Each answer counts once per term. Only settings that completed all four questions intact contribute to the adapted counts. Many answers come from the same four prompts. Read the answers themselves to assess the voice and the advice. Literal references alone cannot establish either.
+
+### Follow up on the narrow operating range
+
+Only one of nine consecutive-history settings survived the first comparison. The original selection also reached the upper end of the tested strengths. The [dose follow-up](road_doses.py) uses the same four development questions, the same four controls and the same first rate pair. It tests 0.5, 0.625, 0.75 and 0.875 at all three consecutive-history checkpoints and 2.25, 2.5, 2.75 and 3 on the original 336-update checkpoint. The same ranking rule applies within each panel. These settings were chosen after the original screen. Keep their results separate from the original rate selection and both Studio tests.
+
+```sh
+python research/road_doses.py --snapshot "$SNAPSHOT" --fit "$ROAD_FIT" \
+    --base "$STUDY" --openings "$OPENINGS" --out "$DOSES"
+python research/road_doses.py --report --fit "$ROAD_FIT" \
+    --base "$STUDY" --openings "$OPENINGS" --out "$DOSES" > "$DOSES/report.json"
+```

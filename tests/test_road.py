@@ -212,6 +212,41 @@ def test_opening_study_never_writes_inside_the_original_fit_or_screen(tmp_path):
             prepare_study(fit, base, root)
 
 
+def test_exploratory_panel_reuses_saved_readings_and_checks_weights(
+    tmp_path, monkeypatch
+):
+    from research import road_doses as study
+
+    prompts = ["Paint", "Story", "Weather", "Silence"]
+    off = [{"prompt": p, "text": p, "score": {"effect": 0}} for p in prompts]
+    plan = {"steps": 448, "checkpoints": [224, 336, 448], "rates": [{}]}
+    path = tmp_path / "original"
+    opts = (None, None, path, tmp_path / "base", plan, "original", off)
+    monkeypatch.setattr(study.road_rates, "verify", lambda *_: "first")
+    for alpha in study.PANELS["original"][1]:
+        for i, prompt in enumerate(prompts):
+            row = {
+                "prompt": prompt,
+                "strength": alpha,
+                "finish_reason": "stop",
+                "text": "The lute.",
+                "score": {"effect": 0.25, "broken": 0.0},
+            }
+            study.compare.bind(
+                path / "step-336" / "selection" / str(alpha) / f"{i}.json", row
+            )
+    result = study.panel(*opts)
+    assert study.panel(*opts, report=True) == result
+    assert result["references"]["adapted"]["lute"] == 16
+    assert result["selected"]["alpha"] == 2.25
+    monkeypatch.setattr(study.road_rates, "verify", lambda *_: "different")
+    with pytest.raises(ValueError, match="Mismatched"):
+        study.panel(*opts, report=True)
+    for p in (tmp_path, path, path / "duplicate"):
+        with pytest.raises(ValueError, match="independent"):
+            study.run(path, tmp_path / "base", tmp_path / "openings", p, None)
+
+
 def test_opening_study_preserves_controls_and_rejects_changed_inputs(
     tmp_path, monkeypatch
 ):
