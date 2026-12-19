@@ -67,3 +67,33 @@ def test_rates_fix_data_and_reject_leakage(tmp_path):
     f.write_text(json.dumps(teachers))
     with pytest.raises(ValueError, match="reserved"):
         road_rates.plan_for(tmp_path)
+
+
+def test_encore_panel_and_engine_are_distinct_from_the_original_study():
+    from research import check_demo
+
+    here = Path(road_rates.__file__).parent
+    new = json.loads((here / "kvothe-encore.json").read_text())
+    old = [
+        json.loads((here / f"{name}.json").read_text())
+        for name in (
+            "kvothe",
+            "kvothe-depth",
+            "kvothe-road",
+            "kvothe-studio",
+            "kvothe-eolian",
+        )
+    ]
+    assert new["effect"] == old[2]["effect"]
+    assert len(new["confirmation"]) == 8
+    seen = [
+        p
+        for study in old
+        for key in ("confirmation", "train", "selection")
+        for p in study.get(key, [])
+    ]
+    check_demo.validate_questions(new, seen)
+    game = new["engine"]
+    check_demo.verify_recipe({"engine": game}, game)
+    with pytest.raises(ValueError, match="game"):
+        check_demo.verify_recipe(new, {**game, "preset": "unified_v20"})

@@ -39,6 +39,8 @@ def validate_questions(plan, seen=()):
 
 def verify_recipe(plan, meta):
     """Match Studio's submitted fields to the native fit or exported header."""
+    if any(meta.get(k) != v for k, v in plan.get("engine", {}).items()):
+        raise ValueError("The Studio fit differs from the requested training game")
     if "hyperparams" not in plan:
         return
     rates = meta.get("rates") or {}
