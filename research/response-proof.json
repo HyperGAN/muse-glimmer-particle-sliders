@@ -1,0 +1,30 @@
+{
+  "data_sha256": "232be2c8f5da7daa2d7553682cadf10ddf2efc321ae963e3efa2fc107e68837b",
+  "deterministic_control": true,
+  "elements": 29887696,
+  "engine": "0.18.1",
+  "export_sha256": "8698e259fa3d7092436f143f95ffd0a8a257fdf81c5799e6a64abde094cb6695",
+  "formulation": "particle-joint2-r16-v1",
+  "matching_tensors": 2089,
+  "model": "muse-glimmer-1.5-30b",
+  "off": "8614284929c0aaaedfe243b9be786b8fc972477c3bbed3986c4d5d4af1f5df38",
+  "on": "0520e178049827cbe7e2b90518c073909e355a43b260f3597ade6d97142fc2d7",
+  "preset": "unified_v20",
+  "projection_count": 208,
+  "protocol": "muse-glimmer-1.5-answer-low-20261218-v1",
+  "rates": {
+    "d": 0.009,
+    "g": 0.001,
+    "particle": 0.03
+  },
+  "raw_sha256": "7bcf1460fa81f553f4c4ac36e70bb68ac4f35b564674dca21ab600a8095ea7c6",
+  "replay": true,
+  "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+  "schedule_horizon": 128,
+  "seed": 7,
+  "updates": 16,
+  "vector_shape": [
+    1,
+    6656
+  ]
+}

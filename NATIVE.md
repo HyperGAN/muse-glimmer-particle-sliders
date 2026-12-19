@@ -102,3 +102,17 @@ For a separate comparison to the historical checkpoint, omit `control`
 in a new directory. That mode preserves the historical training settings.
 Report it separately from the deterministic comparison. Neither test
 measures the quality of the character’s replies.
+
+### Measured checkpoint result
+
+The [deterministic GPU comparison](research/response-proof.json) passed on an
+RTX A6000 with ParticleGAN 0.18.1 and the pinned Muse Glimmer 1.5 model.
+The response session saved update 1, restored it in a fresh process, and
+continued to update 16. The resulting 2,089 tensors matched the uninterrupted
+Vibe fit across all 208 attention projections. A separate CPU readback
+compared all 29,887,696 values byte for byte.
+
+In a fourth process the standalone inference reader reproduced the exact
+6,656-element vectors at strengths 0 and 1. The two vectors were different.
+The JSON records the model revision, schedule, artifact checksums and both
+vector digests. The original unrestricted run remains a failed comparison.
