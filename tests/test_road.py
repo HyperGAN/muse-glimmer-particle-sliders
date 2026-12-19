@@ -144,6 +144,65 @@ def test_report_matches_actual_initial_tensors_and_condition_digests():
         inputs({**m, "engine": {**receipt, "pg_source_commit": "other"}})
 
 
+def test_counts_preserve_question_boundaries_and_count_each_reply_once():
+    from research import voice_checks
+
+    answers = [
+        ("Who broke it?", "Who broke IT? Kvothe's lute. Not a cheap LUTE."),
+        ("Are you near?", "Beware you nearly wandered into an absolute mess."),
+        ("How long?", "I saw the Edema  Ruh while visiting the Eolian."),
+    ]
+    assert voice_checks.counts(answers) == {
+        "answers": 3,
+        "copied_question": 1,
+        "lute": 1,
+        "kvothe": 1,
+        "edema ruh": 1,
+        "eolian": 1,
+    }
+    with pytest.raises(ValueError, match="visible"):
+        voice_checks.counts([("When?", "")])
+
+
+def test_screen_omits_rejected_settings_and_checks_other_readings(tmp_path):
+    from research import voice_checks
+
+    q = "Who?"
+    off = [{"prompt": q, "text": "A stranger."}]
+    scores = [{"gain": None}, {"gain": 0.35, "updates": 224, "alpha": 1.5}]
+    row = {
+        "prompt": q,
+        "text": "Kvothe.",
+        "strength": 1.5,
+        "finish_reason": "stop",
+        "score": {"broken": 0.02, "effect": 0.35},
+    }
+    f = tmp_path / "step-224/selection/1.5/0.json"
+    f.parent.mkdir(parents=True)
+    f.write_text(json.dumps(row))
+    result = voice_checks.screen(tmp_path, scores, off)
+    assert result["intact_settings"] == result["adapted"]["answers"] == 1
+    assert result["control"]["kvothe"] == 0 and result["adapted"]["kvothe"] == 1
+    row["score"]["broken"] = 1
+    f.write_text(json.dumps(row))
+    with pytest.raises(ValueError, match="Broken"):
+        voice_checks.screen(tmp_path, scores, off)
+
+
+def test_report_requires_complete_partition_at_each_position():
+    from research import rate_report
+
+    offsets = {str(i): decisions.summary([(1, 2, 2, 2)] * 16) for i in range(3)}
+    reading = {"pairs": 16, "strength": 1.0, "positions": offsets}
+    assert rate_report.decisions(reading) == reading
+    offsets["1"]["other"] = 1
+    with pytest.raises(ValueError, match="counts"):
+        rate_report.decisions(reading)
+    offsets.pop("1")
+    with pytest.raises(ValueError, match="probe"):
+        rate_report.decisions(reading)
+
+
 def test_opening_study_never_writes_inside_the_original_fit_or_screen(tmp_path):
     from research.road_openings import prepare_study
 
@@ -194,6 +253,11 @@ def test_opening_study_preserves_controls_and_rejects_changed_inputs(
     _, _, count, _, _ = study.prepare_study(fit, base, out)
     assert count == len(study.trajectory.openings(pair))
     assert study.read_json(out / "selection" / "off" / "0.json") == control
+    study.prepare_study(fit, base, out, read_only=True)
+    (out / "selection" / "off" / "0.json").unlink()
+    with pytest.raises(FileNotFoundError):
+        study.prepare_study(fit, base, out, read_only=True)
+    assert not (out / "selection" / "off" / "0.json").exists()
     pair["positive"]["tokens"][0] = 9
     with pytest.raises(ValueError, match="Changed"):
         study.prepare_study(fit, base, out)

@@ -153,3 +153,12 @@ python research/road_openings.py --snapshot "$SNAPSHOT" --fit "$ROAD_FIT" \
 The comparison reuses the 16 admitted Road pairs and the four original control readings. It changes the histories from 96 observations to 192, keeping the engine, initialization, rates, update budget, horizon and strengths fixed. The draws can differ because the table of observations changes. Both branches at each position get the same continuation up to, but excluding, the next token.
 
 Compare all nine settings using the same ranking rule. Check the second and third token choices on the training examples separately. Before changing the product, require an improvement over the original screen and inspect whether the replies combine a relevant incident from the musician’s life with a useful answer. Reserve the new eight-question panel for a real Studio refit.
+
+To verify the finished comparison on CPU, reuse those directories in read-only mode.
+
+```sh
+python research/road_openings.py --fit "$ROAD_FIT" --base "$STUDY" \
+    --out "$OPENINGS" --report > "$OPENINGS/report.json"
+```
+
+Both reports include the first three next-token decisions at update 336 and raw strength 1. They also count replies containing the words “lute”, “Kvothe”, “Edema Ruh” or “Eolian” and replies that repeat the whole question. The [counter](voice_checks.py) ignores punctuation and case. Each answer counts once per term. Only settings that completed all four questions intact contribute to the adapted counts. Many answers come from the same four prompts. Read the answers themselves to assess the voice and the advice. Literal references alone cannot establish either.

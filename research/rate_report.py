@@ -11,11 +11,12 @@ from particle_sliders_vibe.image_judge import JEV
 from safetensors import safe_open
 
 if __package__:
-    from . import compare, road_rates, trajectory
+    from . import compare, road_rates, trajectory, voice_checks
 else:
     import compare
     import road_rates
     import trajectory
+    import voice_checks
 
 
 def check(path, expected):
@@ -58,6 +59,37 @@ def inputs(meta):
         receipt["conditions_sha256"],
         digest(meta["initialization"]["components"]),
     )
+
+
+def decisions(data):
+    """Only aggregate, complete counts from the fixed raw-strength-1 probe."""
+    fields = {
+        "observations",
+        "cued_matches_saved",
+        "cued_differs",
+        "moved_to_cued",
+        "retained_plain",
+        "other",
+        "left_agreement",
+    }
+    if (
+        set(data) != {"pairs", "positions", "strength"}
+        or data["pairs"] != 16
+        or data["strength"] != 1
+        or set(data["positions"]) != {"0", "1", "2"}
+    ):
+        raise ValueError("Expected the Road three-position probe")
+    for row in data["positions"].values():
+        if (
+            set(row) != fields
+            or any(type(v) is not int or not 0 <= v <= 16 for v in row.values())
+            or row["observations"] != 16
+            or row["cued_differs"] + row["left_agreement"] > 16
+            or row["moved_to_cued"] + row["retained_plain"] + row["other"]
+            != row["cued_differs"]
+        ):
+            raise ValueError("Invalid probe counts")
+    return data
 
 
 def read_arm(root, plan, i, off, *, source=None, reference=None):
@@ -111,6 +143,8 @@ def read_arm(root, plan, i, off, *, source=None, reference=None):
         "draws_sha256": digest(sequence),
         "updates": len(sequence),
         "seconds_per_update": round(fmean(m["seconds"] for m in metrics[1:]), 3),
+        "decisions_at_336": decisions(read_json(path / "step-336" / "decisions.json")),
+        "references": voice_checks.screen(path, scores, off),
         "probes": probes,
         "scores": scores,
     }
@@ -150,6 +184,7 @@ def report(source, root):
         "plan": "kvothe-road-rates.json",
         "judge": JEV,
         "examples": len(pairs),
+        "teachers": voice_checks.teachers(pairs),
         "observations": saved["frozen_rows"],
         "inputs_sha256": digest(reference),
         "runs": runs,
