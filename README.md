@@ -10,7 +10,7 @@ The [add-particle-slider-model skill](skills/add-particle-slider-model/SKILL.md)
 
 ## Status
 
-The first [native rate screen](research/RESULTS.md) tested 36 settings. Its winner improved one of eight unseen replies by at least 0.10, so it did not qualify for export. The [longer comparison](research/RESULTS.md#kvothe-448-update-comparison) evaluated another 32 settings. It selected 336 updates at generator rate 0.00075 and critic rate 0.009 for the Studio experiment. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
+The first [native rate screen](research/RESULTS.md) tested 36 settings. Its winner improved one of eight unseen replies by at least 0.10, so it did not qualify for export. The [longer comparison](research/RESULTS.md#kvothe-448-update-comparison) evaluated another 32 settings. It selected 336 updates at generator rate 0.00075 and critic rate 0.009 for the Studio experiment. At raw strength 2, the reply missed the first unseen request for advice. Neither study produced a qualified export. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
 
 ## Install and check
 

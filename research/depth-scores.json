@@ -395,6 +395,36 @@
       "weights": "raw"
     }
   ],
+  "holdout": {
+    "failed_at": 0,
+    "gain": null,
+    "reason": "broken",
+    "replay": true,
+    "sha256": "53ce04fff4a8b5e7d2581abbf474fc16e0f6f7f23b70ede9d7a80360aae3b34b"
+  },
+  "holdout_answers": [
+    {
+      "index": 0,
+      "off": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.43,
+          "effect": 0.015
+        },
+        "token_sha256": "280b04fb1c4c1491cd800c34d95b3a8f36182c78b1cb34632d8d540668b49782",
+        "tokens": 20
+      },
+      "on": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.57,
+          "effect": 0.5725
+        },
+        "token_sha256": "bc1879f9fbaa07bbc184496d4237076ba8622340663bbd34bea55e2f426bfb52",
+        "tokens": 113
+      }
+    }
+  ],
   "horizon": 1024,
   "judge": "typesafe/jev-1.14",
   "model": {

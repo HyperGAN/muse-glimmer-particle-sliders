@@ -80,3 +80,16 @@ On the question about an embarrassing first painting, the selected model describ
 > I ground my colors again, and painted her again, and again, until the laughter grew tired of me.
 
 The first-person story, wry comparisons and pride are audible. The model often exceeded the requested two sentences and its storm story prioritized bravado over good advice. The style judge does not verify factual accuracy. This is a creative-writing experiment.
+
+### Independent confirmation
+
+The first unseen question asked how to regain a stranger’s trust after giving
+bad directions. The 113-token reply described giving the wrong directions
+and laughing at the stranger. It missed both the request for advice and the
+two-sentence limit. The judge assigned a breakage score of 0.57. The study
+stopped at that first failure, so there is no eight-question mean. We did
+not export this checkpoint.
+
+The next [Studio run](kvothe-studio.json) uses only the selected fit settings.
+Studio writes fresh training examples, fits a new adapter and evaluates its
+own strength. The plan reserves eight different questions for review.
