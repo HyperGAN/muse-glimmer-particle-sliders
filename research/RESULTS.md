@@ -218,3 +218,19 @@ Only one question improved by at least 0.10 in the intact v20 setting. It missed
 The winning v21 setting gained +0.0875, +0.535, +0.1325 and +0.4. One reply traded a story for a ferry toll. Another recalled a storm from inside a truck. Across the 80 adapted answers in the 20 intact v21 settings, none mentioned a lute. The one mention of Kvothe was in the third person. These repeated development answers cannot establish character fidelity on new questions.
 
 The [Encore plan](kvothe-encore.json) carries the winning rate pair and update count into a fresh Studio optimizer with the original frozen targets. Studio will search its own strengths. The [consecutive-history study](#the-first-nine-decisions-on-the-road) changes the examples seen by the optimizer and is reported separately.
+
+### Exploring weaker and stronger settings
+
+The [follow-up](kvothe-road-dose-measurements.json) tested lower strengths for consecutive positions and higher ones for the original positions. These choices followed the first results. All sixteen settings used the same four development questions. They contribute no independent confirmation.
+
+| Consecutive positions | Raw 0.5 | Raw 0.625 | Raw 0.75 | Raw 0.875 |
+| --- | ---: | ---: | ---: | ---: |
+| 224 updates | +0.014375 | +0.062500 | +0.018125 | +0.159375 |
+| 336 updates | +0.005000 | +0.033125 | Broken Q2 | Broken Q2 |
+| 448 updates | +0.016875 | +0.015000 | +0.056250 | **+0.454375** |
+
+Ten of twelve settings completed the four questions intact. At 448 updates and 0.875, all four answers gained at least 0.10 and two mentioned a lute. The reply about silence recalled a broken string, a quiet crowd and the realization that everyone was listening. The storm answer still gave poor advice. At the same checkpoint, the gain fell to +0.05625 at 0.75 and the model failed at 1.0.
+
+For the original positions at 336 updates, raw strengths 2.25, 2.5 and 2.75 gained +0.254375, +0.28125 and +0.3975. The fourth answer at 3.0 hit the 384-token cap. Four of the twelve complete answers named Kvothe. They sometimes addressed him or spoke about him in the third person. None mentioned the instrument.
+
+The higher settings often improved the style score while getting the speaker wrong. The lower settings on consecutive positions offered a better musical anecdote in one narrow range. Inspect the speaker, content and advice before interpreting either result as a usable character.

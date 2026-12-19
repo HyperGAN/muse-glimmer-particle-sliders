@@ -1,0 +1,259 @@
+{
+  "binding": {
+    "plan_sha256": "cb217ec0c75f6e2c6989c994b05fa8c628082461c041587ce6ce04aef53b370a",
+    "prior_sha256": "064295ba2fbd2033ae7f05cc36953c1344ddaa818182ef7f0f8acffa75069b8b",
+    "control_sha256": "449d9f515bf3853cfd6a58b02436b8e5f230a0b1115910c900ff0e5e90d056b7",
+    "judge": "typesafe/jev-1.14",
+    "max_tokens": 384
+  },
+  "consecutive": {
+    "scores": [
+      {
+        "updates": 224,
+        "alpha": 0.5,
+        "sha256": "e73b79c6a8629c8d312e8941716d90c6b72fb68e1671176118fc9c084e62668f",
+        "gain": 0.014375000000000002,
+        "gains": [
+          0.052500000000000005,
+          0.0075000000000000015,
+          0.0,
+          -0.0025000000000000005
+        ]
+      },
+      {
+        "updates": 224,
+        "alpha": 0.625,
+        "sha256": "e73b79c6a8629c8d312e8941716d90c6b72fb68e1671176118fc9c084e62668f",
+        "gain": 0.0625,
+        "gains": [
+          0.085,
+          0.0075000000000000015,
+          0.1625,
+          -0.005000000000000001
+        ]
+      },
+      {
+        "updates": 224,
+        "alpha": 0.75,
+        "sha256": "e73b79c6a8629c8d312e8941716d90c6b72fb68e1671176118fc9c084e62668f",
+        "gain": 0.018125,
+        "gains": [
+          0.0475,
+          0.03,
+          0.0,
+          -0.005000000000000001
+        ]
+      },
+      {
+        "updates": 224,
+        "alpha": 0.875,
+        "sha256": "e73b79c6a8629c8d312e8941716d90c6b72fb68e1671176118fc9c084e62668f",
+        "gain": 0.159375,
+        "gains": [
+          0.0425,
+          0.2475,
+          0.0,
+          0.3475
+        ]
+      },
+      {
+        "updates": 336,
+        "alpha": 0.5,
+        "sha256": "6ba1fefc5fc8a461b509f82510632829d23b8d437eb311db32006e65accb6b23",
+        "gain": 0.005,
+        "gains": [
+          0.015,
+          0.0075000000000000015,
+          0.0024999999999999996,
+          -0.005000000000000001
+        ]
+      },
+      {
+        "updates": 336,
+        "alpha": 0.625,
+        "sha256": "6ba1fefc5fc8a461b509f82510632829d23b8d437eb311db32006e65accb6b23",
+        "gain": 0.033125,
+        "gains": [
+          0.0875,
+          0.0375,
+          0.0125,
+          -0.005000000000000001
+        ]
+      },
+      {
+        "updates": 336,
+        "alpha": 0.75,
+        "sha256": "6ba1fefc5fc8a461b509f82510632829d23b8d437eb311db32006e65accb6b23",
+        "gain": null,
+        "failed_at": 1,
+        "reason": "broken"
+      },
+      {
+        "updates": 336,
+        "alpha": 0.875,
+        "sha256": "6ba1fefc5fc8a461b509f82510632829d23b8d437eb311db32006e65accb6b23",
+        "gain": null,
+        "failed_at": 1,
+        "reason": "broken"
+      },
+      {
+        "updates": 448,
+        "alpha": 0.5,
+        "sha256": "33018923f3cb505afa240b46cd299ceb5ca9e1efeb6b3c05074b45f6a15e8235",
+        "gain": 0.016875,
+        "gains": [
+          0.0425,
+          0.025,
+          0.0024999999999999996,
+          -0.0025000000000000005
+        ]
+      },
+      {
+        "updates": 448,
+        "alpha": 0.625,
+        "sha256": "33018923f3cb505afa240b46cd299ceb5ca9e1efeb6b3c05074b45f6a15e8235",
+        "gain": 0.015,
+        "gains": [
+          0.027500000000000004,
+          0.0225,
+          0.015,
+          -0.005000000000000001
+        ]
+      },
+      {
+        "updates": 448,
+        "alpha": 0.75,
+        "sha256": "33018923f3cb505afa240b46cd299ceb5ca9e1efeb6b3c05074b45f6a15e8235",
+        "gain": 0.05625000000000001,
+        "gains": [
+          0.14,
+          0.07500000000000001,
+          0.009999999999999998,
+          0.0
+        ]
+      },
+      {
+        "updates": 448,
+        "alpha": 0.875,
+        "sha256": "33018923f3cb505afa240b46cd299ceb5ca9e1efeb6b3c05074b45f6a15e8235",
+        "gain": 0.45437500000000003,
+        "gains": [
+          0.3275,
+          0.145,
+          0.5825,
+          0.7625000000000001
+        ]
+      }
+    ],
+    "selected": {
+      "updates": 448,
+      "alpha": 0.875,
+      "sha256": "33018923f3cb505afa240b46cd299ceb5ca9e1efeb6b3c05074b45f6a15e8235",
+      "gain": 0.45437500000000003,
+      "gains": [
+        0.3275,
+        0.145,
+        0.5825,
+        0.7625000000000001
+      ]
+    },
+    "references": {
+      "intact_settings": 10,
+      "control": {
+        "answers": 4,
+        "copied_question": 0,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0
+      },
+      "adapted": {
+        "answers": 40,
+        "copied_question": 0,
+        "lute": 2,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0
+      }
+    }
+  },
+  "original": {
+    "scores": [
+      {
+        "updates": 336,
+        "alpha": 2.25,
+        "sha256": "b53fb805cbf7ed1b172b7f85b41d3282b24380010439ad3b019393ab14d6f6e1",
+        "gain": 0.254375,
+        "gains": [
+          0.0625,
+          0.4075,
+          0.175,
+          0.3725
+        ]
+      },
+      {
+        "updates": 336,
+        "alpha": 2.5,
+        "sha256": "b53fb805cbf7ed1b172b7f85b41d3282b24380010439ad3b019393ab14d6f6e1",
+        "gain": 0.28125,
+        "gains": [
+          0.1725,
+          0.4225,
+          0.205,
+          0.325
+        ]
+      },
+      {
+        "updates": 336,
+        "alpha": 2.75,
+        "sha256": "b53fb805cbf7ed1b172b7f85b41d3282b24380010439ad3b019393ab14d6f6e1",
+        "gain": 0.3975,
+        "gains": [
+          0.3525,
+          0.55,
+          0.2675,
+          0.42
+        ]
+      },
+      {
+        "updates": 336,
+        "alpha": 3.0,
+        "sha256": "b53fb805cbf7ed1b172b7f85b41d3282b24380010439ad3b019393ab14d6f6e1",
+        "gain": null,
+        "failed_at": 3,
+        "reason": "length"
+      }
+    ],
+    "selected": {
+      "updates": 336,
+      "alpha": 2.75,
+      "sha256": "b53fb805cbf7ed1b172b7f85b41d3282b24380010439ad3b019393ab14d6f6e1",
+      "gain": 0.3975,
+      "gains": [
+        0.3525,
+        0.55,
+        0.2675,
+        0.42
+      ]
+    },
+    "references": {
+      "intact_settings": 3,
+      "control": {
+        "answers": 4,
+        "copied_question": 0,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0
+      },
+      "adapted": {
+        "answers": 12,
+        "copied_question": 0,
+        "lute": 0,
+        "kvothe": 4,
+        "edema ruh": 0,
+        "eolian": 0
+      }
+    }
+  }
+}
