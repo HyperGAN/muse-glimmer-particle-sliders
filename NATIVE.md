@@ -116,3 +116,19 @@ In a fourth process the standalone inference reader reproduced the exact
 6,656-element vectors at strengths 0 and 1. The two vectors were different.
 The JSON records the model revision, schedule, artifact checksums and both
 vector digests. The original unrestricted run remains a failed comparison.
+
+### Unified v21 checkpoint result
+
+We repeated the four-process test on an RTX A6000 with
+[ParticleGAN 0.19.0 and Unified v21](research/response-proof-v21.json).
+Both the uninterrupted fit and the resumed fit started in the v21 runtime.
+After restoring update 1 and finishing update 16, the response session matched
+all 2,089 Vibe tensors. An independent CPU readback confirmed the same shape,
+dtype and bytes for all 29,887,696 values. The inference-only export reproduced
+the two 6,656-element vectors exactly.
+
+The v20 and v21 studies used the same model revision, observation rows, seed,
+rates and schedule. Strength zero produced the same vector across releases.
+At strength one the two releases produced different vectors. This establishes
+repeatability within each pinned training environment. The numerical test
+does not measure character quality or support cross-release optimizer resume.
