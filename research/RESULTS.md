@@ -2,7 +2,7 @@
 
 ## Kvothe, 64-update screen
 
-**Decision so far.** The best short fit changed the phrasing but rarely sounded like a traveling musician. It earned a mean gain of 0.04875 on four selection prompts. The 1.0 learning rates were weaker here, with a best gain of 0.0125.
+**Rejected for the demo.** The best short fit changed the phrasing but rarely sounded like a traveling musician. It earned a mean gain of 0.04875 on four selection prompts. The 1.0 learning rates were weaker here, with a best gain of 0.0125.
 
 We used the [fixed questions and ranking rule](README.md) with real 30B weights on one RTX A6000. Of 23 attempted contexts, 16 yielded an eligible pair. Those cued replies averaged 0.7661 points above their neutral controls. All four training runs used the same 94 frozen positions. The batch size was 2, seed 7, particle rate 0.03 and schedule horizon 128. Each fit used stock ParticleGAN 0.18.1, `unified_v20`, Joint2 rank 16 and live RAW weights. See the [scores, checkpoint digests and teacher probes](kvothe-scores.json).
 
@@ -36,3 +36,22 @@ to
 > A good story is true in the way a man remembers it, and a tall tale is true in the way a liar remembers it.
 
 That question contributed 0.16 of the total 0.195 gain across four questions. The storm answer also received a higher style score even though its advice got worse. A style score alone cannot establish that the answer is useful or safe.
+
+### Unseen questions
+
+A fresh process reproduced the original control and selected answer exactly, then generated eight new pairs without character instructions. All eight finished within budget and passed the breakage check. Only one gained at least 0.10. The mean gain was **0.04094** and the median was **0.01875**.
+
+| Question | OFF | ON at 1.5 | Gain |
+| --- | ---: | ---: | ---: |
+| Fear of the dark | 0.0200 | 0.0150 | -0.0050 |
+| An apology | 0.0025 | 0.0525 | +0.0500 |
+| A new town | 0.0100 | 0.0150 | +0.0050 |
+| Spring | 0.0025 | 0.0300 | +0.0275 |
+| Lending money | 0.0075 | 0.0175 | +0.0100 |
+| A vibrating string | 0.0025 | 0.0025 | +0.0000 |
+| Learning a skill | 0.0025 | 0.1650 | +0.1625 |
+| Keeping a promise | 0.0050 | 0.0825 | +0.0775 |
+
+The strongest answer described a childhood sewing lesson. It had a first-person memory but little that identified the musician. Another answer ignored the requested two-sentence limit. This checkpoint missed both thresholds for a usable Kvothe slider and was withheld from export.
+
+The [longer comparison](kvothe-depth.json) reuses the 94 fixed training positions. It has its own confirmation panel and a 384-token answer budget. Its scores must be reported separately.

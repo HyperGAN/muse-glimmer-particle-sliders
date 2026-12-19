@@ -10,7 +10,7 @@ The [add-particle-slider-model skill](skills/add-particle-slider-model/SKILL.md)
 
 ## Status
 
-The first [native rate screen](research/RESULTS.md) tested 36 settings. Its best selection gain was small. Character and Studio qualification are in progress. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
+The first [native rate screen](research/RESULTS.md) tested 36 settings. Its winner improved one of eight unseen replies by at least 0.10, so it did not qualify for export. A longer fit is in progress. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
 
 ## Install and check
 

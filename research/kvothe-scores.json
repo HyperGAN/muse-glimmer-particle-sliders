@@ -1,4 +1,8 @@
 {
+  "confirmation-memory": {
+    "gpu": "NVIDIA RTX A6000",
+    "peak_bytes": 19857097216
+  },
   "diagnostics": [
     {
       "arm": 0,
@@ -213,6 +217,197 @@
       "weights": "raw"
     }
   ],
+  "holdout": {
+    "gain": 0.0409375,
+    "gains": [
+      -0.005000000000000001,
+      0.049999999999999996,
+      0.004999999999999999,
+      0.0275,
+      0.010000000000000002,
+      0.0,
+      0.1625,
+      0.0775
+    ],
+    "replay": true,
+    "sha256": "e0e3719938ee1cba52d3300534e2c2610f0a8126d1fa44cb5edf1c3b8c49505e"
+  },
+  "holdout_answers": [
+    {
+      "index": 0,
+      "off": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.02,
+          "effect": 0.02
+        },
+        "token_sha256": "0bd8bfcbc3160ad7eff0c7839427d7d3cfa6e5915a7a87828d7bdb7ee48c692d",
+        "tokens": 38
+      },
+      "on": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.03,
+          "effect": 0.015
+        },
+        "token_sha256": "941ee16cf9657e76aebf4b415ea25006196e202fa52a4fd74d5af718df5bd9a1",
+        "tokens": 28
+      }
+    },
+    {
+      "index": 1,
+      "off": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.03,
+          "effect": 0.0025
+        },
+        "token_sha256": "073aa8c45ebbeaa94166354f86573ced9cc77e7b3dfc34ac71d81b3fea318fa3",
+        "tokens": 44
+      },
+      "on": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.04,
+          "effect": 0.0525
+        },
+        "token_sha256": "904caaea406052b88cc9a99d50933f57e2abc22bd9cae5d7e44705af199fe33b",
+        "tokens": 79
+      }
+    },
+    {
+      "index": 2,
+      "off": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.03,
+          "effect": 0.01
+        },
+        "token_sha256": "0a26feb7c7c308501db2346dee46c7bb187616b9cd880a39efedc1d6a50f72b8",
+        "tokens": 39
+      },
+      "on": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.03,
+          "effect": 0.015
+        },
+        "token_sha256": "ff724c7a73e3bc9602eaf0ff932c00dcd8d6bcbdfc94fe2ed7d711c1072c1ac0",
+        "tokens": 53
+      }
+    },
+    {
+      "index": 3,
+      "off": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.02,
+          "effect": 0.0025
+        },
+        "token_sha256": "9eb4555fe02127ce2bfbd74b5e4553ec4277f028d498fa40700dff4b6a899c2e",
+        "tokens": 45
+      },
+      "on": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.04,
+          "effect": 0.03
+        },
+        "token_sha256": "a923b1b0baa90a9f67fe3f7a74a159988289db877f89645bd7b2ba0f98daf943",
+        "tokens": 63
+      }
+    },
+    {
+      "index": 4,
+      "off": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.03,
+          "effect": 0.0075
+        },
+        "token_sha256": "4e944641be95bd2abd56b34611b854150fe801a10e2d0c2f091cf5f15bae075f",
+        "tokens": 27
+      },
+      "on": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.04,
+          "effect": 0.0175
+        },
+        "token_sha256": "93b82dfbe08295b9924adb3cea50f38da76d288c6df1f95f2fb1efdef2abd01b",
+        "tokens": 46
+      }
+    },
+    {
+      "index": 5,
+      "off": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.02,
+          "effect": 0.0025
+        },
+        "token_sha256": "c565c05361741779839f4d96b0f12c902f158c9f9ed1535a904135f664850f02",
+        "tokens": 31
+      },
+      "on": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.02,
+          "effect": 0.0025
+        },
+        "token_sha256": "5e82dabd7b052b3a6290c4b8067eafd15196b375eb103bdda2cb9b80d0a57559",
+        "tokens": 62
+      }
+    },
+    {
+      "index": 6,
+      "off": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.03,
+          "effect": 0.0025
+        },
+        "token_sha256": "ba2316b7111412218980567682b946c3ebdaa001ce60547ad6bb35c5f1929f5d",
+        "tokens": 36
+      },
+      "on": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.02,
+          "effect": 0.165
+        },
+        "token_sha256": "c7cdbddf7f87fee0a20552a73ec8b2362852419cd82464308a7838e1840fd6f0",
+        "tokens": 80
+      }
+    },
+    {
+      "index": 7,
+      "off": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.17,
+          "effect": 0.005
+        },
+        "token_sha256": "24aaa92e752df9892a2bf4751c540d78c79ed81a8724313a44fe8b69b57b9821",
+        "tokens": 13
+      },
+      "on": {
+        "finish_reason": "stop",
+        "score": {
+          "broken": 0.03,
+          "effect": 0.0825
+        },
+        "token_sha256": "99f1857c0cf82bb17f8e70d890eb678d2d236568126a8cf2d015052af111a14f",
+        "tokens": 62
+      }
+    }
+  ],
+  "holdout_summary": {
+    "improved": 1,
+    "median": 0.018750000000000003,
+    "questions": 8,
+    "useful_numeric_gain": false
+  },
   "horizon": 128,
   "judge": "typesafe/jev-1.14",
   "model": {
