@@ -96,7 +96,12 @@ def test_export_requires_a_confirmed_replay_and_same_raw_sweep():
     winner = {"alpha": 0.5, "gain": 0.2, "updates": 16, "arm": 2, "sha256": "selected"}
     other = {**winner, "gain": 0.18, "sha256": "other", "arm": 0}
     scores = [winner, other, {**winner, "gain": None, "alpha": 1.0}]
-    result = {"gain": 0.04, "replay": True, "sha256": "selected"}
+    result = {
+        "gain": 0.2,
+        "gains": [0.4] * 4 + [0] * 4,
+        "replay": True,
+        "sha256": "selected",
+    }
     fields = verify_choice(winner, result, scores)
     assert fields["alpha"] == 0.5
     assert fields["alpha_detail"]["sweep"] == [[0.5, 0.2], [1.0, None]]
@@ -104,6 +109,10 @@ def test_export_requires_a_confirmed_replay_and_same_raw_sweep():
     for change in [
         {"gain": None},
         {"gain": -0.01},
+        {"gain": 0.04, "gains": [0.04] * 8},
+        {"gain": 0.25, "gains": [1.0] * 2 + [0] * 6},
+        {"gain": 0.2, "gains": [0.2] * 7},
+        {"gain": 0.5},
         {"replay": False},
         {"sha256": "other"},
     ]:

@@ -43,15 +43,29 @@ def verify_search(root, plan):
     return scores
 
 
+def qualifies(confirmation):
+    """Require the predeclared character threshold before calibrating a RAW."""
+    gains = confirmation.get("gains", [])
+    return (
+        len(gains) == 8
+        and all(-1 <= g <= 1 for g in gains)
+        and fmean(gains) == confirmation.get("gain")
+        and confirmation["gain"] >= 0.20
+        and sum(g >= 0.10 for g in gains) >= 4
+    )
+
+
 def verify_choice(winner, confirmation, scores):
     if (
         compare.choose(scores) != winner
         or confirmation.get("sha256") != winner["sha256"]
         or confirmation.get("replay") is not True
-        or not confirmation.get("gain", 0)
-        or confirmation["gain"] <= 0
+        or not qualifies(confirmation)
     ):
-        raise ValueError("Expected a replayed, confirmed winner")
+        raise ValueError(
+            "Expected a replayed, confirmed winner with mean gain >= 0.20 "
+            "and gain >= 0.10 on at least four of eight questions"
+        )
     sweep = sorted(
         [row["alpha"], row["gain"]]
         for row in scores

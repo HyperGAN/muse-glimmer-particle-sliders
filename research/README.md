@@ -42,6 +42,8 @@ The [supplementary panel](kvothe-reserve.json) adds 32 training tasks and two mo
 
 ### Export after confirmation
 
+The confirmation step records the result even for weak candidates. A small positive mean establishes the direction of the effect in this sample. For a usable Kvothe slider the exporter additionally requires a mean gain of at least 0.20 and gains of at least 0.10 on four of the eight untouched questions. Read the replies for character, accuracy and adherence to the request before exporting.
+
 ```bash
 python research/export.py --snapshot "$SNAPSHOT" --out runs/kvothe
 muse-glimmer-vibe --snapshot "$SNAPSHOT" --prompt 'Why practice scales?' --adapter runs/kvothe/kvothe.safetensors --strength 1
