@@ -217,3 +217,9 @@ The [reference measurements](kvothe-strings-refit.json) contain aggregate result
 Run `python research/voice_checks.py --demo "$NEW_TEST"` on the directory written by `check_demo.py`. This rechecks the gains, failed cases and numerical verdict on CPU. The output contains aggregate counts only. A failed pair excludes both answers from the counts and still invalidates the panel mean.
 
 The report counts “my lute” separately from any mention of the instrument. It also gives the largest number of replies starting with the same six words, ignoring case and punctuation. Shorter replies cannot form such a group. Median word counts use whitespace and token counts include the stop token. Review the actual speaker, story and usefulness of the advice in the private answers.
+
+### Answer the question first
+
+The [Silver Pipes plan](kvothe-pipes.json) follows the recurring failure to give advice after a memory. Use it if the Broken String fit fails to transfer the character into useful answers. It asks the speaker to work a detail from playing the lute at the Eolian into a direct answer. It returns to the standard positions and the 336-update recipe selected in the [matched rate comparison](kvothe-road-rate-measurements.json). Both conditions ask for short replies. Only the teacher gets a style instruction.
+
+Keep the eight new questions out of training and calibration. Run the same publication, position, zero-strength and full-answer checks. Compare with Studio’s Generate action. Retain the original numerical rule. Separately, count useful answers and read who is speaking. A convincing example needs an answer to the question and a specific first-person musical detail that makes the advice clearer. Record repeated openings, addresses to Kvothe, inappropriate references and all failures. A score gain or a repeated place name alone cannot establish character fidelity.
