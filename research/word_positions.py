@@ -11,7 +11,7 @@ from particle_sliders_vibe import read_json
 from transformers import AutoTokenizer
 
 from muse_glimmer_sliders import native
-from muse_glimmer_sliders.backend import MuseGlimmer
+from muse_glimmer_sliders.backend import ANSWER_HEADER, MuseGlimmer
 
 if __package__:
     from .trajectory import histories, openings
@@ -20,18 +20,26 @@ else:
 
 
 def locate(tokenizer, reply, word):
-    """Find the token containing the first character, ignoring a leading space."""
+    """Return the full raw prefix before the first visible token of the word."""
     if reply["finish_reason"] != "stop" or not reply["tokens"]:
         raise ValueError("Expected a complete reply")
     tokens = reply["tokens"][:-1]
-    text = tokenizer.decode(tokens, skip_special_tokens=True)
-    if text.strip() != reply["text"]:
-        raise ValueError("This check needs a single visible reply")
+    special = set(tokenizer.all_special_ids)
+    start = max((i + 1 for i, t in enumerate(tokens) if t in special), default=0)
+    if start:
+        boundary = tokenizer.encode("<|eom|>" + ANSWER_HEADER, add_special_tokens=False)
+        if tokens[:start][-len(boundary) :] != boundary:
+            raise ValueError("No verified final answer boundary")
+    # Do not decode preceding messages. Their IDs still count toward the exact
+    # teacher history seen by the optimizer, including the answer header.
+    text = tokenizer.decode(tokens[start:], skip_special_tokens=True)
+    if not text.strip() or text.strip() != reply["text"]:
+        raise ValueError("Expected a matching visible reply")
     match = re.search(r"\b" + re.escape(word) + r"\b", text, re.IGNORECASE)
     if match is None:
         return None
-    for i in range(len(tokens)):
-        prefix = tokenizer.decode(tokens[: i + 1], skip_special_tokens=True)
+    for i in range(start, len(tokens)):
+        prefix = tokenizer.decode(tokens[start : i + 1], skip_special_tokens=True)
         if len(prefix) > match.start() and text.startswith(prefix):
             return tuple(tokens[:i])
     raise ValueError("Could not align the word to its token prefix")

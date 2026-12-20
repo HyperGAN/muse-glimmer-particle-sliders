@@ -171,3 +171,27 @@ def test_word_coverage_requires_the_exact_teacher_history(tiny):
     reply.update(text="other answer")
     with pytest.raises(ValueError, match="visible reply"):
         count(tiny.tokenizer, [pair], [set()], "lute")
+
+
+def test_only_the_final_answer_counts_but_the_whole_prefix_must_match(
+    tiny, monkeypatch
+):
+    from research.word_positions import locate
+
+    tokenizer = tiny.tokenizer
+    decode = tokenizer.decode
+    header = [91, 92, 8, 9, 93]
+    preceding = [*map(ord, "My lute"), *header]
+
+    def decode_visible(ids, **kwargs):
+        assert 91 not in ids
+        return decode(ids, **kwargs)
+
+    monkeypatch.setattr(tokenizer, "decode", decode_visible)
+    reply = {"finish_reason": "stop", "text": "A song"}
+    reply["tokens"] = [*preceding, *map(ord, reply["text"]), 2]
+    assert locate(tokenizer, reply, "lute") is None
+    assert locate(tokenizer, reply, "song") == (*preceding, *map(ord, "A "))
+    reply["tokens"][len(preceding) - 2] = 7
+    with pytest.raises(ValueError, match="boundary"):
+        locate(tokenizer, reply, "song")
