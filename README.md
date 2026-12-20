@@ -18,6 +18,8 @@ The [Encore refit](research/RESULTS.md#kvothe-an-encore-studio-result) used the 
 
 [Broken String](research/RESULTS.md#kvothe-and-the-broken-string-studio-result) put more training positions at the start of each reply. The selected strength changed all eight answers. None sounded like the requested musician. Both sides of a separate Studio comparison matched the independent run byte for byte.
 
+[Silver Pipes](research/RESULTS.md#kvothe-and-the-silver-pipes-studio-result) passed both native replay and regular LoRA conversion. The native slider gained +0.4359 on eight unseen questions. Two answers described the speaker playing music. One spoke as the lute itself. A high style score alone cannot establish who is speaking.
+
 New fits use ParticleGAN 0.19.0. The [27-setting comparison](research/RESULTS.md#matching-the-road-learning-rates-and-training-game) selected the default rates and training budget. The completed Road test used a saved 0.18.1 fit. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
 
 ## Install and check

@@ -1,0 +1,363 @@
+{
+  "engine": {
+    "particlegan": "0.19.0",
+    "preset": "unified_v21",
+    "formulation": "particle-joint2-r16-v1"
+  },
+  "plan": "kvothe-pipes.json",
+  "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+  "judge": "typesafe/jev-1.14",
+  "teaching": {
+    "attempts": 24,
+    "accepted": 16,
+    "distinct": 16,
+    "rounds": 1,
+    "cutoffs": [
+      0.65
+    ],
+    "unscored_at_limit": {},
+    "observations": 95,
+    "mean_teacher_gain": 0.806406,
+    "minimum_teacher_gain": 0.715,
+    "withheld_questions": 8
+  },
+  "fit": {
+    "steps": 336,
+    "horizon": 1024,
+    "seed": 7,
+    "generator_lr": 0.00075,
+    "critic_lr": 0.009
+  },
+  "seconds_per_update": 7.578,
+  "ranking": [
+    {
+      "raw_strength": 1.0,
+      "mean_gain": 0.045,
+      "question_gains": [
+        0.0025,
+        0.0175,
+        0.0075,
+        0.1525
+      ]
+    },
+    {
+      "raw_strength": 0.75,
+      "mean_gain": 0.009375,
+      "question_gains": [
+        0.0025,
+        0.0025,
+        0.005,
+        0.0275
+      ]
+    },
+    {
+      "raw_strength": 1.25,
+      "mean_gain": 0.064375,
+      "question_gains": [
+        0.015,
+        0.02,
+        0.0125,
+        0.21
+      ]
+    },
+    {
+      "raw_strength": 0.875,
+      "mean_gain": 0.00875,
+      "question_gains": [
+        0.0025,
+        0.005,
+        0.0075,
+        0.02
+      ]
+    },
+    {
+      "raw_strength": 1.625,
+      "mean_gain": 0.208125,
+      "question_gains": [
+        0.33,
+        0.2075,
+        0.2025,
+        0.0925
+      ]
+    },
+    {
+      "raw_strength": 1.0625,
+      "mean_gain": 0.021875,
+      "question_gains": [
+        0.0025,
+        0.0075,
+        0.01,
+        0.0675
+      ]
+    },
+    {
+      "raw_strength": 2.1875,
+      "mean_gain": 0.475625,
+      "question_gains": [
+        0.7025,
+        0.17,
+        0.39,
+        0.64
+      ]
+    },
+    {
+      "raw_strength": 1.34375,
+      "mean_gain": 0.126875,
+      "question_gains": [
+        0.0075,
+        0.14,
+        0.1525,
+        0.2075
+      ]
+    },
+    {
+      "raw_strength": 3.03125,
+      "mean_gain": null,
+      "question_gains": [
+        0.72,
+        0.74,
+        0.6125,
+        "broken"
+      ]
+    },
+    {
+      "raw_strength": 0.5,
+      "mean_gain": 0.005625,
+      "question_gains": [
+        0.0025,
+        0.0,
+        0.005,
+        0.015
+      ]
+    },
+    {
+      "raw_strength": 1.5,
+      "mean_gain": 0.295,
+      "question_gains": [
+        0.2575,
+        0.1925,
+        0.1825,
+        0.5475
+      ]
+    },
+    {
+      "raw_strength": 2.0,
+      "mean_gain": 0.555625,
+      "question_gains": [
+        0.74,
+        0.0975,
+        0.655,
+        0.73
+      ]
+    },
+    {
+      "raw_strength": 1.8125,
+      "mean_gain": 0.515,
+      "question_gains": [
+        0.7025,
+        0.1825,
+        0.4275,
+        0.7475
+      ]
+    },
+    {
+      "raw_strength": 2.09375,
+      "mean_gain": 0.506875,
+      "question_gains": [
+        0.7575,
+        0.1375,
+        0.4225,
+        0.71
+      ]
+    },
+    {
+      "raw_strength": 1.90625,
+      "mean_gain": 0.52875,
+      "question_gains": [
+        0.7175,
+        0.605,
+        0.305,
+        0.4875
+      ]
+    },
+    {
+      "raw_strength": 2.046875,
+      "mean_gain": 0.46,
+      "question_gains": [
+        0.685,
+        0.145,
+        0.3075,
+        0.7025
+      ]
+    },
+    {
+      "raw_strength": 1.953125,
+      "mean_gain": 0.555625,
+      "question_gains": [
+        0.72,
+        0.6275,
+        0.295,
+        0.58
+      ]
+    },
+    {
+      "raw_strength": 2.0234375,
+      "mean_gain": 0.49375,
+      "question_gains": [
+        0.74,
+        0.1,
+        0.435,
+        0.7
+      ]
+    },
+    {
+      "raw_strength": 1.9296875,
+      "mean_gain": 0.534375,
+      "question_gains": [
+        0.7275,
+        0.5875,
+        0.1925,
+        0.63
+      ]
+    },
+    {
+      "raw_strength": 1.9765625,
+      "mean_gain": 0.423125,
+      "question_gains": [
+        0.71,
+        0.0775,
+        0.2375,
+        0.6675
+      ]
+    }
+  ],
+  "selected_strength": 1.953125,
+  "ranking_gain": 0.555625,
+  "native_replay": true,
+  "regular_lora": {
+    "question_gains": [
+      0.6575,
+      0.6175,
+      0.2675,
+      0.5475
+    ],
+    "intact": true,
+    "mean_gain": 0.5225,
+    "source_gain": 0.555625,
+    "relative_tolerance": 0.25,
+    "passed": true,
+    "downloaded_matrices": 416,
+    "config_and_weights_matched": true,
+    "matched_reloaded_previews": 4
+  },
+  "demo": {
+    "zero_replay": true,
+    "mean_gain": 0.4359375,
+    "passed": true,
+    "questions": [
+      {
+        "question": 1,
+        "gain": 0.605
+      },
+      {
+        "question": 2,
+        "gain": 0.0025
+      },
+      {
+        "question": 3,
+        "gain": 0.735
+      },
+      {
+        "question": 4,
+        "gain": 0.265
+      },
+      {
+        "question": 5,
+        "gain": 0.435
+      },
+      {
+        "question": 6,
+        "gain": 0.43
+      },
+      {
+        "question": 7,
+        "gain": 0.49
+      },
+      {
+        "question": 8,
+        "gain": 0.525
+      }
+    ],
+    "references_in_intact_pairs": {
+      "control": {
+        "answers": 8,
+        "copied_question": 0,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "road": 0,
+        "my lute": 0,
+        "largest_six_word_opening_group": 1,
+        "median_words": 227.0,
+        "median_tokens": 304.0
+      },
+      "adapted": {
+        "answers": 8,
+        "copied_question": 2,
+        "lute": 4,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "road": 1,
+        "my lute": 1,
+        "largest_six_word_opening_group": 1,
+        "median_words": 249.5,
+        "median_tokens": 300.0
+      }
+    },
+    "review_by_question": {
+      "answered_request": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "personal_playing": [
+        5,
+        8
+      ],
+      "specific_personal_lute_performance": [
+        5
+      ],
+      "instrument_as_speaker": [
+        3
+      ],
+      "repeats_question_verbatim": [
+        1,
+        8
+      ]
+    }
+  },
+  "studio_comparison": {
+    "question": 7,
+    "matched_control_and_slider": true
+  },
+  "studio_judge_audit": {
+    "custom_effect": false,
+    "unique_requests": 210,
+    "readings": {
+      "teaching": 122,
+      "ranking": 160,
+      "conversion": 4
+    }
+  },
+  "recipient_checks": {
+    "teaching": 122,
+    "controls": 4,
+    "probes": 80
+  }
+}

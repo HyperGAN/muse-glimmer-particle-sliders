@@ -426,3 +426,27 @@ The last column covers the full training history. Both versions evaluated a pena
 The schedule left the three optimizer group learning rates unchanged through all 1,024 possible positions in each run. They were 0.00075 for the generator, 0.009 for the critic and 0.03 for the shared particle bank. This checks the schedule applied to the groups. Actual parameter changes also depend on gradients and optimizer state.
 
 The replay starts with the frozen neutral response because every up projection starts at zero. It reconstructs the critic step and differentiates the generator loss at that response. It cannot reconstruct later adapted responses or verify the gradient through the entire language model. See the separate [resume and inference tests](../NATIVE.md#unified-v21-checkpoint-result).
+
+## Kvothe and the Silver Pipes, Studio result
+
+The [native Studio run](kvothe-pipes-measurements.json) passed the numerical rule on eight unseen questions. The speaker still changed from one question to the next. The largest gain came from a reply in which the narrator claimed to **be the lute**.
+
+| Test | Questions | Mean effect gain | Interpretation |
+| --- | ---: | ---: | --- |
+| Native ranking at raw strength 1.953125 | 4 | +0.555625 | Selected from 20 strengths |
+| Regular LoRA at weight 1 | Same 4 | +0.522500 | Retained 94% of the native gain |
+| Downloaded native slider at Studio weight 1 | 8 new | +0.435938 | Seven gains of at least +0.10 |
+
+All 80 strength probes reached a stop. The judge marked one answer at 3.03125 as broken, disqualifying that strength. The two best intact settings tied at 1.953125 and 2. Studio saved the smaller one. We verified the final answer boundaries of 122 teaching replies, four controls and 80 probes. We reconstructed the built-in judge requests and checked 122 teaching, 160 paired ranking and four conversion readings against 210 distinct requests. Ranking reused the control readings.
+
+### Who played the instrument?
+
+We read the [eight questions](kvothe-pipes.json) and both sets of answers. Seven adapted replies addressed the request. On the exam question the answer gave instructions for practicing music. Two answers opened by repeating the question. Four mentioned a lute, compared with zero controls. None named Kvothe, the Eolian or the Edema Ruh.
+
+Only questions 5 and 8 described the speaker actually playing. One recalled playing a lute with shaking hands. The other explained how the speaker bends a note to hold attention. The account of being a lute on question 3 scored 0.740 against 0.005 for the control. Even a useful analogy can score well with the speaker wrong. We kept every reading and recorded the speaker review separately.
+
+For the question about what to keep when hungry, the control chose memories. The adapted speaker chose his voice and explained the cost of singing untruthfully for money. We selected this example after reading the panel. A separate Studio generation returned both texts byte for byte. The zero-weight check also reproduced the first control's token IDs.
+
+### What did Studio deliver?
+
+Both the native file and the regular LoRA were available to the owner. We [checked the delivered LoRA](check_lora.py) against the downloaded native teacher, both conversion file hashes, the shapes and precision of all 416 matrices, and each original control. The worker required identical tokens and text for all four regular replies on reload. All 12 published preview texts matched the saved answers. All 17 job artifacts matched the recorded sizes and digests. This verifies Studio's own loading path. The eight unseen questions used the native slider only.
