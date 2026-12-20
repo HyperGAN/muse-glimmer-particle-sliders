@@ -62,6 +62,26 @@ def test_demo_references_exclude_both_sides_of_failed_pairs(tmp_path):
         voice_checks.demo(tmp_path)
 
 
+def test_probe_verifies_teaching_positions_before_loading_model(tmp_path, monkeypatch):
+    from research import check_demo
+
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"observations": "consecutive"}))
+    argv = ["decisions.py"]
+    for arg in ("plan", "fit", "adapter", "snapshot", "out"):
+        argv.extend(["--" + arg, str(plan if arg == "plan" else tmp_path / arg)])
+    monkeypatch.setattr("sys.argv", argv)
+
+    def check(fit, adapter, study, *, snapshot):
+        assert snapshot == tmp_path / "snapshot"
+        assert study["observations"] == "consecutive"
+        raise ValueError("Invalid histories")
+
+    monkeypatch.setattr(check_demo, "verify_publication", check)
+    with pytest.raises(ValueError, match="Invalid histories"):
+        decisions.main()
+
+
 def test_opening_comparison_uses_same_prefix_without_next_token(tiny):
     pair = {
         "prompt": "Where?",

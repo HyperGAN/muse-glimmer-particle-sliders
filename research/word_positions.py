@@ -14,9 +14,9 @@ from muse_glimmer_sliders import native
 from muse_glimmer_sliders.backend import ANSWER_HEADER, MuseGlimmer
 
 if __package__:
-    from .trajectory import histories, openings
+    from .trajectory import histories, openings, standard
 else:
-    from trajectory import histories, openings
+    from trajectory import histories, openings, standard
 
 
 def locate(tokenizer, reply, word):
@@ -74,13 +74,14 @@ def match_rows(host, pairs, rows):
 
 def count(tokenizer, pairs, saved, word):
     offsets = Counter()
-    coverage = {"frozen": 0, "sparse": 0, "consecutive": 0}
+    coverage = {"frozen": 0, "standard": 0, "sparse": 0, "consecutive": 0}
     for pair, actual in zip(pairs, saved, strict=True):
         prefix = locate(tokenizer, pair["positive"], word)
         if prefix is None:
             continue
         offsets[len(prefix)] += 1
         coverage["frozen"] += prefix in actual
+        coverage["standard"] += prefix in standard(pair)
         coverage["sparse"] += prefix in histories(pair)
         coverage["consecutive"] += prefix in openings(pair)
     return {
@@ -103,10 +104,11 @@ def load_observations(fit, snapshot):
 
 def verify_observations(fit, snapshot, policy):
     """Reject silently ignored worker settings, even if the row counts agree."""
-    if policy != "consecutive" or snapshot is None:
-        raise ValueError("Expected a local snapshot and consecutive teaching policy")
+    policies = {"standard": standard, "consecutive": openings}
+    if policy not in policies or snapshot is None:
+        raise ValueError("Expected a local snapshot and a supported teaching policy")
     _, pairs, actual = load_observations(fit, snapshot)
-    if not pairs or actual != [set(openings(pair)) for pair in pairs]:
+    if not pairs or actual != [set(policies[policy](pair)) for pair in pairs]:
         raise ValueError("Frozen inputs differ from the planned teaching positions")
     return sum(map(len, actual))
 

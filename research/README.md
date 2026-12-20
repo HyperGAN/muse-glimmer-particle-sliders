@@ -150,7 +150,7 @@ Use the exact local tokenizer and a completed fit. The script compares both save
 python research/word_positions.py --snapshot "$SNAPSHOT" --fit "$ROAD_FIT" --word lute
 ```
 
-The sparse rule comes from the Eolian comparison. The consecutive rule observes teacher prefixes of lengths zero through eight, the first four neutral tokens and both complete histories before the stop token. Both deduplicate identical histories within each pair. Neither rule looks for a particular word when choosing training positions.
+The frozen count uses the saved histories. The standard rule follows neutral prefixes of lengths zero, four and twelve, both complete histories before the stop token and the midpoint of the longer reply. It counts the stop token when calculating that midpoint. The sparse rule comes from the Eolian comparison. The consecutive rule observes teacher prefixes of lengths zero through eight, the first four neutral tokens and both complete histories before the stop token. All three rules deduplicate identical histories within each pair and select positions independently of the word being counted.
 
 ### Compare consecutive teacher positions
 

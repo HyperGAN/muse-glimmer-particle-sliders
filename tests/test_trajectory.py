@@ -46,6 +46,21 @@ def test_new_teaching_positions_match_the_measured_policy(tiny):
     assert "private value" not in str(error.value)
 
 
+@pytest.mark.parametrize("lengths", [(1, 1), (17, 5), (5, 16), (13, 13), (12, 12)])
+def test_standard_positions_match_full_replies(tiny, lengths):
+    tiny.max_tokens = 4096
+    tiny.observe_teacher_openings = False
+    pair = example()
+    for side, start, length in zip(
+        ("neutral", "positive"), (20, 40), lengths, strict=True
+    ):
+        pair[side]["tokens"] = [*range(start, start + length), 2]
+    saved = freeze_rows(tiny, [pair])
+    assert tuple(tuple(r.row.latent[0].tolist()) for r in saved) == trajectory.standard(
+        pair
+    )
+
+
 def test_teaching_positions(tiny):
     pair = example()
     expected = (
@@ -137,11 +152,15 @@ def test_planned_observations_require_the_actual_prefixes(monkeypatch):
     from research import word_positions
 
     pair = example()
-    actual = set(trajectory.openings(pair))
+    actual = set(trajectory.standard(pair))
     monkeypatch.setattr(
         word_positions, "load_observations", lambda *_: (None, [pair], [actual])
     )
     verify = word_positions.verify_observations
+    assert verify("fit", "snapshot", "standard") == len(actual)
+    with pytest.raises(ValueError, match="teaching positions"):
+        verify("fit", "snapshot", "consecutive")
+    actual = set(trajectory.openings(pair))
     assert verify("fit", "snapshot", "consecutive") == len(actual)
     with pytest.raises(ValueError, match="policy"):
         verify("fit", "snapshot", "unknown")
@@ -160,7 +179,12 @@ def test_word_coverage_requires_the_exact_teacher_history(tiny):
     expected = tuple(map(ord, "My "))
     result = count(tiny.tokenizer, [pair], [{tuple(map(ord, "My!")), ()}], "lute")
     assert result["first_token_offset"] == {3: 1}
-    assert result["matching_prefixes"] == {"frozen": 0, "sparse": 0, "consecutive": 1}
+    assert result["matching_prefixes"] == {
+        "frozen": 0,
+        "standard": 0,
+        "sparse": 0,
+        "consecutive": 1,
+    }
     assert (
         count(tiny.tokenizer, [pair], [{expected}], "lute")["matching_prefixes"][
             "frozen"

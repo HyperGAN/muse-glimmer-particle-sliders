@@ -35,6 +35,16 @@ def _responses(pair):
     return tuple(neutral["tokens"][:-1]), tuple(positive["tokens"][:-1])
 
 
+def standard(pair):
+    """Reconstruct the default full-reply positions independently of the fitter."""
+    n, p = _responses(pair)
+    shorter, longer = sorted((n, p), key=len)
+    # The fitter counts the stop ID when finding the midpoint, then omits
+    # it from every history. On a tie the positive reply is the longer one.
+    middle = (len(longer) + 1) // 2
+    return tuple(dict.fromkeys(((), n[:4], n[:12], shorter, longer[:middle], longer)))
+
+
 def histories(pair):
     """Keep the first token prediction, then follow both plausible histories."""
     n, p = _responses(pair)

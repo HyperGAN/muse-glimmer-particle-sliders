@@ -76,7 +76,7 @@ def main():
     if a.out.exists() or a.out.resolve().is_relative_to(a.fit.resolve()):
         p.error("Use a new file outside the original run")
     plan = read_json(a.plan)
-    verify_publication(a.fit, a.adapter, plan)
+    verify_publication(a.fit, a.adapter, plan, snapshot=a.snapshot)
     pairs = read_json(a.fit / "teachers.json")["qualified"]
     with text_host(MODEL, a.snapshot, max_tokens=plan["max_tokens"]) as host:
         meta = host.load_adapter("probe", a.adapter)
