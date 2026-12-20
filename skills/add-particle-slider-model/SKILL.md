@@ -76,6 +76,10 @@ Transfer the selected training recipe. Let the demo calibrate its own strength. 
 
 For a character slider, review who is speaking, whether the advice answers the actual question and whether a repeated phrase accounts for the gain. Count references across complete pairs and read the replies before deciding. An answer can score highly while quoting the instructions, addressing the user as the character or telling the same unrelated story. Keep the numerical verdict and this review separate.
 
+For a Glimmer demo, run [voice_checks.py](https://github.com/HyperGAN/muse-glimmer-particle-sliders/blob/main/research/voice_checks.py) with `--demo` and the output directory from `check_demo.py`. Compare visible word counts separately from total generated tokens. For other characters, choose the relevant terms before evaluating and preserve the full panel verdict.
+
+If Studio reports a warning, check the native slider and any optional regular LoRA separately. Verify the conversion used the exact native file, original prompts and controls. Recompute the conversion gain and compare it to the source under the saved tolerance. An intact conversion can lose enough effect to fail. Tell the user which artifact is available.
+
 ## Enable in Studio
 
 Use the target app's current development branch and release workflow. Wire the catalog, native worker, runtime check, stages, sampler, merge path and documentation together. Keep unsupported runtimes unavailable and old model routes intact. Enable the model only after successful native qualification and demo verification. Test the picker, job creation, training, artifact download and replay. Report links to the code, evidence and demo, distinguishing branch, merge and deployment status.

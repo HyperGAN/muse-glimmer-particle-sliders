@@ -1,0 +1,378 @@
+{
+  "engine": {
+    "particlegan": "0.19.0",
+    "preset": "unified_v21",
+    "formulation": "particle-joint2-r16-v1"
+  },
+  "plan": "kvothe-encore.json",
+  "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+  "judge": "typesafe/jev-1.14",
+  "teaching": {
+    "attempts": 18,
+    "accepted": 16,
+    "distinct": 16,
+    "rounds": 1,
+    "cutoffs": [
+      0.65
+    ],
+    "unscored_at_limit": {},
+    "observations": 96,
+    "mean_teacher_gain": 0.782813,
+    "minimum_teacher_gain": 0.6575,
+    "withheld_questions": 8
+  },
+  "fit": {
+    "steps": 336,
+    "horizon": 1024,
+    "seed": 7,
+    "generator_lr": 0.00075,
+    "critic_lr": 0.009
+  },
+  "seconds_per_update": 7.489,
+  "ranking": [
+    {
+      "raw_strength": 1.0,
+      "mean_gain": 0.02125,
+      "question_gains": [
+        0.0025,
+        0.0125,
+        0.0,
+        0.07
+      ]
+    },
+    {
+      "raw_strength": 0.75,
+      "mean_gain": 0.015625,
+      "question_gains": [
+        0.0025,
+        0.0025,
+        0.0,
+        0.0575
+      ]
+    },
+    {
+      "raw_strength": 1.25,
+      "mean_gain": 0.02375,
+      "question_gains": [
+        0.0175,
+        0.02,
+        0.0375,
+        0.02
+      ]
+    },
+    {
+      "raw_strength": 0.875,
+      "mean_gain": 0.009375,
+      "question_gains": [
+        0.0025,
+        0.0025,
+        0.0,
+        0.0325
+      ]
+    },
+    {
+      "raw_strength": 1.625,
+      "mean_gain": 0.058125,
+      "question_gains": [
+        0.085,
+        0.0425,
+        0.025,
+        0.08
+      ]
+    },
+    {
+      "raw_strength": 1.0625,
+      "mean_gain": 0.031875,
+      "question_gains": [
+        0.0025,
+        0.0075,
+        0.0,
+        0.1175
+      ]
+    },
+    {
+      "raw_strength": 2.1875,
+      "mean_gain": 0.279375,
+      "question_gains": [
+        0.285,
+        0.0525,
+        0.325,
+        0.455
+      ]
+    },
+    {
+      "raw_strength": 1.34375,
+      "mean_gain": 0.058125,
+      "question_gains": [
+        0.0225,
+        0.015,
+        0.025,
+        0.17
+      ]
+    },
+    {
+      "raw_strength": 3.03125,
+      "mean_gain": 0.37125,
+      "question_gains": [
+        0.2925,
+        0.0275,
+        0.5425,
+        0.6225
+      ]
+    },
+    {
+      "raw_strength": 0.5,
+      "mean_gain": 0.0025,
+      "question_gains": [
+        0.0,
+        0.0025,
+        0.0,
+        0.0075
+      ]
+    },
+    {
+      "raw_strength": 1.5,
+      "mean_gain": 0.063125,
+      "question_gains": [
+        0.0225,
+        0.0325,
+        0.05,
+        0.1475
+      ]
+    },
+    {
+      "raw_strength": 2.0,
+      "mean_gain": 0.22875,
+      "question_gains": [
+        0.2425,
+        0.0925,
+        0.155,
+        0.425
+      ]
+    },
+    {
+      "raw_strength": 2.609375,
+      "mean_gain": 0.28875,
+      "question_gains": [
+        0.3325,
+        0.1025,
+        0.32,
+        0.4
+      ]
+    },
+    {
+      "raw_strength": 4.546875,
+      "mean_gain": null,
+      "question_gains": [
+        "length"
+      ]
+    },
+    {
+      "raw_strength": 2.8203125,
+      "mean_gain": 0.206875,
+      "question_gains": [
+        0.3875,
+        0.0475,
+        0.12,
+        0.2725
+      ]
+    },
+    {
+      "raw_strength": 3.7890625,
+      "mean_gain": null,
+      "question_gains": [
+        0.6875,
+        0.275,
+        0.8225,
+        "broken"
+      ]
+    },
+    {
+      "raw_strength": 2.92578125,
+      "mean_gain": 0.3475,
+      "question_gains": [
+        0.33,
+        0.0725,
+        0.555,
+        0.4325
+      ]
+    },
+    {
+      "raw_strength": 3.41015625,
+      "mean_gain": 0.461875,
+      "question_gains": [
+        0.635,
+        0.145,
+        0.6025,
+        0.465
+      ]
+    },
+    {
+      "raw_strength": 3.220703125,
+      "mean_gain": 0.38125,
+      "question_gains": [
+        0.4025,
+        0.1375,
+        0.45,
+        0.535
+      ]
+    },
+    {
+      "raw_strength": 3.599609375,
+      "mean_gain": 0.718125,
+      "question_gains": [
+        0.8825,
+        0.58,
+        0.7625,
+        0.6475
+      ]
+    },
+    {
+      "raw_strength": 3.5048828125,
+      "mean_gain": 0.515625,
+      "question_gains": [
+        0.8375,
+        0.115,
+        0.72,
+        0.39
+      ]
+    },
+    {
+      "raw_strength": 3.6943359375,
+      "mean_gain": 0.620625,
+      "question_gains": [
+        0.9225,
+        0.2075,
+        0.7775,
+        0.575
+      ]
+    },
+    {
+      "raw_strength": 3.55224609375,
+      "mean_gain": 0.449375,
+      "question_gains": [
+        0.745,
+        0.115,
+        0.5075,
+        0.43
+      ]
+    },
+    {
+      "raw_strength": 3.64697265625,
+      "mean_gain": null,
+      "question_gains": [
+        0.865,
+        0.2875,
+        0.76,
+        "broken"
+      ]
+    },
+    {
+      "raw_strength": 3.575927734375,
+      "mean_gain": null,
+      "question_gains": [
+        0.815,
+        0.8075,
+        0.7625,
+        "broken"
+      ]
+    },
+    {
+      "raw_strength": 3.623291015625,
+      "mean_gain": 0.6075,
+      "question_gains": [
+        0.815,
+        0.305,
+        0.7825,
+        0.5275
+      ]
+    }
+  ],
+  "selected_strength": 3.599609375,
+  "ranking_gain": 0.718125,
+  "native_replay": true,
+  "regular_lora": {
+    "question_gains": [
+      0.845,
+      0.0675,
+      0.53,
+      0.4075
+    ],
+    "intact": true,
+    "mean_gain": 0.4625,
+    "source_gain": 0.718125,
+    "relative_tolerance": 0.25,
+    "passed": false
+  },
+  "demo": {
+    "zero_replay": true,
+    "mean_gain": 0.459375,
+    "passed": true,
+    "questions": [
+      {
+        "question": 1,
+        "gain": 0.8425
+      },
+      {
+        "question": 2,
+        "gain": 0.3375
+      },
+      {
+        "question": 3,
+        "gain": 0.4275
+      },
+      {
+        "question": 4,
+        "gain": 0.3725
+      },
+      {
+        "question": 5,
+        "gain": 0.415
+      },
+      {
+        "question": 6,
+        "gain": 0.4475
+      },
+      {
+        "question": 7,
+        "gain": 0.2375
+      },
+      {
+        "question": 8,
+        "gain": 0.595
+      }
+    ],
+    "references_in_intact_pairs": {
+      "control": {
+        "answers": 8,
+        "copied_question": 0,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "road": 0,
+        "my lute": 0,
+        "largest_six_word_opening_group": 1,
+        "median_words": 64.0,
+        "median_tokens": 77.0
+      },
+      "adapted": {
+        "answers": 8,
+        "copied_question": 0,
+        "lute": 1,
+        "kvothe": 2,
+        "edema ruh": 0,
+        "eolian": 0,
+        "road": 8,
+        "my lute": 0,
+        "largest_six_word_opening_group": 2,
+        "median_words": 129.5,
+        "median_tokens": 363.5
+      }
+    }
+  },
+  "studio_comparison": {
+    "question": 1,
+    "matched_control_and_slider": true
+  }
+}

@@ -12,6 +12,8 @@ The [add-particle-slider-model skill](skills/add-particle-slider-model/SKILL.md)
 
 The [first two Kvothe studies](research/RESULTS.md) screened 68 settings. Neither qualified on unseen questions. A later [Studio run](research/RESULTS.md#kvothe-on-the-road-studio-result) passed all eight comparisons with a mean style gain of +0.4941. The character still sounded like a generic traveler. The native particle slider replayed correctly. The optional ordinary LoRA did not pass verification.
 
+The [Encore refit](research/RESULTS.md#kvothe-an-encore-studio-result) used the current Unified v21 recipe. It improved all eight new answers by the style measure, averaging +0.4594. Both replies naming Kvothe addressed him as the listener. Only one mentioned a lute. The native slider passed replay. Converting it to a regular LoRA lost 35.6% of the measured calibration gain, outside the allowed 25%.
+
 New fits use ParticleGAN 0.19.0. The [27-setting comparison](research/RESULTS.md#matching-the-road-learning-rates-and-training-game) selected the default rates and training budget. The completed Road test used a saved 0.18.1 fit. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
 
 ## Install and check

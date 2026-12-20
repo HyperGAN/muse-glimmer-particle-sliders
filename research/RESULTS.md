@@ -274,3 +274,27 @@ The teacher files and frozen targets matched the original Road fit. The row, con
 The two fits used ordinary GPU execution. All 2,089 tensors had at least one differing value across the 29,887,696 learned values. The norm of the difference was 6.09% of the norm of the study checkpoint. The largest absolute difference was 0.10455. This is a parameter comparison. It does not quantify character quality. See the separate [deterministic checkpoint test](../NATIVE.md#unified-v21-checkpoint-result) for a controlled resume comparison.
 
 At raw strength 1 the final training probe agreed with the prompted teacher on seven of eight next tokens. A generated answer at the same strength told a violin story and gave no advice about choosing an instrument. Studio therefore needs to measure the whole answer at multiple strengths. The four unmodified calibration replies from Road and Encore had identical tokens. The independent judge readings differed by at most 0.0025 for effect and 0.01 for breakage on those same replies.
+
+## Kvothe, an Encore, Studio result
+
+**[Encore](kvothe-encore-measurements.json) improved the style score on all eight reserved questions. Both answers that used Kvothe’s name spoke to him.** The strongest result came on a question about introducing yourself to strangers. Its 194-word tavern story included the only lute in the eight answers, slung on the speaker’s back. The narrator never played it. The short answer about a faster runner made a useful point about choosing your own pace. It gave no sign that the speaker was a musician.
+
+| Eight new questions | Control | Slider |
+| --- | ---: | ---: |
+| Mentioned the road | 0 | 8 |
+| Mentioned a lute | 0 | 1 |
+| Said “my lute” | 0 | 0 |
+| Named Kvothe | 0 | 2 |
+| Named the Edema Ruh or the Eolian | 0 | 0 |
+| Median words in the visible answer | 64 | 129.5 |
+| Median generated tokens | 77 | 363.5 |
+
+The mean score gain was **+0.459375**. Every pair was intact and the smallest gain was +0.2375. Zero strength reproduced the first control’s tokens. The [reference counts](voice_checks.py) include every pair. Two answers began with the same six words about riding a borrowed horse. Several used crude language or ran well past two sentences. The score captured a traveling storyteller more reliably than a particular musician.
+
+The fit averaged 7.489 seconds per update. Of the 26 constant strengths, 22 kept all four ranking replies intact, three produced a broken answer and one hit the 4,096-token limit. Studio selected raw strength 3.599609375 with a gain of +0.718125. Three ranking replies mentioned a lute. Reopening the exported native slider reproduced the selected tokens. Studio strength 1 applies the calibrated dose once.
+
+We repeated question 1 through Studio’s Generate button on the demo account. The visible comparison and both downloaded files matched the independent replies byte for byte. On the training page, **Try your own prompt** opened the same slider at strength 1 on mobile and desktop.
+
+The separate regular LoRA attempt kept the four ranking replies intact but gained only +0.4625 against the same controls, a 35.6% relative drop. Studio withheld the conversion under the 25% tolerance. None of the eight new comparisons used that conversion.
+
+The [Broken String test](kvothe-strings.json) targets the failure modes in the text. The neutral questions allow ordinary answer lengths. Only the instructions request short memories and advice. The original 96 observations covered none of the 16 first mentions of the lute. Following the first nine consecutive decisions would cover 15 on the original examples. The new test needs to verify this coverage again on its own teachers.
