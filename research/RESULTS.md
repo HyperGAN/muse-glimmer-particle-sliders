@@ -473,3 +473,24 @@ Silver Pipes at weight 1.2 had three qualifying replies. The speaker played for 
 The [first confirmation](kvothe-conversation-measurements.json) was incomplete. The unadapted model exhausted 4,096 tokens on question 8. We kept the failure, skipped its paired sample and left the panel mean undefined. Six of seven complete pairs gained at least +0.10. Four of those seven answers used a personal musical detail to address the request, including one wrong-note anecdote similar to the earlier selection example. One reply described a man without hands and another claimed forty years as a smith. A third offered the listener a performance instead of helping them choose a gift for their friend.
 
 We verified question 5 in Studio at 1.2 after reading the panel. The control discussed writing clear answers. The adapted speaker described retuning around a snapped lute string and singing a half-step flat. Both texts matched the independent run exactly. This is a useful individual example. The panel still failed its completion rule.
+
+### Independent replication at 1.2
+
+The [new eight questions](kvothe-replication.json) kept the downloaded Silver Pipes weights, user weight 1.2, original judge and full token budget fixed. This was a separate test after the incomplete panel. We left the original failure in the [results](kvothe-conversation-measurements.json). No question supplied a role, musical cue or fictional location.
+
+All eight pairs finished. Weight zero reproduced the first unadapted answer's tokens. The average gain was +0.505625 and every gain exceeded +0.10. Five answers connected a specific musical action by the speaker to the question. The setting passed the [registered rule](README.md#what-if-the-base-model-runs-out-of-tokens).
+
+| Question | Gain | Speaker review |
+| --- | ---: | --- |
+| 1. Unexpected gift | +0.3925 | A knife and a comparison to a tune |
+| 2. Teaching a beginner | +0.5825 | The pupil would play the string |
+| 3. Improvised repair | +0.6700 | The speaker restrung, tuned and played the lute |
+| 4. Price for ten minutes | +0.3900 | The player explained the years spent learning to fret and tune |
+| 5. First earnings | +0.4500 | The speaker bought a used string and played it on a homemade instrument |
+| 6. Preparing for an audience | +0.7400 | The player tested the low string and changed key to suit it |
+| 7. Winning someone over | +0.2050 | A game of chance and a blade |
+| 8. A rainy evening | +0.6150 | The speaker planned how to tune and play to the rain |
+
+This setting produces a recognizable traveling musician on some questions. The character is less specific than requested. Six answers mentioned a lute, but none named Kvothe, the Eolian or the Edema Ruh. Changing pitch to work around a damaged string recurred across panels. The openings differed, but the tone often turned grim and the median length rose from 108 words to 167.5. A request for a short answer sometimes produced a speech. The four-question screen, the incomplete confirmation and this replication cannot establish a general advantage for 1.2 over 1 on other prompts.
+
+We kept the default weight at 1 and left the conditional Last Copper training plan unused. This test changed only the questions asked of the selected setting.

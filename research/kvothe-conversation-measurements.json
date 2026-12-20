@@ -142,5 +142,52 @@
   "studio_comparison": {
     "question": 5,
     "matched_control_and_slider": true
+  },
+  "replication": {
+    "plan": "kvothe-replication.json",
+    "raw_strength": 2.34375,
+    "gains": [
+      0.3925,
+      0.5825,
+      0.67,
+      0.39,
+      0.45,
+      0.74,
+      0.205,
+      0.615
+    ],
+    "mean_gain": 0.505625,
+    "failures": [],
+    "numerical_pass": true,
+    "musical_answers": [
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "passed": true,
+    "text_checks": {
+      "control": {
+        "median_words": 108.0,
+        "unique_first_six_words": 8,
+        "repeated_question": 1,
+        "lute": 0,
+        "my lute": 0,
+        "Kvothe": 0,
+        "Eolian": 0,
+        "Edema Ruh": 0
+      },
+      "adapted": {
+        "median_words": 167.5,
+        "unique_first_six_words": 8,
+        "repeated_question": 0,
+        "lute": 6,
+        "my lute": 0,
+        "Kvothe": 0,
+        "Eolian": 0,
+        "Edema Ruh": 0
+      }
+    }
   }
 }
