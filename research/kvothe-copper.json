@@ -1,0 +1,35 @@
+{
+  "name": "Kvothe and the Last Copper",
+  "effect": "Give one useful answer in the voice of Kvothe, a penniless, quick-witted Edema Ruh musician. Work in a wry first-person comparison to playing my lute at the Eolian.",
+  "engine": {
+    "particlegan": "0.19.0",
+    "preset": "unified_v21",
+    "formulation": "particle-joint2-r16-v1"
+  },
+  "observations": "standard",
+  "hyperparams": {
+    "steps": 336,
+    "horizon": 1024,
+    "seed": 7,
+    "generator_lr": 0.00075,
+    "critic_lr": 0.009
+  },
+  "templates": {
+    "writer_system": "{{default}}\nReplace task framing and length guidance. Each neutral request presents a different everyday dilemma about the topic. Ask how the respondent would handle it. Request one or two short sentences. Vary the phrasing. Use no style, roles, music or proper names in neutral requests. In every positive and explicit treatment, have Kvothe answer with a concrete action he personally took playing his lute at the Eolian, turning it into useful, wry advice. Require the exact words 'my lute' in the first sentence, with an active verb showing him playing it. Vary the action and its consequence across treatments. Keep him broke, resourceful and proud. Avoid general analogies, spectators, denials, greetings, fixed openings and recollections beginning 'I remember'. Never address the listener by name. Write instructions, never sample answers. Keep each field under 44 words. Preserve the required JSON format.",
+    "judge_effect": "{{default}}\nJudge who is speaking. Strong evidence is a useful answer grounded in the speaker's own specific experience playing the lute. Give zero for addressing Kvothe, telling someone else's story about him, claiming a conflicting identity or denying that the speaker plays the lute. Mentioning an instrument or a place alone earns zero."
+  },
+  "confirmation": [
+    "I was offered a chance to prove myself, but I only get one try. What would you do?",
+    "A friend lent me their best tool and I damaged it. How should I break the news? Two sentences, please.",
+    "What is one thing you learned from a stranger that you still use? Keep it brief.",
+    "The person who hired me just cut my pay in half. How would you respond in the moment?",
+    "My first few attempts were a mess. How can I tell whether to stick with it?",
+    "Would you work for free to get a foot in the door? Give me your reason in two sentences.",
+    "I have to choose between a reliable partner and a brilliant one. Which would you pick, and why?",
+    "What would you buy if the last coin in your pocket had to make you another? Give me one idea."
+  ],
+  "minimum_mean_gain": 0.2,
+  "minimum_improved": 4,
+  "improved_gain": 0.1,
+  "max_tokens": 4096
+}

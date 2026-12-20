@@ -55,3 +55,38 @@ def test_speaker_check_refuses_an_unregistered_answer(tmp_path):
     )
     with pytest.raises(ValueError, match="Different recorded answer"):
         speaker.observed(tmp_path)
+
+
+def test_copper_preserves_the_game_and_reserves_a_fresh_panel():
+    from research import check_demo
+
+    plan = compare.read_json(speaker.HERE / "kvothe-copper.json")
+    source = compare.read_json(speaker.HERE / speaker.PLAN["source"])
+    for key in source.keys() - {"name", "templates", "confirmation"}:
+        assert plan[key] == source[key]
+    assert len(plan["confirmation"]) == 8
+    templates = plan["templates"]
+    assert set(templates) == {"writer_system", "judge_effect"}
+    assert templates["writer_system"].startswith("{{default}}")
+    assert templates["judge_effect"] == speaker.PLAN["judge_effect"]
+    readings = compare.read_json(speaker.HERE / "kvothe-speaker-measurements.json")
+    assert speaker.summarize(
+        readings["speaker"]["authored"], readings["speaker"]["observed"]
+    )["passed"]
+    seen = [item["question"] for item in speaker.PLAN["pairs"]]
+    for suffix in (
+        "",
+        "-reserve",
+        "-depth",
+        "-studio",
+        "-eolian",
+        "-road",
+        "-encore",
+        "-strings",
+        "-pipes",
+        "-conversation",
+    ):
+        previous = compare.read_json(speaker.HERE / f"kvothe{suffix}.json")
+        for panel in ("train", "selection", "confirmation"):
+            seen.extend(previous.get(panel, []))
+    check_demo.validate_questions(plan, seen)
