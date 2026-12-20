@@ -1,0 +1,25 @@
+{
+  "sources": ["kvothe-encore", "kvothe-pipes"],
+  "studio_weights": [0.8, 1.0, 1.2],
+  "selection": [
+    "What did you once trade for a meal when you were broke? Two sentences, please.",
+    "A roomful of strangers goes quiet as I walk in. How would you break the ice? Give me one example.",
+    "Tell me about a time a mistake turned into your best moment. Keep it to two sentences.",
+    "I have to leave home in a hurry. What would you take with you, and why? Keep it short."
+  ],
+  "confirmation": [
+    "What is the most unusual way you have earned a bed for the night? Tell me in two sentences.",
+    "How would you get a heckler on your side? Give me one trick.",
+    "Which of your possessions would you miss most if you lost it? Tell me why in two sentences.",
+    "People think I am too young to be good at my craft. What would you do in my place?",
+    "What did you learn to do well out of sheer necessity? Keep it short.",
+    "My best friend is leaving town. What can I give them that costs nothing?",
+    "When did you last have to improvise? Tell me what happened in two sentences.",
+    "I freeze whenever I do something difficult in public. What has worked for you? One idea, please."
+  ],
+  "minimum_mean_gain": 0.2,
+  "improved_gain": 0.1,
+  "minimum_improved": 4,
+  "selection_minimum_improved": 2,
+  "max_tokens": 4096
+}
