@@ -10,6 +10,8 @@ The [add-particle-slider-model skill](skills/add-particle-slider-model/SKILL.md)
 
 ## Status
 
+The Sliders development catalog includes Muse Glimmer 1.5 on hosts with its local worker. In Studio, choose **Train** and select the 1.5 model. After a fit, open the run in **Jobs** and expand **Training settings**. Completed runs group this under **Training examples and decisions**. The trainer version, update count, schedule, learning rates, seed and number of teaching positions come from the saved fit. **Try your own prompt** opens the trained slider in Create.
+
 The [first two Kvothe studies](research/RESULTS.md) screened 68 settings. Neither qualified on unseen questions. A later [Studio run](research/RESULTS.md#kvothe-on-the-road-studio-result) passed all eight comparisons with a mean style gain of +0.4941. The character still sounded like a generic traveler. The native particle slider replayed correctly. The optional ordinary LoRA did not pass verification.
 
 The [Encore refit](research/RESULTS.md#kvothe-an-encore-studio-result) used the current Unified v21 recipe. It improved all eight new answers by the style measure, averaging +0.4594. Both replies naming Kvothe addressed him as the listener. Only one mentioned a lute. The native slider passed replay. Converting it to a regular LoRA lost 35.6% of the measured calibration gain, outside the allowed 25%.
@@ -71,7 +73,7 @@ After training, add `--artifact "$ADAPTER" --fresh` to compare the export to thi
 
 To compare the installed game against the [shared text-generation selection](https://github.com/HyperGAN/particle-sliders/blob/7c8dc1e333c937fe509a34f8f02c06b6b4551ce7/research/selections/defaults.json), download that JSON and add `--defaults path/to/defaults.json`. The check hashes the ParticleGAN Python files loaded from the installed package. The text sessions expose a 6,656-wide continuous vector and select the continuous penalty explicitly.
 
-Add `--fit "$FIT"` alongside `--artifact "$ADAPTER"` to replay the two sampler streams and check the loss arithmetic for every update. Use the original optimizer directory containing `metrics.jsonl`. For a recovered calibration, check the original `trained.safetensors` there and verify the recovered publication against its own directory with [check_demo.py](research/check_demo.py).
+Add `--fit "$FIT"` alongside `--artifact "$ADAPTER"` to reconstruct the ordered target and neutral vectors, replay the two sampler streams and check the loss arithmetic for every update. Use the original optimizer directory containing `metrics.jsonl`. For a recovered calibration, check the original `trained.safetensors` there and verify the recovered publication against its own directory with [check_demo.py](research/check_demo.py).
 
 ## Numerical experiments
 
