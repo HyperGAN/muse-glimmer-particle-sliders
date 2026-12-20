@@ -248,3 +248,9 @@ python research/conversation.py --source kvothe-pipes --snapshot "$SNAPSHOT" \
 ```
 
 Review the files under each source’s `selection` folder beside the matching `off` answers. In a private JSON file, give each source a map from weight (`"0.8"`, `"1.0"`, `"1.2"`) to a list of one-based question numbers that pass the musical review. Use empty lists for misses. Repeat the chosen source’s command with `--review "$REVIEW"`. The script recomputes both scorecards, checks identical control tokens, and saves the choice before opening the model. A numerical pass still needs a separate reading of the eight new answers.
+
+### Can the judge tell who is speaking?
+
+At raw strength 2 on the Silver Pipes calibration panel, a speaker denying he plays the lute received a style score of 0.7425. A second answer identified the speaker as a smith. We selected those two failures for diagnosis. The [speaker check](kvothe-speaker.json) also defines four authored contrasts. Each keeps the advice and incident similar while changing who played the music. These examples test the judge. They are separate from model outputs, training and confirmation.
+
+Use the same JEV judge and the original style request. Compare the built-in question with Studio's `judge_effect` override. Only the effect instruction changes. Require all four authored pairs to favor the intended speaker, at least three to score 0.65 or higher with a gap of at least 0.35, and all six negative examples to score below 0.35. The authored answers must be usable. Keep the original Studio ranking and held-out criteria unchanged regardless of the outcome.
