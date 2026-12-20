@@ -235,3 +235,14 @@ If the original panels fail to produce a convincing character, try the [conversa
 Use the saved Encore and Silver Pipes exports, each with its original judge instruction. Score four new questions with the slider off and at user weights 0.8, 1 and 1.2. Inspect every answer. A setting needs four intact pairs, mean gain of at least +0.20 and two gains of at least +0.10. On at least two questions the adapted answer must also address the request, speak as the musician and tie a specific personal musical detail to the answer. Exclude a detail already present in the control. Count an address to Kvothe, a generic travel story or the same opening anecdote repeated across answers as a miss.
 
 Choose the setting with the most qualifying musical answers. Break ties by the weight closest to 1, then lower weight, then source order. The two style instructions differ, so their numerical gains are only used for eligibility. If nothing qualifies, leave the eight new confirmation questions unused. Otherwise record the choice before generating those answers, keeping the same weights and no extra cues. Confirmation needs all eight pairs intact, the same mean gain, four improvements and four qualifying musical answers. Verify a representative answer in Studio at the chosen weight.
+
+Run [conversation.py](conversation.py) with the original Studio fit and downloaded slider for each source. Use the same private output directory and configured judge for both runs.
+
+```sh
+python research/conversation.py --source kvothe-encore --snapshot "$SNAPSHOT" \
+    --fit "$ENCORE_FIT" --adapter "$ENCORE_SLIDER" --out "$STUDY"
+python research/conversation.py --source kvothe-pipes --snapshot "$SNAPSHOT" \
+    --fit "$PIPES_FIT" --adapter "$PIPES_SLIDER" --out "$STUDY"
+```
+
+Review the files under each source’s `selection` folder beside the matching `off` answers. In a private JSON file, give each source a map from weight (`"0.8"`, `"1.0"`, `"1.2"`) to a list of one-based question numbers that pass the musical review. Use empty lists for misses. Repeat the chosen source’s command with `--review "$REVIEW"`. The script recomputes both scorecards, checks identical control tokens, and saves the choice before opening the model. A numerical pass still needs a separate reading of the eight new answers.

@@ -111,15 +111,15 @@ def passes(plan, result):
     )
 
 
-def measure_pairs(host, controls, judge, directory):
+def measure_pairs(host, controls, judge, directory, *, weight=1.0):
     """Finish the fixed panel for diagnosis. One invalid side voids the mean."""
     gains, failures = [], []
     for i, control in enumerate(controls):
         row, side = control, "baseline"
         if intact(control):
             side = "slider"
-            path = directory / "1.0" / f"{i}.json"
-            row = sample(host, control["prompt"], judge, path, 1.0)
+            path = directory / str(weight) / f"{i}.json"
+            row = sample(host, control["prompt"], judge, path, weight)
         if intact(row):
             gains.append(row["score"]["effect"] - control["score"]["effect"])
         else:
