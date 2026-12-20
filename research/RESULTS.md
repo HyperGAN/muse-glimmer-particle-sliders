@@ -340,3 +340,17 @@ We [replayed the searches](voice_checks.py) from five Studio fits. The [counts](
 The ten rejected Broken String strengths produced another 37 replies. Eleven passed individually. All 24 judged broken began with “I remember”, including the five that mentioned a lute. Two more exhausted the 4,096-token limit and received no reading. A second recovery carried forward all four controls and 13 graded replies without changing any bytes. It restarted at question two of raw strength 0.625 and excluded that generation when it reached the limit.
 
 Studio chose the lowest strength tied for the highest mean gain, 0.18359375. The gain was only **+0.000625**. The native export passed token replay. The stronger effect on the first words of the answer can coexist with failure to complete the task. The [Silver Pipes plan](kvothe-pipes.json) asks the speaker to answer first and work a musical comparison into the advice.
+
+## Kvothe and the Broken String, Studio result
+
+**[Broken String](kvothe-strings-measurements.json) failed on the eight reserved questions.** All eight pairs finished cleanly. Mean style gain was +0.000625, the same as on the four calibration questions. No answer reached the required +0.10 improvement. The [plan](kvothe-strings.json) required at least four, with a mean gain of +0.20 or more across the full panel.
+
+| Measure | Off | Slider at 1 |
+| --- | ---: | ---: |
+| Mean style score | 0.005625 | 0.006250 |
+| Median words | 199 | 145 |
+| Answers mentioning a lute, Kvothe, the Edema Ruh or the Eolian | 0 | 0 |
+
+The wording changed in every pair. Asked how a small shop could stand out, both versions suggested a bright awning. The slider added a short explanation of how to choose a color. Neither answer used a memory of playing music. Because both the teaching examples and the training budget changed, this study cannot isolate the effect of the extra opening positions.
+
+We downloaded the native slider and verified that weight zero reproduced the first control’s tokens. In Studio we generated the shop comparison again with the saved slider at weight 1. The two files and the two visible answers matched the independent run. The optional regular LoRA earned zero gain on all four calibration questions, outside the allowed 25% loss relative to the native export. Studio kept the native slider and withheld that conversion.
