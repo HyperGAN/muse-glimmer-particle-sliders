@@ -188,6 +188,10 @@
         "Eolian": 0,
         "Edema Ruh": 0
       }
+    },
+    "studio_comparison": {
+      "question": 5,
+      "matched_control_and_slider": true
     }
   }
 }

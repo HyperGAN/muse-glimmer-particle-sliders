@@ -493,4 +493,6 @@ All eight pairs finished. Weight zero reproduced the first unadapted answer's to
 
 This setting produces a recognizable traveling musician on some questions. The character is less specific than requested. Six answers mentioned a lute, but none named Kvothe, the Eolian or the Edema Ruh. Changing pitch to work around a damaged string recurred across panels. The openings differed, but the tone often turned grim and the median length rose from 108 words to 167.5. A request for a short answer sometimes produced a speech. The four-question screen, the incomplete confirmation and this replication cannot establish a general advantage for 1.2 over 1 on other prompts.
 
+After scoring, we chose the first-earnings question for a live Studio comparison. The control said it had no earnings. The adapted speaker bought a used lute string and played it on a piece of wood cut from a crate. Both rendered replies and the two downloaded text files matched the independent answers byte for byte.
+
 We kept the default weight at 1 and left the conditional Last Copper training plan unused. This test changed only the questions asked of the selected setting.
