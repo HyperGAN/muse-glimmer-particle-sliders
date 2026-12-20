@@ -6,6 +6,62 @@ import pytest
 from research import decisions, road_rates
 
 
+def test_demo_references_exclude_both_sides_of_failed_pairs(tmp_path):
+    from research import compare, voice_checks
+
+    questions = ["A new pair?", "What else?", "What last?"]
+    plan = {
+        "confirmation": questions,
+        "minimum_mean_gain": 0.2,
+        "minimum_improved": 1,
+        "improved_gain": 0.1,
+    }
+    compare.write_json(tmp_path / "demo.json", {"plan": plan, "artifact": "same"})
+    readings = tmp_path / "confirmation"
+    for i, prompt in enumerate(questions):
+        for name, strength in (("off", None), ("1.0", 1.0)):
+            (readings / name).mkdir(parents=True, exist_ok=True)
+            answer = {
+                "prompt": prompt,
+                "strength": strength,
+                "finish_reason": "stop",
+                "tokens": 8 + i,
+                "text": "Good advice."
+                if not strength
+                else "I played my lute in a tavern.",
+                "score": {"broken": 0.0, "effect": 0.5 if strength else 0.0},
+            }
+            if i == 1:
+                answer["text"] = "Kvothe."
+                if strength:
+                    answer.update(finish_reason="length", score=None)
+            if i == 2 and strength:
+                answer["text"] = "I played MY lute in a field."
+            compare.write_json(readings / name / f"{i}.json", answer)
+    verdict = {
+        "artifact": "same",
+        "passed": False,
+        "zero": True,
+        "gain": None,
+        "gains": [0.5, None, 0.5],
+        "failures": [{"index": 1, "side": "slider", "reason": "length"}],
+    }
+    path = tmp_path / "demo-verdict.json"
+    compare.write_json(path, verdict)
+    result = voice_checks.demo(tmp_path)
+    assert not result["numerical_pass"] and result["excluded_pairs"] == 1
+    summary = result["references_in_intact_pairs"]
+    assert summary["control"]["kvothe"] == summary["adapted"]["kvothe"] == 0
+    assert summary["control"]["largest_six_word_opening_group"] == 0
+    assert summary["adapted"]["largest_six_word_opening_group"] == 2
+    assert summary["adapted"]["my lute"] == summary["adapted"]["answers"] == 2
+    assert summary["adapted"]["median_tokens"] == 9
+    assert "tavern" not in json.dumps(result)
+    compare.write_json(path, {**verdict, "gain": 0.5, "passed": True})
+    with pytest.raises(ValueError, match="verdict"):
+        voice_checks.demo(tmp_path)
+
+
 def test_opening_comparison_uses_same_prefix_without_next_token(tiny):
     pair = {
         "prompt": "Where?",

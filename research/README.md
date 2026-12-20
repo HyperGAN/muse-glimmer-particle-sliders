@@ -200,3 +200,9 @@ python research/check_demo.py --snapshot "$SNAPSHOT" --fit "$FIT" --adapter "$AD
 ```
 
 The data and observed positions both change, so a comparison with Encore measures the entire recipe. Record the two median training reply lengths, inspect whether the model copies instructions or speaks to Kvothe, and apply the existing eight-question threshold. Look for a specific incident that helps answer the question. A recurring opening line or a signature alone is insufficient.
+
+### Check repetition on a completed demo
+
+Run `python research/voice_checks.py --demo "$NEW_TEST"` on the directory written by `check_demo.py`. This rechecks the gains, failed cases and numerical verdict on CPU. The output contains aggregate counts only. A failed pair excludes both answers from the counts and still invalidates the panel mean.
+
+The report counts “my lute” separately from any mention of the instrument. It also gives the largest number of replies starting with the same six words, ignoring case and punctuation. Shorter replies cannot form such a group. Median word counts use whitespace and token counts include the stop token. Review the actual speaker, story and usefulness of the advice in the private answers.
