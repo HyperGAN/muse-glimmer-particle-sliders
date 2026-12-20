@@ -19,11 +19,14 @@ else:
 
 HERE = Path(__file__).parent
 PLAN = read_json(HERE / "kvothe-conversation.json")
+REPLICATION = read_json(HERE / "kvothe-replication.json")
 
 
 def panel(phase):
     if phase == "confirmation":
         return PLAN
+    if phase == "replication":
+        return {**PLAN, "confirmation": REPLICATION["confirmation"]}
     if phase != "selection":
         raise ValueError("Unknown panel")
     return {
@@ -36,6 +39,8 @@ def panel(phase):
 def collect(host, judge, root, phase, alpha, weights, *, adapter=None):
     """Use one control per question, including when checking the files on CPU."""
     plan = panel(phase)
+    if phase == "replication" and weights != [REPLICATION["choice"]["weight"]]:
+        raise ValueError("Keep the selected weight for replication")
     folder = root / phase
     controls = [
         compare.sample(host, q, judge, folder / "off" / f"{i}.json")
@@ -106,13 +111,30 @@ def select(root, reviews):
     return {"source": sources[i], "weight": w}
 
 
+def replicate(folder, choice, alpha):
+    """Keep the incomplete panel and test the locked setting on new questions."""
+    if choice != REPLICATION["choice"]:
+        raise ValueError("Keep the recorded choice for replication")
+    weight = choice["weight"]
+    previous = collect(None, None, folder, "confirmation", alpha, [weight])
+    failures = previous["scores"][str(weight)].get("failures")
+    if failures != [{"index": 7, "side": "baseline", "reason": "length"}]:
+        raise ValueError("Expected the original incomplete control")
+    compare.bind(folder / "replication.json", REPLICATION)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("snapshot", "adapter", "fit", "out"):
         parser.add_argument("--" + key, required=True, type=Path)
     parser.add_argument("--source", required=True, choices=PLAN["sources"])
     parser.add_argument("--review", type=Path, help="Confirm the recorded choice")
+    parser.add_argument(
+        "--replicate", action="store_true", help="Run the fixed independent panel"
+    )
     a = parser.parse_args()
+    if a.replicate and not a.review:
+        parser.error("Use the same review for replication")
     if a.out.resolve().is_relative_to(a.fit.resolve()):
         parser.error("Use a separate private study folder")
     original = read_json(HERE / f"{a.source}.json")
@@ -121,6 +143,8 @@ def main():
         "observations": "standard",
         "confirmation": PLAN["selection"] + PLAN["confirmation"],
     }
+    if a.replicate:
+        study["confirmation"] += REPLICATION["confirmation"]
     check_demo.validate_questions(study, original["confirmation"])
     pub = check_demo.verify_publication(a.fit, a.adapter, study, snapshot=a.snapshot)
     if not pub["same_judge_model"] or study["max_tokens"] != PLAN["max_tokens"]:
@@ -145,6 +169,9 @@ def main():
             parser.error("No qualifying choice for this source")
         compare.bind(a.out / "choice.json", {"review": reviews, "choice": choice})
         phase, weights = "confirmation", [choice["weight"]]
+        if a.replicate:
+            replicate(folder, choice, binding["alpha"])
+            phase = "replication"
     judge = compare.StudyJudge(folder, original["effect"])
     with text_host(MODEL, a.snapshot, max_tokens=PLAN["max_tokens"]) as host:
         result = collect(

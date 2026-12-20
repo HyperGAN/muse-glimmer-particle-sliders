@@ -109,5 +109,38 @@
   "selected": {
     "source": "kvothe-pipes",
     "weight": 1.2
+  },
+  "confirmation": {
+    "raw_strength": 2.34375,
+    "gains": [
+      0.4975,
+      0.6225,
+      0.6075,
+      0.045,
+      0.52,
+      0.6975,
+      0.7325,
+      null
+    ],
+    "failures": [
+      {
+        "question": 8,
+        "reason": "length",
+        "side": "baseline"
+      }
+    ],
+    "mean_gain": null,
+    "numerical_pass": false,
+    "musical_answers": [
+      1,
+      2,
+      5,
+      7
+    ],
+    "passed": false
+  },
+  "studio_comparison": {
+    "question": 5,
+    "matched_control_and_slider": true
   }
 }

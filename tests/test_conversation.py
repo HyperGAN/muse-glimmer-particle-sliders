@@ -21,14 +21,35 @@ def test_conversation_is_distinct_from_earlier_panels():
         "-encore",
         "-strings",
         "-pipes",
+        "-copper",
     ):
         study = json.loads((conversation.HERE / f"kvothe{name}.json").read_text())
         for key in ("train", "selection", "confirmation"):
             existing.extend(study.get(key, []))
-    questions = plan["selection"] + plan["confirmation"]
+    repeat = conversation.panel("replication")
+    assert len(repeat["confirmation"]) == 8
+    questions = plan["selection"] + plan["confirmation"] + repeat["confirmation"]
     check_demo.validate_questions({"confirmation": questions}, existing)
     assert conversation.panel("selection")["minimum_improved"] == 2
     assert conversation.panel("confirmation")["minimum_improved"] == 4
+    assert repeat["minimum_improved"] == 4
+
+
+def test_replicate_only_locked_choice_after_original_control_cap(tmp_path, monkeypatch):
+    choice = {"source": "kvothe-pipes", "weight": 1.2}
+    with pytest.raises(ValueError, match="selected weight"):
+        conversation.collect(None, None, tmp_path, "replication", 1, [1.0])
+    with pytest.raises(ValueError, match="recorded choice"):
+        conversation.replicate(tmp_path, {**choice, "source": "kvothe-encore"}, 1)
+    score = {"numerical_pass": False}
+    check = Mock(return_value={"scores": {"1.2": score}})
+    monkeypatch.setattr(conversation, "collect", check)
+    with pytest.raises(ValueError, match="incomplete control"):
+        conversation.replicate(tmp_path, choice, 1)
+    score["failures"] = [{"index": 7, "side": "baseline", "reason": "length"}]
+    conversation.replicate(tmp_path, choice, 1)
+    check.assert_called_with(None, None, tmp_path, "confirmation", 1, [1.2])
+    assert compare.read_json(tmp_path / "replication.json") == conversation.REPLICATION
 
 
 def screen(root, source, alpha, token=4):

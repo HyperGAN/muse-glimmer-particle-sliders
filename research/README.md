@@ -259,6 +259,12 @@ python research/conversation.py --source kvothe-pipes --snapshot "$SNAPSHOT" \
 
 Review the files under each source’s `selection` folder beside the matching `off` answers. In a private JSON file, give each source a map from weight (`"0.8"`, `"1.0"`, `"1.2"`) to a list of one-based question numbers that pass the musical review. Use empty lists for misses. Repeat the chosen source’s command with `--review "$REVIEW"`. The script recomputes both scorecards, checks identical control tokens, and saves the choice before opening the model. A numerical pass still needs a separate reading of the eight new answers.
 
+### What if the base model runs out of tokens?
+
+The selected [conversation panel](kvothe-conversation-measurements.json) lost the eighth control at 4,096 tokens. Keep its result incomplete. Run one [independent replication](kvothe-replication.json) with the same Silver Pipes download, weight 1.2, original judge, token budget and pass criteria. Append `--replicate` to the conversation command with the same `--review`, source and output directory. The checker verifies the previous failure and the chosen weight before using a separate directory. Report every result. Keep this test separate from the earlier panel and do not replace questions that fail.
+
+Read both sides of each comparison. Count a specific musical action that helps answer the question, including tuning, singing or playing. Exclude an instrument as a prop, addressing the character, a conflicting speaker, a copied musical action from the control or a repeated anecdote within this panel. Separately record instructions missed and incidents repeated across panels. Four such answers, all eight intact pairs, mean gain of at least +0.20 and four gains of at least +0.10 are required to qualify the saved setting. If it fails, proceed to the registered Last Copper experiment. Keep the default Studio weight and training recipe unchanged.
+
 ### Can the judge tell who is speaking?
 
 At raw strength 2 on the Silver Pipes calibration panel, a speaker denying he plays the lute received a style score of 0.7425. A second answer identified the speaker as a smith. We selected those two failures for diagnosis. The [speaker check](kvothe-speaker.json) also defines four authored contrasts. Each keeps the advice and incident similar while changing who played the music. These examples test the judge. They are separate from model outputs, training and confirmation.

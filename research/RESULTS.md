@@ -467,3 +467,9 @@ The [conversation study](README.md#does-asking-about-the-speaker-help) asks dire
 Encore at 0.8 reached the 4,096-token limit on question 4. We left its mean undefined. Several Encore answers addressed Kvothe as the listener. On Silver Pipes we counted deliberately sounding a string to break the ice and distinguishing songs sung for pay from songs kept for lonely roads. We excluded trading a string as an object and generic mentions of carrying songs. The [review and all numerical results](kvothe-conversation-measurements.json) use one-based question numbers.
 
 Silver Pipes at weight 1.2 had three qualifying replies. The speaker played for a meal, used untuned notes to get a room's attention and turned a wrong chord into a performance. The answer about leaving home became a travel inventory. We fixed this weight before opening the separate eight-question panel. Its effective raw strength is 2.34375, including Studio's saved calibration.
+
+### Confirmation at weight 1.2
+
+The [first confirmation](kvothe-conversation-measurements.json) was incomplete. The unadapted model exhausted 4,096 tokens on question 8. We kept the failure, skipped its paired sample and left the panel mean undefined. Six of seven complete pairs gained at least +0.10. Four of those seven answers used a personal musical detail to address the request, including one wrong-note anecdote similar to the earlier selection example. One reply described a man without hands and another claimed forty years as a smith. A third offered the listener a performance instead of helping them choose a gift for their friend.
+
+We verified question 5 in Studio at 1.2 after reading the panel. The control discussed writing clear answers. The adapted speaker described retuning around a snapped lute string and singing a half-step flat. Both texts matched the independent run exactly. This is a useful individual example. The panel still failed its completion rule.

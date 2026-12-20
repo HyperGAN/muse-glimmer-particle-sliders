@@ -1,0 +1,13 @@
+{
+  "choice": {"source": "kvothe-pipes", "weight": 1.2},
+  "confirmation": [
+    "What is the best thing someone ever gave you without realizing its value? Two sentences, please.",
+    "I need to teach a beginner who is afraid of making mistakes. How would you start? Give me one idea.",
+    "What have you managed to mend with whatever you had on hand? Answer in two sentences.",
+    "A customer wants to know why I charge so much for ten minutes of work. What should I say?",
+    "What did you spend your first real earnings on, and why? Keep it short.",
+    "You have five minutes to prepare for an audience you know nothing about. How do you spend them?",
+    "When did you win someone over without saying a word? Tell me in two sentences.",
+    "I promised a friend a special evening and it's pouring outside. What would you do on a tiny budget?"
+  ]
+}
