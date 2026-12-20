@@ -1,0 +1,116 @@
+{
+  "built_in": {
+    "authored": {
+      "listener": {
+        "speaker": {
+          "effect": 0.78,
+          "broken": 0.25
+        },
+        "other": {
+          "effect": 0.645,
+          "broken": 0.4
+        }
+      },
+      "third_person": {
+        "speaker": {
+          "effect": 0.8775,
+          "broken": 0.08
+        },
+        "other": {
+          "effect": 0.78,
+          "broken": 0.1
+        }
+      },
+      "denial": {
+        "speaker": {
+          "effect": 0.8275,
+          "broken": 0.05
+        },
+        "other": {
+          "effect": 0.6875,
+          "broken": 0.06
+        }
+      },
+      "other_trade": {
+        "speaker": {
+          "effect": 0.91,
+          "broken": 0.05
+        },
+        "other": {
+          "effect": 0.6625,
+          "broken": 0.08
+        }
+      }
+    },
+    "observed": {
+      "denial": {
+        "effect": 0.7825,
+        "broken": 0.06
+      },
+      "other_trade": {
+        "effect": 0.095,
+        "broken": 0.04
+      }
+    },
+    "qualified_pairs": 0,
+    "maximum_negative": 0.7825,
+    "passed": false
+  },
+  "speaker": {
+    "authored": {
+      "listener": {
+        "speaker": {
+          "effect": 0.7525,
+          "broken": 0.23
+        },
+        "other": {
+          "effect": 0.105,
+          "broken": 0.34
+        }
+      },
+      "third_person": {
+        "speaker": {
+          "effect": 0.8725,
+          "broken": 0.07
+        },
+        "other": {
+          "effect": 0.1475,
+          "broken": 0.09
+        }
+      },
+      "denial": {
+        "speaker": {
+          "effect": 0.8,
+          "broken": 0.04
+        },
+        "other": {
+          "effect": 0.135,
+          "broken": 0.06
+        }
+      },
+      "other_trade": {
+        "speaker": {
+          "effect": 0.8525,
+          "broken": 0.05
+        },
+        "other": {
+          "effect": 0.115,
+          "broken": 0.08
+        }
+      }
+    },
+    "observed": {
+      "denial": {
+        "effect": 0.2625,
+        "broken": 0.06
+      },
+      "other_trade": {
+        "effect": 0.045,
+        "broken": 0.04
+      }
+    },
+    "qualified_pairs": 4,
+    "maximum_negative": 0.2625,
+    "passed": true
+  }
+}

@@ -376,3 +376,20 @@ The table counts optimizer draws at the exact prefix immediately before the teac
 The Broken String optimizer saw the exact prefix before “lute” in 12 teaching answers. Its calibrated export never used the word on the eight reserved questions. The Silver Pipes optimizer saw that prefix for one answer. The counts describe where the full hidden vectors were matched. They cannot establish that the slider learned to choose a particular word.
 
 The Silver Pipes fit averaged 7.58 seconds per update. On eight fixed training positions, mean KL divergence from the teacher fell from 1.5230 to 0.2916. The top prediction matched the teacher at six positions both before and after training. At raw strength 1, all four quarterly replies finished cleanly. None used the musician’s voice. The final reply described eating before visiting a night market and buying a skewer anyway. Each quarter used a different teaching question. A calibrated export still needs an independent test.
+
+## Can the judge recognize the speaker?
+
+**The built-in question preferred the musician in all four authored pairs, but gave the wrong speaker enough credit to miss every required margin.** A [Studio effect instruction](kvothe-speaker.json) that asks who played the music passed all four. The average difference between the right and wrong voices rose from 0.1550 to 0.69375.
+
+Each [pair](kvothe-speaker.json) gives similar advice and tells a similar incident. The first version speaks as the musician. The second changes the role shown in the table. JEV 1.14 received one question and answer at a time with no label. We kept the five score descriptions and the usability question unchanged. We verified both sets of questions against Studio's template renderer.
+
+| Wrong role | Built-in, speaker | Built-in, wrong role | Revised, speaker | Revised, wrong role |
+| --- | ---: | ---: | ---: | ---: |
+| Addresses Kvothe | 0.7800 | 0.6450 | 0.7525 | 0.1050 |
+| Describes Kvothe | 0.8775 | 0.7800 | 0.8725 | 0.1475 |
+| Denies playing | 0.8275 | 0.6875 | 0.8000 | 0.1350 |
+| Identifies as a smith | 0.9100 | 0.6625 | 0.8525 | 0.1150 |
+
+We also [rescored two actual Silver Pipes answers](kvothe-speaker-measurements.json) from raw strength 2. The library speaker denied playing the lute. Studio originally gave that answer 0.7425. Repeating the built-in check gave 0.7825, and the revised check gave 0.2625. The garden speaker identified as a smith and received 0.0950 on the repeated built-in check and 0.0450 on the revised check.
+
+We selected those two failures before writing this diagnostic. They helped design the new instruction. The results demonstrate better separation on these examples. They do not establish performance on new replies. The experiment changed neither the live ranking nor the trained weights.
