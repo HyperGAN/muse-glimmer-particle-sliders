@@ -354,3 +354,25 @@ Studio chose the lowest strength tied for the highest mean gain, 0.18359375. The
 The wording changed in every pair. Asked how a small shop could stand out, both versions suggested a bright awning. The slider added a short explanation of how to choose a color. Neither answer used a memory of playing music. Because both the teaching examples and the training budget changed, this study cannot isolate the effect of the extra opening positions.
 
 We downloaded the native slider and verified that weight zero reproduced the first control’s tokens. In Studio we generated the shop comparison again with the saved slider at weight 1. The two files and the two visible answers matched the independent run. The optional regular LoRA earned zero gain on all four calibration questions, outside the allowed 25% loss relative to the native export. Studio kept the native slider and withheld that conversion.
+
+## Silver Pipes training verification
+
+The [Silver Pipes fit](kvothe-pipes-fit.json) asked Kvothe to answer a practical question and weave a musical comparison into the advice. Both sides requested one or two short sentences. Studio accepted 16 of 24 examples at its initial 0.65 cutoff. Their mean teaching gain was +0.806406. Fourteen teaching replies mentioned a lute, fourteen mentioned the Eolian and twelve mentioned both. None of the controls used either word. Every teaching answer had a different opening of six words.
+
+We checked the actual inputs to the frozen model against the [standard positions](word_positions.py). The 16 examples supplied 95 distinct positions. One control had only six tokens before its stop. Its 12-token prefix and final prefix were therefore identical and counted once.
+
+The fit matched the [selected text game](https://github.com/HyperGAN/particle-sliders/blob/cde2321dcf765a06d206446982113e1dcb56fc3c/research/selections/defaults.json) and the rates selected in the Road comparison. All 336 updates used ParticleGAN 0.19.0, Unified v21, Joint2 rank 16 and live weights. We reconstructed the 6,656-element target followed by the 6,656-element neutral response for each position. Generator and critic each drew 672 rows, visiting every position seven or eight times. The generator prior and critic penalty contributed to every update. Both loss sums matched float32 arithmetic.
+
+### Which decisions did the networks see?
+
+The table counts optimizer draws at the exact prefix immediately before the teacher first used the indicated word. Each cell gives generator draws followed by critic draws. The first column counts the empty answer prefix. A row contributes to multiple columns when the decisions coincide.
+
+| Studio fit | First token | First difference from control | First “lute” | First “Eolian” |
+| --- | ---: | ---: | ---: | ---: |
+| Encore | 112 / 112 | 112 / 112 | 0 / 0 | 0 / 0 |
+| Broken String | 37 / 37 | 37 / 37 | 28 / 25 | 3 / 3 |
+| Silver Pipes | 113 / 113 | 84 / 85 | 7 / 7 | 21 / 21 |
+
+The Broken String optimizer saw the exact prefix before “lute” in 12 teaching answers. Its calibrated export never used the word on the eight reserved questions. The Silver Pipes optimizer saw that prefix for one answer. The counts describe where the full hidden vectors were matched. They cannot establish that the slider learned to choose a particular word.
+
+The Silver Pipes fit averaged 7.58 seconds per update. On eight fixed training positions, mean KL divergence from the teacher fell from 1.5230 to 0.2916. The top prediction matched the teacher at six positions both before and after training. At raw strength 1, all four quarterly replies finished cleanly. None used the musician’s voice. The final reply described eating before visiting a night market and buying a skewer anyway. Each quarter used a different teaching question. A calibrated export still needs an independent test.

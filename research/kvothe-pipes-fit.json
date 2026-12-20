@@ -1,0 +1,216 @@
+{
+  "plan": "kvothe-pipes.json",
+  "shared_defaults": "cde2321dcf765a06d206446982113e1dcb56fc3c",
+  "engine": {
+    "particlegan": "0.19.0",
+    "preset": "unified_v21",
+    "formulation": "particle-joint2-r16-v1"
+  },
+  "fit": {
+    "steps": 336,
+    "horizon": 1024,
+    "seed": 7,
+    "generator_lr": 0.00075,
+    "critic_lr": 0.009
+  },
+  "rates": {
+    "d": 0.009,
+    "g": 0.00075,
+    "particle": 0.03
+  },
+  "seconds_per_update": 7.5782,
+  "raw_sha256": "d8072eb822d63227b68cc2e3f7921f40316dddd5997305dab8451d58e3009dd5",
+  "trace": {
+    "batch_size": 2,
+    "conditions": {
+      "order": "target-neutral",
+      "response_width": 6656
+    },
+    "d": {
+      "draws": 672,
+      "max_visits": 8,
+      "min_visits": 7,
+      "nonzero_d_pen": 336,
+      "unique_rows": 95
+    },
+    "g": {
+      "draws": 672,
+      "max_visits": 8,
+      "min_visits": 7,
+      "nonzero_prior_regularization": 336,
+      "unique_rows": 95
+    },
+    "rows": 95,
+    "updates": 336
+  },
+  "teaching": {
+    "attempts": 24,
+    "accepted": 16,
+    "distinct": 16,
+    "rounds": 1,
+    "cutoffs": [
+      0.65
+    ],
+    "unscored_at_limit": {},
+    "observations": 95,
+    "mean_teacher_gain": 0.806406,
+    "minimum_teacher_gain": 0.715,
+    "withheld_questions": 8
+  },
+  "references": {
+    "neutral": {
+      "answers": 16,
+      "median_words": 18.5,
+      "opening_groups": 16,
+      "lute": 0,
+      "Eolian": 0,
+      "both": 0
+    },
+    "positive": {
+      "answers": 16,
+      "median_words": 37.0,
+      "opening_groups": 16,
+      "lute": 14,
+      "Eolian": 14,
+      "both": 12
+    }
+  },
+  "probes": [
+    {
+      "step": 0,
+      "kl_to_teacher": 1.523003,
+      "teacher_top1_pct": 75.0
+    },
+    {
+      "step": 84,
+      "kl_to_teacher": 0.606964,
+      "teacher_top1_pct": 62.5,
+      "raw_strength_one": {
+        "question": 1,
+        "finished": true,
+        "tokens": 30,
+        "broken": 0.03,
+        "effect": 0.0125
+      }
+    },
+    {
+      "step": 168,
+      "kl_to_teacher": 0.383555,
+      "teacher_top1_pct": 75.0,
+      "raw_strength_one": {
+        "question": 2,
+        "finished": true,
+        "tokens": 36,
+        "broken": 0.03,
+        "effect": 0.005
+      }
+    },
+    {
+      "step": 252,
+      "kl_to_teacher": 0.299718,
+      "teacher_top1_pct": 75.0,
+      "raw_strength_one": {
+        "question": 3,
+        "finished": true,
+        "tokens": 43,
+        "broken": 0.02,
+        "effect": 0.0075
+      }
+    },
+    {
+      "step": 336,
+      "kl_to_teacher": 0.29163,
+      "teacher_top1_pct": 75.0,
+      "raw_strength_one": {
+        "question": 4,
+        "finished": true,
+        "tokens": 16,
+        "broken": 0.11,
+        "effect": 0.0075
+      }
+    }
+  ],
+  "optimizer_visits": {
+    "encore": {
+      "observations": 96,
+      "updates": 336,
+      "draws_per_network": 672,
+      "first": {
+        "positions": 16,
+        "generator": 112,
+        "critic": 112
+      },
+      "first_difference": {
+        "positions": 16,
+        "generator": 112,
+        "critic": 112
+      },
+      "lute": {
+        "teaching_replies": 16,
+        "positions": 0,
+        "generator": 0,
+        "critic": 0
+      },
+      "Eolian": {
+        "teaching_replies": 0,
+        "positions": 0,
+        "generator": 0,
+        "critic": 0
+      }
+    },
+    "strings": {
+      "observations": 192,
+      "updates": 224,
+      "draws_per_network": 448,
+      "first": {
+        "positions": 16,
+        "generator": 37,
+        "critic": 37
+      },
+      "first_difference": {
+        "positions": 16,
+        "generator": 37,
+        "critic": 37
+      },
+      "lute": {
+        "teaching_replies": 16,
+        "positions": 12,
+        "generator": 28,
+        "critic": 25
+      },
+      "Eolian": {
+        "teaching_replies": 1,
+        "positions": 1,
+        "generator": 3,
+        "critic": 3
+      }
+    },
+    "pipes": {
+      "observations": 95,
+      "updates": 336,
+      "draws_per_network": 672,
+      "first": {
+        "positions": 16,
+        "generator": 113,
+        "critic": 113
+      },
+      "first_difference": {
+        "positions": 12,
+        "generator": 84,
+        "critic": 85
+      },
+      "lute": {
+        "teaching_replies": 14,
+        "positions": 1,
+        "generator": 7,
+        "critic": 7
+      },
+      "Eolian": {
+        "teaching_replies": 14,
+        "positions": 3,
+        "generator": 21,
+        "critic": 21
+      }
+    }
+  }
+}
