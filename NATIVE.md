@@ -41,6 +41,14 @@ with open_response(config, resume=run / "after-one.pt") as session:
 
 Core owns each update, the checkpoint, the observation scope and the export. The configured total budget is the optimizer schedule horizon. Use `stop_after` for the desired number of updates. The two values can differ. The numerical session uses the same Joint2 initialization, 208 attention projections, fixed particle rate and batch size as Vibe.
 
+## Check the training objective
+
+At a shared continuation, let $t$ be the cued final hidden vector, $n$ the neutral vector and $y$ the adapted answer to the neutral input. The condition is the ordered pair $[t,n]$. In each phase the real residual is noise $e$ with standard deviation 0.15. The fake residual is $e + (y-t)$. Adding the target back gives the two candidates $t+e$ and $y+e$. Each phase draws its own noise and shares it across that pair.
+
+The plain Joint2 score of a candidate $a$ is $(J(a,t,n)-J(t,a,n))/2$. This score vanishes at $a=t$. Text uses a continuous vector penalty. The critic update treats the generator output as fixed. Only the generator pass propagates through the adapted candidate. Hidden-state distance and next-token agreement are diagnostics.
+
+The [loss input test](tests/test_backend.py) observes one real update on a tiny randomly initialized Glimmer. At initialization $y=n$, so the test can predict both residuals exactly from the frozen vectors and the seed. It checks the tensors the installed ParticleGAN loss received, the continuous conditions and the gradient paths. Run `pytest -q tests/test_backend.py -k matched_continuous_game`. For the full model, use the [skill](skills/add-particle-slider-model/SKILL.md) with `--fit` to verify the frozen vectors, engine receipt, draws and recorded loss arithmetic.
+
 ## Read a standalone response
 
 A new process only needs the export, the local snapshot and the matching runtime. The response is a float32 tensor of shape `(1, 6656)` at the last position of the formatted input. The supported raw strength range is −2 through +2. There is no calibration step for this numerical experiment.

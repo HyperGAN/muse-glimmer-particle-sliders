@@ -170,6 +170,55 @@ def teaching_rows(tiny):
     return freeze_rows(tiny, pairs)
 
 
+def test_joint2_training_uses_the_matched_continuous_game(tiny, tmp_path, monkeypatch):
+    """Observe the tensors consumed by the installed loss during a real update."""
+    from particle_sliders.joint2 import JointComparatorCritic
+    from particle_sliders.joint2_game import Joint2Game
+
+    rows = teaching_rows(tiny)
+    step = Joint2Game.step
+    seen = []
+
+    def audited_step(game):
+        assert isinstance(game.critic, JointComparatorCritic)
+        assert game.signature["penalty_input_domain"] == "continuous"
+        assert game.loss.record is game.opt_d.record
+        assert game.loss.conditional_fibre == "slack" and game.loss.cond_ot_weight > 0
+        assert game.loss.t1c.weight > 0
+        assert game.recipe.optimizer_family == game.recipe.name + "_equil"
+        resolve = game.loss._resolve_pair_parts
+
+        def capture(*args, **kwargs):
+            parts = resolve(*args, **kwargs)
+            _, _, _, _, record, continuous, fake, real, captured = parts
+            assert captured and continuous and record is game.opt_d.record
+            seen.append((fake, real))
+            return parts
+
+        monkeypatch.setattr(game.loss, "_resolve_pair_parts", capture)
+        result = step(game)
+        assert len(seen) == 2
+        for (phase, offset), (fake, real) in zip((("d", 20), ("g", 40)), seen):
+            batch = [rows[i] for i in result[phase + "_rows"]]
+            target = torch.cat([r.target for r in batch])
+            neutral = torch.cat([r.neutral for r in batch])
+            condition = torch.cat((target, neutral), dim=1)
+            rng = torch.Generator().manual_seed(7 + offset)
+            noise = torch.randn(target.shape, generator=rng) * 0.15
+            # Zero-initialized up projections make the first candidate neutral.
+            # The critic adds the target back to these residual coordinates.
+            assert torch.equal(real[0], noise)
+            assert torch.equal(fake[0], noise + (neutral - target))
+            assert torch.equal(real[1], condition) and torch.equal(fake[1], condition)
+            assert fake[0].requires_grad == (phase == "g")
+            assert not any(x.requires_grad for x in (*real, fake[1]))
+        return result
+
+    monkeypatch.setattr(Joint2Game, "step", audited_step)
+    fit(tiny, rows, tmp_path / "slider.safetensors", steps=1, horizon=1024, seed=7)
+    assert len(seen) == 2
+
+
 def test_stock_fit_reload_and_zero(tiny, tmp_path):
     rows = teaching_rows(tiny)
     ids = tiny.encode("West")
