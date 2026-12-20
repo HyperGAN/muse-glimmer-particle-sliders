@@ -140,3 +140,15 @@ rates and schedule. Strength zero produced the same vector across releases.
 At strength one the two releases produced different vectors. This establishes
 repeatability within each pinned training environment. The numerical test
 does not measure character quality or support cross-release optimizer resume.
+
+## Replay the first losses on CPU
+
+Use the pinned environment that trained the adapter and its original Studio optimizer directory. The [replay](research/first_loss.py) needs the saved fit, uncalibrated adapter, training trace and frozen examples. It requires no model snapshot, GPU or external judge.
+
+```sh
+CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1 python research/first_loss.py --fit "$FIT"
+```
+
+The replay uses the installed ParticleGAN components directly. It reconstructs all initial parameters from the recorded seed and the 208 projection dimensions. It checks the initialization record exactly. It redraws each phase’s first batch and noise, takes a fresh critic step, then computes the generator objective at the initial neutral response. It checks both totals, both adversarial terms, the critic penalty and the prior contribution against the training log with relative tolerance 0.0001 and absolute tolerance 0.000000001.
+
+For the supported continuous conditional recipes, the paired term is the loss weight times the mean of $\operatorname{softplus}(s_{\rm real}-s_{\rm fake})$ over matched rows. Subtract this term from the generator adversarial loss to recover the weighted conditional term. The script measures both the full adversarial gradient and the conditional gradient with respect to the adapted response. It also checks ownership of the particle bank and evaluates every position of the learning-rate schedule without taking more optimization steps. See [the measured results](research/RESULTS.md#recomputing-the-first-update-from-the-saved-vectors).

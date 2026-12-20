@@ -1,0 +1,194 @@
+{
+  "kvothe-road.json": {
+    "raw_sha256": "cfaa10eae1567ca81207f96ade6dc5ae187946a7c6e773de320b2683b7b6de7d",
+    "penalty": {
+      "full_probes": 112,
+      "amortized": 224
+    },
+    "rows_sha256": "c95bfe8f42c4a0c15a96c24575f45070bef61ae6d88a1efbb4d7d28fa132cccf",
+    "initial_values_sha256": "d3959b972c575c63cad8faf320005602b4ceaebf47aa9c9a46c1880a29554bb2",
+    "preset": "unified_v20",
+    "version": "0.18.1",
+    "initialization_parameters": 2095,
+    "rates": {
+      "d": 0.009,
+      "g": 0.00075,
+      "particle": 0.03
+    },
+    "constant_schedule_steps": 1024,
+    "terms": {
+      "d_adv": {
+        "recorded": 1.014668583869934,
+        "cpu": 1.014668583869934
+      },
+      "d_pen": {
+        "recorded": 4.130204251850955e-05,
+        "cpu": 4.1302013414679095e-05
+      },
+      "d_loss": {
+        "recorded": 1.0147098302841187,
+        "cpu": 1.0147098302841187
+      },
+      "g_adv": {
+        "recorded": 3.7235217094421387,
+        "cpu": 3.7235238552093506
+      },
+      "prior_regularization": {
+        "recorded": 0.001802177052013576,
+        "cpu": 0.0018021774012595415
+      },
+      "g_loss": {
+        "recorded": 3.7253239154815674,
+        "cpu": 3.7253260612487793
+      }
+    },
+    "pair": 0.7046561241149902,
+    "conditional": 3.0188677310943604,
+    "gradient_norm": 0.042996201664209366,
+    "conditional_gradient_norm": 0.023411184549331665
+  },
+  "kvothe-encore.json": {
+    "raw_sha256": "1a9e667778c619a119fe7fe493f4ff0e7ef1f31ee5b156b77ba8f4d8901b3f23",
+    "penalty": {
+      "full_probes": 336,
+      "amortized": 0
+    },
+    "rows_sha256": "c95bfe8f42c4a0c15a96c24575f45070bef61ae6d88a1efbb4d7d28fa132cccf",
+    "initial_values_sha256": "d3959b972c575c63cad8faf320005602b4ceaebf47aa9c9a46c1880a29554bb2",
+    "preset": "unified_v21",
+    "version": "0.19.0",
+    "initialization_parameters": 2095,
+    "rates": {
+      "d": 0.009,
+      "g": 0.00075,
+      "particle": 0.03
+    },
+    "constant_schedule_steps": 1024,
+    "terms": {
+      "d_adv": {
+        "recorded": 1.014668583869934,
+        "cpu": 1.014668583869934
+      },
+      "d_pen": {
+        "recorded": 4.130204251850955e-05,
+        "cpu": 4.1302013414679095e-05
+      },
+      "d_loss": {
+        "recorded": 1.0147098302841187,
+        "cpu": 1.0147098302841187
+      },
+      "g_adv": {
+        "recorded": 15.428522109985352,
+        "cpu": 15.428523063659668
+      },
+      "prior_regularization": {
+        "recorded": 0.001802177052013576,
+        "cpu": 0.0018021774012595415
+      },
+      "g_loss": {
+        "recorded": 15.43032455444336,
+        "cpu": 15.430325508117676
+      }
+    },
+    "pair": 0.6978483200073242,
+    "conditional": 14.730674743652344,
+    "gradient_norm": 0.06830126792192459,
+    "conditional_gradient_norm": 0.05874693766236305
+  },
+  "kvothe-strings.json": {
+    "raw_sha256": "22525f4f298da9c8f15ca3d1901b53d56fbdcd65c361c9fef0161fa29989f757",
+    "penalty": {
+      "full_probes": 224,
+      "amortized": 0
+    },
+    "rows_sha256": "5d24f96dc3d3a10d4d2833096145ab9ea04d622c5d4e550bf11494aa0963045f",
+    "initial_values_sha256": "d3959b972c575c63cad8faf320005602b4ceaebf47aa9c9a46c1880a29554bb2",
+    "preset": "unified_v21",
+    "version": "0.19.0",
+    "initialization_parameters": 2095,
+    "rates": {
+      "d": 0.009,
+      "g": 0.00075,
+      "particle": 0.03
+    },
+    "constant_schedule_steps": 1024,
+    "terms": {
+      "d_adv": {
+        "recorded": 1.111830472946167,
+        "cpu": 1.1118305921554565
+      },
+      "d_pen": {
+        "recorded": 0.0001058620327967219,
+        "cpu": 0.00010586228017928079
+      },
+      "d_loss": {
+        "recorded": 1.111936330795288,
+        "cpu": 1.1119364500045776
+      },
+      "g_adv": {
+        "recorded": 17.63982391357422,
+        "cpu": 17.639835357666016
+      },
+      "prior_regularization": {
+        "recorded": 0.001802177052013576,
+        "cpu": 0.0018021774012595415
+      },
+      "g_loss": {
+        "recorded": 17.641626358032227,
+        "cpu": 17.641637802124023
+      }
+    },
+    "pair": 0.8517235517501831,
+    "conditional": 16.78811264038086,
+    "gradient_norm": 0.042268361896276474,
+    "conditional_gradient_norm": 0.018646370619535446
+  },
+  "kvothe-pipes.json": {
+    "raw_sha256": "d8072eb822d63227b68cc2e3f7921f40316dddd5997305dab8451d58e3009dd5",
+    "penalty": {
+      "full_probes": 336,
+      "amortized": 0
+    },
+    "rows_sha256": "3266405613b9821a78158f6f2477730728e8dc84347979b31f88b293c6b3f389",
+    "initial_values_sha256": "d3959b972c575c63cad8faf320005602b4ceaebf47aa9c9a46c1880a29554bb2",
+    "preset": "unified_v21",
+    "version": "0.19.0",
+    "initialization_parameters": 2095,
+    "rates": {
+      "d": 0.009,
+      "g": 0.00075,
+      "particle": 0.03
+    },
+    "constant_schedule_steps": 1024,
+    "terms": {
+      "d_adv": {
+        "recorded": 1.0265134572982788,
+        "cpu": 1.0265135765075684
+      },
+      "d_pen": {
+        "recorded": 6.462359306169674e-05,
+        "cpu": 6.462364399340004e-05
+      },
+      "d_loss": {
+        "recorded": 1.0265780687332153,
+        "cpu": 1.0265781879425049
+      },
+      "g_adv": {
+        "recorded": 16.25661849975586,
+        "cpu": 16.256664276123047
+      },
+      "prior_regularization": {
+        "recorded": 0.001802177052013576,
+        "cpu": 0.0018021774012595415
+      },
+      "g_loss": {
+        "recorded": 16.258420944213867,
+        "cpu": 16.258466720581055
+      }
+    },
+    "pair": 1.4812119007110596,
+    "conditional": 14.775452613830566,
+    "gradient_norm": 0.073151133954525,
+    "conditional_gradient_norm": 0.05240398272871971
+  }
+}

@@ -405,3 +405,24 @@ We [reconstructed the judge requests](studio_judge.py) from the actual visible r
 | Broken String | 89 | 152 | 4 | 164 |
 
 Counts include reuses of the same control. Road has no completed conversion report. Two capped replies on Road, one on Encore and two on Broken String received no score. One blank teaching reply on Broken String received the local failure score. None of those cases generated a judge request. We used the original receipts alongside the later jobs that resumed calibration or reused the frozen examples.
+
+## Recomputing the first update from the saved vectors
+
+The [CPU replay](first_loss.py) matched the six reported loss terms in each of [four Studio fits](first-losses.json). The largest absolute differences were 0.00000012 for the total critic loss and 0.000046 for the total generator loss. The four initializations agreed on the contents of all 2,089 adapter tensors and six critic tensors. The trained weights are different.
+
+| Fit | Preset | First critic loss on GPU | First generator loss on GPU | Paired term on CPU | Conditional term on CPU | Full critic probes / updates |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Road | v20 | 1.014710 | 3.725324 | 0.704656 | 3.018868 | 112 / 336 |
+| Encore | v21 | 1.014710 | 15.430325 | 0.697848 | 14.730675 | 336 / 336 |
+| Broken String | v21 | 1.111936 | 17.641626 | 0.851724 | 16.788113 | 224 / 224 |
+| Silver Pipes | v21 | 1.026578 | 16.258421 | 1.481212 | 14.775453 | 336 / 336 |
+
+The generator total includes the paired and conditional terms plus about 0.001802 of particle regularization. The conditional term had a nonzero gradient with respect to the adapted response in every replay. On Silver Pipes its gradient norm was 0.0524. The norm for the two terms together was 0.0732. Norms do not add because the gradient directions can differ.
+
+Road and Encore used identical frozen examples and identical starting tensors. The first critic losses matched. The different generator losses reflect the change of ParticleGAN release. A smaller loss on one release cannot establish better text quality than a larger loss on the other.
+
+The last column covers the full training history. Both versions evaluated a penalty at every update. The v20 fit reused the critic logits for a cheaper penalty on 224 updates. The v21 fits performed a full probe on every update. We verified the recorded probe phase against the number of steps since the last full probe. Counting nonzero penalty values alone misses that distinction.
+
+The schedule left the three optimizer group learning rates unchanged through all 1,024 possible positions in each run. They were 0.00075 for the generator, 0.009 for the critic and 0.03 for the shared particle bank. This checks the schedule applied to the groups. Actual parameter changes also depend on gradients and optimizer state.
+
+The replay starts with the frozen neutral response because every up projection starts at zero. It reconstructs the critic step and differentiates the generator loss at that response. It cannot reconstruct later adapted responses or verify the gradient through the entire language model. See the separate [resume and inference tests](../NATIVE.md#unified-v21-checkpoint-result).

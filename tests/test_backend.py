@@ -301,3 +301,42 @@ def test_signed_merge_replays_each_calibrated_source_once(tiny, tmp_path):
         torch.testing.assert_close(tiny.response(ids), expected, atol=2e-5, rtol=2e-5)
     with tiny.mixer.scales({"ab": 0.0}):
         assert torch.equal(tiny.response(ids), off)
+
+
+@pytest.mark.parametrize(
+    "generator,critic", [(0.00075, 0.009), (0.0005, 0.009), (0.00075, 0.0045)]
+)
+def test_frozen_first_loss_matches_live_fit(
+    tiny, tmp_path, monkeypatch, generator, critic
+):
+    from dataclasses import asdict
+
+    from research import first_loss
+
+    rows = teaching_rows(tiny)
+    meta = fit(
+        tiny,
+        rows,
+        tmp_path / "trained.safetensors",
+        steps=1,
+        horizon=1024,
+        generator_lr=generator,
+        critic_lr=critic,
+        seed=7,
+    )
+    first = json.loads((tmp_path / "metrics.jsonl").read_text().splitlines()[1])
+    # Use the same toy geometry and identity. Only the first fit invokes the LLM.
+    monkeypatch.setattr(first_loss, "TARGETS", meta["targets"])
+    monkeypatch.setattr(first_loss, "WIDTH", rows[0].target.shape[1])
+    monkeypatch.setattr(first_loss, "ProjectionLayout", lambda: tiny.tower)
+    monkeypatch.setattr(first_loss, "identity", lambda: tiny.identity)
+    frozen = [asdict(r) for r in rows]
+    report = first_loss.replay(meta, frozen, first)
+    assert report["constant_schedule_steps"] == 1024
+    assert report["rates"] == {"g": generator, "d": critic, "particle": 0.03}
+    assert report["gradient_norm"] > 0 and report["conditional_gradient_norm"] > 0
+    assert report["pair"] + report["conditional"] == pytest.approx(first["g_adv"])
+    with pytest.raises(ValueError, match="row draw"):
+        first_loss.batch(frozen, 7, {**first, "g_rows": []}, "g")
+    with pytest.raises(ValueError, match="trace"):
+        first_loss.compare(first, {"g_loss": torch.tensor(report["pair"])})

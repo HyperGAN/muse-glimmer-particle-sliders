@@ -277,10 +277,12 @@ def test_skill_replays_both_row_streams_and_float32_objectives():
         "schedule_horizon": 1024,
     }
     log = [{"step": 0}]
+    angle = 0.0
     # Both phases start a new shuffle halfway through the second update.
     for step, (g, d) in enumerate(
         [([1, 2], [0, 2]), ([0, 1], [1, 2]), ([2, 0], [1, 0])], 1
     ):
+        angle = (angle + 0.6180339887498949) % 1.0
         log.append(
             {
                 "step": step,
@@ -297,15 +299,20 @@ def test_skill_replays_both_row_streams_and_float32_objectives():
                 "d_pen": 0.125,
                 "d_loss": 0.75,
                 "unified_v21_step_scale": 1.0,
+                "unified_v21_chord_phase": angle,
+                "unified_v21_d_amort_count": 0.0,
             }
         )
     report = check(log, meta, 3)
+    assert report["penalty"] == {"full_probes": 3, "amortized": 0}
     assert report["g"]["min_visits"] == report["d"]["max_visits"] == 2
     assert (
         report["g"]["nonzero_prior_regularization"] == report["d"]["nonzero_d_pen"] == 3
     )
     for delta, message in [
         ({"unified_v20_step_scale": 1.0}, "formulation"),
+        ({"unified_v21_chord_phase": 0.0}, "probe phase"),
+        ({"unified_v21_d_amort_count": 2.0}, "amortization"),
         ({"g_rows": [0, 2]}, "g draws"),
         ({"d_row_exposures": 12}, "d draws"),
         ({"g_loss": 0.75}, "g loss"),
@@ -361,3 +368,15 @@ def test_skill_binds_the_ordered_frozen_rows_and_critic_conditions(tmp_path):
     torch.save(rows, path)
     with pytest.raises(ValueError, match="Nonfinite"):
         check(tmp_path, dict(receipt, rows_sha256=engine._hash(rows)), 2)
+
+
+def test_skill_counts_legacy_amortized_critic_updates():
+    check = run_path(str(SCRIPTS / "check_text_binding.py"))["penalty_trace"]
+    first, second = 0.6180339887498949, 0.2360679774997898
+    rows = [
+        {"unified_v20_chord_phase": value, "unified_v20_d_amort_count": skipped}
+        for value, skipped in [(first, 0), (first, 1), (first, 2), (second, 0)]
+    ]
+    assert check(rows, "unified_v20") == {"full_probes": 2, "amortized": 2}
+    with pytest.raises(ValueError, match="amortization"):
+        check(rows[1:], "unified_v20")

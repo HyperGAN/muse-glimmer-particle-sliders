@@ -105,6 +105,30 @@ def check_provenance(meta, fresh):
             raise ValueError(f"Missing or malformed training receipt field {key}")
 
 
+def penalty_trace(updates, preset):
+    """Cross-check the paired critic's recorded probe phases and skip counts."""
+    phase, skipped, advances = 0.0, 0, 0
+    for m in updates:
+        count = m.get(preset + "_d_amort_count")
+        angle = m.get(preset + "_chord_phase")
+        # Both releases advance this phase only on full penalty probes.
+        # An amortized step still has a logit penalty and a critic update.
+        if (
+            type(count) not in (int, float)
+            or count not in (0, skipped + 1)
+            or count > 3
+            or (count and not advances)
+        ):
+            raise ValueError("Invalid critic amortization count")
+        skipped = count
+        if not skipped:
+            phase = (phase + (math.sqrt(5) - 1) / 2) % 1.0
+            advances += 1
+        if angle != phase:
+            raise ValueError("Inconsistent critic probe phase")
+    return {"full_probes": advances, "amortized": len(updates) - advances}
+
+
 def check_trace(metrics, meta, rows):
     """Replay the balanced row streams and check logged float32 loss identities."""
     import torch
@@ -131,6 +155,7 @@ def check_trace(metrics, meta, rows):
             raise ValueError("Unexpected critic formulation in the update trace")
 
     result = {"updates": steps, "rows": rows, "batch_size": 2}
+    result["penalty"] = penalty_trace(metrics[1:], preset)
     # Independent CPU permutations mirror ConditionalParticleGAN._sample_ids.
     # Vibe always requests two rows per phase, including at epoch boundaries.
     for phase, offset, term in (("g", 30, "prior_regularization"), ("d", 10, "d_pen")):
