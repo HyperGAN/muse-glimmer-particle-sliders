@@ -1,0 +1,30 @@
+{
+  "plan": "kvothe-encore.json",
+  "reference": "kvothe-road-rate-measurements.json",
+  "verified_updates": 336,
+  "observations": 96,
+  "inputs_sha256": "a8be0c549d40ea7c73985ea1c5f876bcdb137205ab0bdd80473b5b94d57f3239",
+  "matched_draws_sha256": "c74c07156f8dfb52dce26035a39e82a0fe78af0de2a1558c2426ce77f9cb9a90",
+  "engine": {
+    "particlegan": "0.19.0",
+    "preset": "unified_v21",
+    "formulation": "particle-joint2-r16-v1"
+  },
+  "sources_sha256": "8f382f0f574869186eb63b4462223addc323d7008eab9923e342aa58d66a0039",
+  "fit": {
+    "steps": 336,
+    "horizon": 1024,
+    "seed": 7,
+    "generator_lr": 0.00075,
+    "critic_lr": 0.009
+  },
+  "reference_sha256": "b53fb805cbf7ed1b172b7f85b41d3282b24380010439ad3b019393ab14d6f6e1",
+  "refit_sha256": "1a9e667778c619a119fe7fe493f4ff0e7ef1f31ee5b156b77ba8f4d8901b3f23",
+  "weights": {
+    "tensors": 2089,
+    "values": 29887696,
+    "equal_tensors": 0,
+    "largest_absolute_difference": 0.10455012321472168,
+    "relative_l2": 0.06088195201031477
+  }
+}

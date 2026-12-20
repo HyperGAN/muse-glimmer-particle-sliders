@@ -351,3 +351,45 @@ def test_opening_study_preserves_controls_and_rejects_changed_inputs(
     pair["positive"]["tokens"][0] = 9
     with pytest.raises(ValueError, match="Changed"):
         study.prepare_study(fit, base, out)
+
+
+def test_refit_report_uses_all_weight_values_and_rejects_wrong_layouts():
+    from types import SimpleNamespace
+
+    import torch
+
+    from research.refit_report import distances
+
+    def reader(**tensors):
+        return SimpleNamespace(keys=tensors.keys, get_tensor=tensors.__getitem__)
+
+    left = reader(x=torch.tensor([3.0]), y=torch.tensor([0.0, 4.0]))
+    right = reader(x=torch.tensor([3.0]), y=torch.tensor([3.0, 0.0]))
+    assert distances(left, right) == {
+        "tensors": 2,
+        "values": 3,
+        "equal_tensors": 1,
+        "largest_absolute_difference": 4,
+        "relative_l2": 1,
+    }
+    assert distances(left, left)["relative_l2"] == 0
+    with pytest.raises(ValueError, match="names"):
+        distances(left, reader(x=torch.tensor([3.0])))
+    for value in (torch.tensor([[3.0]]), torch.tensor([3])):
+        with pytest.raises(ValueError, match="layouts"):
+            distances(left, reader(x=value, y=torch.tensor([0.0, 4.0])))
+    with pytest.raises(ValueError, match="Nonfinite"):
+        distances(left, reader(x=torch.tensor([float("nan")]), y=torch.ones(2)))
+
+
+def test_refit_receipt_matches_the_registered_road_selection():
+    here = Path(road_rates.__file__).parent
+    refit = json.loads((here / "kvothe-encore-refit.json").read_text())
+    winner = json.loads((here / refit["reference"]).read_text())
+    plan = json.loads((here / refit["plan"]).read_text())
+    assert refit["engine"] == plan["engine"]
+    assert refit["fit"] == plan["hyperparams"]
+    assert refit["verified_updates"] == winner["selected"]["updates"]
+    assert refit["reference_sha256"] == winner["selected"]["sha256"]
+    assert refit["inputs_sha256"] == winner["inputs_sha256"]
+    assert refit["observations"] == winner["observations"]

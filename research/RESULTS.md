@@ -264,3 +264,13 @@ The eight reserved questions had no character cues. All eight pairs were intact 
 All eight adapted answers began in the first person. Three mentioned a song. The answer about two stubborn neighbors used a shared meal to make a practical point about pride. Several others repeated images of mud, boots or a pack, and many exceeded two sentences. The strongest gain came on a workplace question that turned into a long campfire story. The scores capture a large shift toward a traveling storyteller. Reading the replies revealed how little of the musician came through.
 
 The [Encore plan](kvothe-encore.json) keeps the original 96 observations, learning rates, update count, seed and schedule. It starts a fresh Unified v21 optimizer and reserves another eight questions. The different questions preclude a direct paired comparison of the two confirmation means.
+
+## Encore training verification
+
+The [fresh Studio fit](kvothe-encore-refit.json) used ParticleGAN 0.19.0, Unified v21 and the shared Joint2 rank-16 formulation. We checked the installed source digest against the [shared selection](https://github.com/HyperGAN/particle-sliders/blob/7c8dc1e333c937fe509a34f8f02c06b6b4551ce7/research/selections/defaults.json). The generator, critic and particle rates were 0.00075, 0.009 and 0.03. The training log recorded the v21 update on all 336 steps.
+
+The teacher files and frozen targets matched the original Road fit. The row, condition and initialization digests matched the [learning-rate study](kvothe-road-rate-measurements.json). Every generator and critic draw matched the selected arm through update 336.
+
+The two fits used ordinary GPU execution. All 2,089 tensors had at least one differing value across the 29,887,696 learned values. The norm of the difference was 6.09% of the norm of the study checkpoint. The largest absolute difference was 0.10455. This is a parameter comparison. It does not quantify character quality. See the separate [deterministic checkpoint test](../NATIVE.md#unified-v21-checkpoint-result) for a controlled resume comparison.
+
+At raw strength 1 the final training probe agreed with the prompted teacher on seven of eight next tokens. A generated answer at the same strength told a violin story and gave no advice about choosing an instrument. Studio therefore needs to measure the whole answer at multiple strengths. The four unmodified calibration replies from Road and Encore had identical tokens. The independent judge readings differed by at most 0.0025 for effect and 0.01 for breakage on those same replies.

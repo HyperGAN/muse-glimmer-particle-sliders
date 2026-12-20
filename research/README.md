@@ -131,6 +131,17 @@ python research/rate_report.py --fit "$ROAD_FIT" --study "$STUDY" > "$STUDY/repo
 
 The report checks the active preset recorded on every update, the initial trainable tensors, both sets of training draws, the checkpoint and input hashes, and each saved score against the paired readings. The older Studio arm contributes a comparison through update 336. Only v21 settings are eligible for the next fit. The report contains aggregate metrics and digests. Keep generated replies, credentials and app records private.
 
+### Verify the fresh Studio refit
+
+Use the original Road training directory with its metrics, the completed rate study and the fresh Encore fit. The [refit report](refit_report.py) checks the saved teaching collection, the actual game and checkpoint, and the generator and critic example indices at every update. It compares all learned tensors on CPU, with no judge or new generation. It expects the exact study that produced the committed measurements.
+
+```sh
+CUDA_VISIBLE_DEVICES="" python research/refit_report.py --source "$ROAD_FIT" \
+    --study "$STUDY" --refit "$ENCORE_FIT"
+```
+
+The relative L2 difference uses the norm of the selected study checkpoint as its denominator. It includes every tensor in that adapter.
+
 ## Check word coverage in the frozen examples
 
 Use the exact local tokenizer and a completed fit. The script compares both saved input branches to the original question and teacher cue. It requires a single visible reply and counts only the exact history preceding the first occurrence.
