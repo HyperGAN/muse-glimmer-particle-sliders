@@ -208,8 +208,38 @@ def check_conditions(root, receipt, count):
     return {"order": "target-neutral", "response_width": width}
 
 
-def check_fit(root, meta, checksum):
-    """Use the original Studio fit directory containing the optimizer log."""
+def optimizer_log(root, optimizer_fit):
+    """Bind a recovered calibration to the exact Studio fit that ran the optimizer."""
+    from particle_sliders_vibe import file_digest
+
+    local = root / "metrics.jsonl"
+    if optimizer_fit is None:
+        if not local.is_file():
+            raise ValueError(
+                "Missing training trace. For a recovery supply --optimizer-fit"
+            )
+        return local
+    if local.exists():
+        raise ValueError("Use the training trace in --fit when it exists")
+    trace = optimizer_fit / "metrics.jsonl"
+    if not trace.is_file():
+        raise ValueError("The original optimizer fit must contain metrics.jsonl")
+    for name in (
+        "fit-complete.json",
+        "trained.safetensors",
+        "teachers.json",
+        "frozen-source.json",
+        "frozen-targets.pt",
+    ):
+        if file_digest(root / name) != file_digest(optimizer_fit / name):
+            raise ValueError(
+                f"Recovered fit differs from original optimizer fit on {name}"
+            )
+    return trace
+
+
+def check_fit(root, meta, checksum, *, optimizer_fit=None):
+    """Verify the publication and use only its matching optimizer trace."""
     from particle_sliders.calibration import read_record
     from particle_sliders_vibe import digest, read_json
     from particle_sliders_vibe.text_workflow import evaluation_plan, load_completed_fit
@@ -232,15 +262,19 @@ def check_fit(root, meta, checksum):
             or export["adapter_sha256"] != checksum
         ):
             raise ValueError("Artifact does not match this fit's publication")
-    trace = root / "metrics.jsonl"
-    metrics = [json.loads(line) for line in trace.read_text().splitlines()]
+    log = optimizer_log(root, optimizer_fit)
+    metrics = [json.loads(line) for line in log.read_text().splitlines()]
     count = record["frozen_rows"]
     trace = check_trace(metrics, raw, count)
     trace["conditions"] = check_conditions(root, raw.get("engine") or {}, count)
+    if optimizer_fit is not None:
+        trace["verified_recovery"] = True
     return trace
 
 
-def check_artifact(path, model, targets, formulation, *, fresh=None, fit=None):
+def check_artifact(
+    path, model, targets, formulation, *, fresh=None, fit=None, optimizer_fit=None
+):
     from particle_sliders.calibration import read_calibration, read_record
     from particle_sliders_vibe.text_model import raw_text_format, raw_weight_policy
 
@@ -280,7 +314,7 @@ def check_artifact(path, model, targets, formulation, *, fresh=None, fit=None):
         "rates": meta["rates"],
     }
     if fit:
-        result["trace"] = check_fit(fit, meta, sha)
+        result["trace"] = check_fit(fit, meta, sha, optimizer_fit=optimizer_fit)
     return result
 
 
@@ -332,6 +366,7 @@ def inspect(
     defaults=None,
     fresh=False,
     fit=None,
+    optimizer_fit=None,
 ):
     from particle_sliders_vibe.text_backend import text_backend
 
@@ -373,6 +408,8 @@ def inspect(
         raise ValueError("Supply an artifact for a fresh fit check")
     if fit and not artifact:
         raise ValueError("Supply an artifact to verify the fit trace")
+    if optimizer_fit and not fit:
+        raise ValueError("Use --optimizer-fit with --fit and --artifact for a recovery")
     if artifact:
         result["artifact"] = check_artifact(
             artifact,
@@ -381,6 +418,7 @@ def inspect(
             formulation,
             fresh=result["engine"] if fresh else None,
             fit=fit,
+            optimizer_fit=optimizer_fit,
         )
     if sessions:
         result["sessions"] = check_sessions(model)
@@ -406,7 +444,12 @@ def main():
         "--artifact", type=Path, help="Native RAW or calibrated Vibe file"
     )
     parser.add_argument(
-        "--fit", type=Path, help="Original Joint2 text fit with its metrics.jsonl"
+        "--fit", type=Path, help="Joint2 text fit containing the RAW or publication"
+    )
+    parser.add_argument(
+        "--optimizer-fit",
+        type=Path,
+        help="For a recovered fit only, the original training directory with metrics.jsonl",
     )
     parser.add_argument(
         "--sessions",
@@ -434,6 +477,7 @@ def main():
         defaults=args.defaults,
         fresh=args.fresh,
         fit=args.fit,
+        optimizer_fit=args.optimizer_fit,
     )
     print(json.dumps(report, sort_keys=True, indent=2))
 

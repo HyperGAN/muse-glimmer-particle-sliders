@@ -230,6 +230,42 @@ def test_fresh_skill_verifies_the_nested_game_receipt():
         check({**meta, "engine": {**receipt, "pg_version": "wrong"}}, False)
 
 
+def test_skill_only_uses_an_external_trace_for_identical_recovered_weights(tmp_path):
+    script = run_path(str(SCRIPTS / "check_text_binding.py"))
+    check = script["optimizer_log"]
+    published = tmp_path / "published"
+    trained = tmp_path / "trained"
+    published.mkdir()
+    trained.mkdir()
+    with pytest.raises(ValueError, match="--optimizer-fit"):
+        check(published, None)
+    with pytest.raises(ValueError, match="metrics.jsonl"):
+        check(published, trained)
+    with pytest.raises(ValueError, match="with --fit"):
+        script["inspect"](MODEL, optimizer_fit=trained)
+    log = trained / "metrics.jsonl"
+    log.write_text("{}")
+    assert check(trained, None) == log
+    with pytest.raises(ValueError, match="trace in --fit"):
+        check(trained, published)
+    inputs = (
+        "fit-complete.json",
+        "trained.safetensors",
+        "teachers.json",
+        "frozen-source.json",
+        "frozen-targets.pt",
+    )
+    for name in inputs:
+        for root in (published, trained):
+            (root / name).write_bytes(name.encode())
+    assert check(published, trained) == log
+    for name in inputs:
+        (trained / name).write_bytes(b"different")
+        with pytest.raises(ValueError, match="differs from original"):
+            check(published, trained)
+        (trained / name).write_bytes(name.encode())
+
+
 def test_skill_replays_both_row_streams_and_float32_objectives():
     check = run_path(str(SCRIPTS / "check_text_binding.py"))["check_trace"]
     meta = {
