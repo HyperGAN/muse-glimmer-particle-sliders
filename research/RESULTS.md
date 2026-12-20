@@ -450,3 +450,20 @@ For the question about what to keep when hungry, the control chose memories. The
 ### What did Studio deliver?
 
 Both the native file and the regular LoRA were available to the owner. We [checked the delivered LoRA](check_lora.py) against the downloaded native teacher, both conversion file hashes, the shapes and precision of all 416 matrices, and each original control. The worker required identical tokens and text for all four regular replies on reload. All 12 published preview texts matched the saved answers. All 17 job artifacts matched the recorded sizes and digests. This verifies Studio's own loading path. The eight unseen questions used the native slider only.
+
+## Choosing a weight for conversation
+
+The [conversation study](README.md#does-asking-about-the-speaker-help) asks directly about experiences without specifying a character. We compared two downloaded Studio sliders on the same four questions. Their control token sequences matched on all four. The judges used each slider's original style request, so we used their scores for eligibility and chose by reading the answers.
+
+| Native slider | Studio weight | Mean gain | Questions with a personal musical detail |
+| --- | ---: | ---: | --- |
+| Encore | 0.8 | Incomplete | None |
+| Encore | 1 | +0.443750 | 3 |
+| Encore | 1.2 | +0.736875 | 2, 3 |
+| Silver Pipes | 0.8 | +0.343750 | 2, 3 |
+| Silver Pipes | 1 | +0.416875 | 3, 4 |
+| Silver Pipes | 1.2 | +0.453750 | 1, 2, 3 |
+
+Encore at 0.8 reached the 4,096-token limit on question 4. We left its mean undefined. Several Encore answers addressed Kvothe as the listener. On Silver Pipes we counted deliberately sounding a string to break the ice and distinguishing songs sung for pay from songs kept for lonely roads. We excluded trading a string as an object and generic mentions of carrying songs. The [review and all numerical results](kvothe-conversation-measurements.json) use one-based question numbers.
+
+Silver Pipes at weight 1.2 had three qualifying replies. The speaker played for a meal, used untuned notes to get a room's attention and turned a wrong chord into a performance. The answer about leaving home became a travel inventory. We fixed this weight before opening the separate eight-question panel. Its effective raw strength is 2.34375, including Studio's saved calibration.
