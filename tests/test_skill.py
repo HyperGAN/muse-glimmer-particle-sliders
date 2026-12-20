@@ -228,3 +228,57 @@ def test_fresh_skill_verifies_the_nested_game_receipt():
             check({**meta, "engine": {**receipt, field: "wrong"}}, True)
     with pytest.raises(ValueError, match="contradictory"):
         check({**meta, "engine": {**receipt, "pg_version": "wrong"}}, False)
+
+
+def test_skill_replays_both_row_streams_and_float32_objectives():
+    check = run_path(str(SCRIPTS / "check_text_binding.py"))["check_trace"]
+    meta = {
+        "particlegan": "0.19.0",
+        "preset": "unified_v21",
+        "formulation": "particle-joint2-r16-v1",
+        "seed": 7,
+        "updates": 3,
+        "schedule_horizon": 1024,
+    }
+    log = [{"step": 0}]
+    # Both phases start a new shuffle halfway through the second update.
+    for step, (g, d) in enumerate(
+        [([1, 2], [0, 2]), ([0, 1], [1, 2]), ([2, 0], [1, 0])], 1
+    ):
+        log.append(
+            {
+                "step": step,
+                "g_rows": g,
+                "d_rows": d,
+                "g_row_exposures": step * 2,
+                "d_row_exposures": step * 2,
+                "g_unique_rows": min(3, step * 2),
+                "d_unique_rows": min(3, step * 2),
+                "g_adv": 1.0,
+                "prior_regularization": 2**-26,
+                "g_loss": 1.0,
+                "d_adv": 0.625,
+                "d_pen": 0.125,
+                "d_loss": 0.75,
+                "unified_v21_step_scale": 1.0,
+            }
+        )
+    report = check(log, meta, 3)
+    assert report["g"]["min_visits"] == report["d"]["max_visits"] == 2
+    assert (
+        report["g"]["nonzero_prior_regularization"] == report["d"]["nonzero_d_pen"] == 3
+    )
+    for delta, message in [
+        ({"unified_v20_step_scale": 1.0}, "formulation"),
+        ({"g_rows": [0, 2]}, "g draws"),
+        ({"d_row_exposures": 12}, "d draws"),
+        ({"g_loss": 0.75}, "g loss"),
+        ({"d_pen": 0.0}, "d loss"),
+        ({"d_loss": float("nan")}, "finite"),
+    ]:
+        with pytest.raises(ValueError, match=message):
+            check([*log[:-1], {**log[-1], **delta}], meta, 3)
+    with pytest.raises(ValueError, match="sequence"):
+        check(log[:-1], meta, 3)
+    with pytest.raises(ValueError, match="Joint2"):
+        check(log, {**meta, "preset": "unified_v20"}, 3)

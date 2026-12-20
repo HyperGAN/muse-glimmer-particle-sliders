@@ -71,6 +71,8 @@ After training, add `--artifact "$ADAPTER" --fresh` to compare the export to thi
 
 To compare the installed game against the [shared text-generation selection](https://github.com/HyperGAN/particle-sliders/blob/7c8dc1e333c937fe509a34f8f02c06b6b4551ce7/research/selections/defaults.json), download that JSON and add `--defaults path/to/defaults.json`. The check hashes the ParticleGAN Python files loaded from the installed package. The text sessions expose a 6,656-wide continuous vector and select the continuous penalty explicitly.
 
+Add `--fit "$FIT"` alongside `--artifact "$ADAPTER"` to replay the two sampler streams and check the loss arithmetic for every update. Use the original optimizer directory containing `metrics.jsonl`. For a recovered calibration, check the original `trained.safetensors` there and verify the recovered publication against its own directory with [check_demo.py](research/check_demo.py).
+
 ## Numerical experiments
 
 The [response and inference guide](NATIVE.md) shows how to resume an update from a checkpoint, inspect the native 6,656-wide last-token vector and reload a standalone RAW response adapter without teacher data.

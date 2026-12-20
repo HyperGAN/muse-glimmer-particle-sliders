@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import math
 import re
+import struct
 from dataclasses import asdict
 from hashlib import file_digest
 from importlib.metadata import entry_points, version
@@ -103,7 +105,103 @@ def check_provenance(meta, fresh):
             raise ValueError(f"Missing or malformed training receipt field {key}")
 
 
-def check_artifact(path, model, targets, formulation, *, fresh=None):
+def check_trace(metrics, meta, rows):
+    """Replay the balanced row streams and check logged float32 loss identities."""
+    import torch
+
+    preset = meta["preset"]
+    if (meta["particlegan"], preset) not in {
+        ("0.18.1", "unified_v20"),
+        ("0.19.0", "unified_v21"),
+    } or meta.get("formulation") != "particle-joint2-r16-v1":
+        raise ValueError("This trace check requires a supported Joint2 text fit")
+    steps = meta["updates"]
+    if (
+        type(rows) is not int
+        or rows < 1
+        or not 1 <= steps <= meta["schedule_horizon"]
+        or [m["step"] for m in metrics] != list(range(steps + 1))
+    ):
+        raise ValueError("Invalid text fit size or update sequence")
+    for m in metrics[1:]:
+        scales = [
+            k for k in m if k.startswith("unified_") and k.endswith("_step_scale")
+        ]
+        if scales != [preset + "_step_scale"] or not math.isfinite(m[scales[0]]):
+            raise ValueError("Unexpected critic formulation in the update trace")
+
+    result = {"updates": steps, "rows": rows, "batch_size": 2}
+    # Independent CPU permutations mirror ConditionalParticleGAN._sample_ids.
+    # Vibe always requests two rows per phase, including at epoch boundaries.
+    for phase, offset, term in (("g", 30, "prior_regularization"), ("d", 10, "d_pen")):
+        stream = torch.Generator(device="cpu").manual_seed(meta["seed"] + offset)
+        draws = (
+            i
+            for _ in range((2 * steps + rows - 1) // rows)
+            for i in torch.randperm(rows, generator=stream).tolist()
+        )
+        exposures = [0] * rows
+        unique = nonzero = 0
+        for m in metrics[1:]:
+            batch = [next(draws), next(draws)]
+            for i in batch:
+                unique += exposures[i] == 0
+                exposures[i] += 1
+            if (
+                m[phase + "_rows"] != batch
+                or m[phase + "_row_exposures"] != m["step"] * 2
+                or m[phase + "_unique_rows"] != unique
+            ):
+                raise ValueError(f"Unexpected {phase} draws at update {m['step']}")
+            adv, reg, loss = m[phase + "_adv"], m[term], m[phase + "_loss"]
+            if not all(
+                type(v) in (int, float) and math.isfinite(v) for v in (adv, reg, loss)
+            ):
+                raise ValueError("Expected finite loss terms")
+            total = struct.unpack("f", struct.pack("f", adv + reg))[0]
+            if total != loss:
+                raise ValueError(f"Inconsistent {phase} loss at update {m['step']}")
+            nonzero += reg != 0
+        result[phase] = {
+            "draws": 2 * steps,
+            "unique_rows": unique,
+            "min_visits": min(exposures),
+            "max_visits": max(exposures),
+            "nonzero_" + term: nonzero,
+        }
+    return result
+
+
+def check_fit(root, meta, checksum):
+    """Use the original Studio fit directory containing the optimizer log."""
+    from particle_sliders.calibration import read_record
+    from particle_sliders_vibe import digest, read_json
+    from particle_sliders_vibe.text_workflow import evaluation_plan, load_completed_fit
+
+    teachers = read_json(root / "teachers.json")
+    binding = teachers["binding"]
+    record = load_completed_fit(
+        root,
+        teachers["vibe"],
+        binding,
+        evaluation_plan(meta["identity"]["model"], binding["max_tokens"]),
+    )
+    _, raw = read_record(root / "trained.safetensors", "text_vibe")
+    if raw != record["fit"] or any(meta.get(k) != v for k, v in raw.items()):
+        raise ValueError("Export differs from the recorded training recipe")
+    if checksum != record["raw_sha256"]:
+        export = read_json(root / "publication.json")
+        if (
+            export["fit_sha256"] != digest(record)
+            or export["adapter_sha256"] != checksum
+        ):
+            raise ValueError("Artifact does not match this fit's publication")
+    trace = root / "metrics.jsonl"
+    metrics = [json.loads(line) for line in trace.read_text().splitlines()]
+    return check_trace(metrics, raw, record["frozen_rows"])
+
+
+def check_artifact(path, model, targets, formulation, *, fresh=None, fit=None):
     from particle_sliders.calibration import read_calibration, read_record
     from particle_sliders_vibe.text_model import raw_text_format, raw_weight_policy
 
@@ -131,7 +229,7 @@ def check_artifact(path, model, targets, formulation, *, fresh=None):
     cal = read_calibration(meta, warn=False)
     with path.open("rb") as stream:
         sha = file_digest(stream, "sha256").hexdigest()
-    return {
+    result = {
         "sha256": sha,
         "calibrated": cal.calibrated,
         "alpha": cal.alpha if cal.calibrated else None,
@@ -142,6 +240,9 @@ def check_artifact(path, model, targets, formulation, *, fresh=None):
         "updates": meta["updates"],
         "rates": meta["rates"],
     }
+    if fit:
+        result["trace"] = check_fit(fit, meta, sha)
+    return result
 
 
 def check_sessions(model):
@@ -191,6 +292,7 @@ def inspect(
     expect_engine=None,
     defaults=None,
     fresh=False,
+    fit=None,
 ):
     from particle_sliders_vibe.text_backend import text_backend
 
@@ -230,6 +332,8 @@ def inspect(
         result["selection"] = check_defaults(defaults, result["engine"])
     if fresh and not artifact:
         raise ValueError("Supply an artifact for a fresh fit check")
+    if fit and not artifact:
+        raise ValueError("Supply an artifact to verify the fit trace")
     if artifact:
         result["artifact"] = check_artifact(
             artifact,
@@ -237,6 +341,7 @@ def inspect(
             targets,
             formulation,
             fresh=result["engine"] if fresh else None,
+            fit=fit,
         )
     if sessions:
         result["sessions"] = check_sessions(model)
@@ -256,6 +361,9 @@ def main():
     )
     parser.add_argument(
         "--artifact", type=Path, help="Native RAW or calibrated Vibe file"
+    )
+    parser.add_argument(
+        "--fit", type=Path, help="Original Joint2 text fit with its metrics.jsonl"
     )
     parser.add_argument(
         "--sessions",
@@ -282,6 +390,7 @@ def main():
         expect_engine=args.expect_engine,
         defaults=args.defaults,
         fresh=args.fresh,
+        fit=args.fit,
     )
     print(json.dumps(report, sort_keys=True, indent=2))
 
