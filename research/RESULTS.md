@@ -393,3 +393,15 @@ Each [pair](kvothe-speaker.json) gives similar advice and tells a similar incide
 We also [rescored two actual Silver Pipes answers](kvothe-speaker-measurements.json) from raw strength 2. The library speaker denied playing the lute. Studio originally gave that answer 0.7425. Repeating the built-in check gave 0.7825, and the revised check gave 0.2625. The garden speaker identified as a smith and received 0.0950 on the repeated built-in check and 0.0450 on the revised check.
 
 We selected those two failures before writing this diagnostic. They helped design the new instruction. The results demonstrate better separation on these examples. They do not establish performance on new replies. The experiment changed neither the live ranking nor the trained weights.
+
+### Did Studio send the expected question?
+
+We [reconstructed the judge requests](studio_judge.py) from the actual visible replies in three completed Studio studies. The content hashes matched the saved request identifiers. Every grade in the teaching, strength and available conversion records matched the normalized reading from the corresponding receipt. All three jobs used the built-in effect question. This rules out an unexpected instruction substitution in those records. It does not establish that the scores measure the intended voice.
+
+| Study | Teaching readings | Ranking readings | Conversion readings | Distinct requests |
+| --- | ---: | ---: | ---: | ---: |
+| Road | 90 | 196 | 0 | 190 |
+| Encore | 90 | 201 | 4 | 196 |
+| Broken String | 89 | 152 | 4 | 164 |
+
+Counts include reuses of the same control. Road has no completed conversion report. Two capped replies on Road, one on Encore and two on Broken String received no score. One blank teaching reply on Broken String received the local failure score. None of those cases generated a judge request. We used the original receipts alongside the later jobs that resumed calibration or reused the frozen examples.

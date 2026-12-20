@@ -264,3 +264,16 @@ Reserve [The Last Copper](kvothe-copper.json) for a fresh Studio fit if both Sil
 Use Studio’s per-model training settings for this job only. Restore the earlier settings after submission. Count the admitted teaching replies that describe the speaker playing, check for repeated openings and verify the questions actually sent to the judge. At inference, provide only the eight reserved requests with the slider off, at zero for the first control and at weight 1. Run [check_demo.py](check_demo.py) with the new plan and the original, unmodified judge question. Keep the threshold of a mean gain of at least +0.20, at least four gains of +0.10 or more, and all pairs intact.
 
 Read all eight pairs. For a character pass, at least four adapted replies must also answer the request and use a specific personal musical experience to explain the answer. Exclude an experience already present in the control, a repeated anecdote, a generic analogy, an address to the character or a contradictory identity. Check the practical advice, requested length and variety of openings separately. Compare one example with Studio Generate.
+
+### Check the questions sent to the judge
+
+The Vibe fit records the base questions. Studio applies an effect override when sending a request. To verify which wording was used, run [studio_judge.py](studio_judge.py) on CPU. Supply the original private fit and Studio’s `provider-readings` folder. Repeat `--receipts` for any earlier jobs that contributed saved grades to this fit.
+
+```sh
+python research/studio_judge.py --plan research/kvothe-pipes.json \
+    --fit "$FIT" --receipts "$READINGS"
+```
+
+The script reconstructs the request from the question, answer and study instructions, checks the SHA-256 identifier against the receipt and normalizes the two raw judge readings again. It checks scored candidates and controls as well as the selected answers. Reused controls count toward the reading total each time, but only once toward unique requests. Empty replies receive the local failure score. A capped reply cannot receive any score.
+
+This check supports the JEV chat questions and the Studio effect override in these studies. It makes no network requests. Its output contains aggregate counts. The original receipt files contain conversations and should stay private.
