@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
-from particle_sliders_vibe import read_json
+from particle_sliders_vibe import file_digest, read_json
 from transformers import AutoTokenizer
 
 from muse_glimmer_sliders import native
@@ -45,8 +45,8 @@ def locate(tokenizer, reply, word):
     raise ValueError("Could not align the word to its token prefix")
 
 
-def match_rows(host, pairs, rows):
-    """Recover the actual histories from both saved input branches."""
+def indexed_rows(host, pairs, rows):
+    """Map each exact prefix to its stored row, preserving optimizer order."""
     buckets = {}
     for pair in pairs:
         key = tuple(MuseGlimmer.encode(host, pair["prompt"]).tolist()[0])
@@ -55,8 +55,8 @@ def match_rows(host, pairs, rows):
         target = tuple(
             MuseGlimmer.encode(host, pair["prompt"], pair["cue"]).tolist()[0]
         )
-        buckets[key] = (target, set())
-    for prepared in rows:
+        buckets[key] = (target, {})
+    for index, prepared in enumerate(rows):
         row = prepared.row
         suffix = tuple(row.latent.tolist()[0])
         n, p = (tuple(t.tolist()[0]) for t in (row.neutral, row.positive))
@@ -66,10 +66,45 @@ def match_rows(host, pairs, rows):
         target, observations = buckets[plain]
         if n != plain + suffix or p != target + suffix or suffix in observations:
             raise ValueError("Different or duplicate continuation history")
-        observations.add(suffix)
+        observations[suffix] = index
     if any(not seen for _, seen in buckets.values()):
         raise ValueError("Missing training examples")
     return [seen for _, seen in buckets.values()]
+
+
+def match_rows(host, pairs, rows):
+    """Recover the actual histories from both saved input branches."""
+    return [set(seen) for seen in indexed_rows(host, pairs, rows)]
+
+
+def draw_counts(tokenizer, pairs, indices, word, metrics):
+    """Count draws at each decision, including overlap between categories."""
+    groups = {"first": set(), "first_difference": set(), "first_word_use": set()}
+    for pair, index in zip(pairs, indices, strict=True):
+        p, n = (pair[k]["tokens"] for k in ("positive", "neutral"))
+        change = next(
+            (tuple(p[:i]) for i, (a, b) in enumerate(zip(p, n)) if a != b), None
+        )
+        word_prefix = locate(tokenizer, pair["positive"], word)
+        for key, prefix in (
+            ("first", ()),
+            ("first_difference", change),
+            ("first_word_use", word_prefix),
+        ):
+            if prefix in index:
+                groups[key].add(index[prefix])
+    samples = {
+        phase: Counter(i for row in metrics[1:] for i in row[phase + "_rows"])
+        for phase in ("g", "d")
+    }
+    return {
+        key: {
+            "positions": len(rows),
+            "generator": sum(samples["g"][i] for i in rows),
+            "critic": sum(samples["d"][i] for i in rows),
+        }
+        for key, rows in groups.items()
+    }
 
 
 def count(tokenizer, pairs, saved, word):
@@ -93,13 +128,14 @@ def count(tokenizer, pairs, saved, word):
     }
 
 
-def load_observations(fit, snapshot):
+def load_observations(fit, snapshot, *, indexed=False):
     teachers = read_json(fit / "teachers.json")
     rows = native._rows({"frozen_source": fit, "vibe": teachers["vibe"]})
     pairs = teachers["qualified"]
     tokenizer = AutoTokenizer.from_pretrained(snapshot, local_files_only=True)
     host = SimpleNamespace(device="cpu", tokenizer=tokenizer)
-    return tokenizer, pairs, match_rows(host, pairs, rows)
+    reader = indexed_rows if indexed else match_rows
+    return tokenizer, pairs, reader(host, pairs, rows)
 
 
 def verify_observations(fit, snapshot, policy):
@@ -113,9 +149,26 @@ def verify_observations(fit, snapshot, policy):
     return sum(map(len, actual))
 
 
-def audit(fit, snapshot, word):
-    tokenizer, pairs, saved = load_observations(fit, snapshot)
+def audit(fit, snapshot, word, *, draws=False):
+    tokenizer, pairs, saved = load_observations(fit, snapshot, indexed=draws)
     result = count(tokenizer, pairs, saved, word)
+    if draws:
+        from runpy import run_path
+
+        helper = (
+            Path(__file__).resolve().parents[1]
+            / "skills/add-particle-slider-model/scripts/check_text_binding.py"
+        )
+        check = run_path(str(helper))["check_fit"]
+        meta = read_json(fit / "fit-complete.json")["fit"]
+        trace = check(fit, meta, file_digest(fit / "trained.safetensors"))
+        metrics = [
+            json.loads(line)
+            for line in (fit / "metrics.jsonl").read_text().splitlines()
+        ]
+        result["updates"] = trace["updates"]
+        result["draws_per_network"] = trace["g"]["draws"]
+        result["draws"] = draw_counts(tokenizer, pairs, saved, word, metrics)
     return {"observations": sum(map(len, saved)), **result}
 
 
@@ -124,5 +177,14 @@ if __name__ == "__main__":
     parser.add_argument("--snapshot", type=Path, required=True)
     parser.add_argument("--fit", type=Path, required=True)
     parser.add_argument("--word", required=True)
+    parser.add_argument(
+        "--draws",
+        action="store_true",
+        help="Verify the complete optimizer run and count actual visits",
+    )
     args = parser.parse_args()
-    print(json.dumps(audit(args.fit, args.snapshot, args.word), indent=2))
+    print(
+        json.dumps(
+            audit(args.fit, args.snapshot, args.word, draws=args.draws), indent=2
+        )
+    )

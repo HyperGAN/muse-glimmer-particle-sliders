@@ -170,6 +170,36 @@ def test_planned_observations_require_the_actual_prefixes(monkeypatch):
         verify("fit", "snapshot", "consecutive")
 
 
+def test_word_draws_use_actual_row_order_and_both_phase_streams(tiny):
+    from research.word_positions import draw_counts, indexed_rows
+
+    pair = example()
+    pair["positive"].update(tokens=[*map(ord, "MY LUTE"), 2], text="MY LUTE")
+    pair["neutral"]["tokens"] = [*map(ord, "MY HAIR"), 2]
+    rows = trajectory.prepare(tiny, [pair], policy=trajectory.openings)
+    # Put the prefix before "lute" at row zero, the empty prefix at row three.
+    rows[0], rows[3] = rows[3], rows[0]
+    table = indexed_rows(tiny, [pair], rows)
+    metrics = [
+        {"step": 0},
+        {"g_rows": [3, 0], "d_rows": [3, 1]},
+        {"g_rows": [1, 0], "d_rows": [2, 3]},
+    ]
+    result = draw_counts(tiny.tokenizer, [pair], table, "lute", metrics)
+    assert result["first"] == {"positions": 1, "generator": 1, "critic": 2}
+    assert (
+        result["first_word_use"]
+        == result["first_difference"]
+        == {
+            "positions": 1,
+            "generator": 2,
+            "critic": 0,
+        }
+    )
+    missing = draw_counts(tiny.tokenizer, [pair], table, "Eolian", metrics)
+    assert missing["first_word_use"] == {"positions": 0, "generator": 0, "critic": 0}
+
+
 def test_word_coverage_requires_the_exact_teacher_history(tiny):
     from research.word_positions import count
 
