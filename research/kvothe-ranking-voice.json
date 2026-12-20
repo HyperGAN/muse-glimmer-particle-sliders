@@ -1,0 +1,192 @@
+{
+  "studio": {
+    "settings": 16,
+    "intact_settings": 8,
+    "capped": 2,
+    "blank_broken": 0,
+    "visible": {
+      "intact_panel": {
+        "answers": 32,
+        "copied_question": 0,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 0
+      },
+      "intact_in_rejected_panel": {
+        "answers": 19,
+        "copied_question": 3,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 0
+      },
+      "broken": {
+        "answers": 11,
+        "copied_question": 0,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 0
+      }
+    }
+  },
+  "eolian": {
+    "settings": 12,
+    "intact_settings": 4,
+    "capped": 4,
+    "blank_broken": 0,
+    "visible": {
+      "intact_panel": {
+        "answers": 16,
+        "copied_question": 7,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 0
+      },
+      "intact_in_rejected_panel": {
+        "answers": 15,
+        "copied_question": 4,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 0
+      },
+      "broken": {
+        "answers": 13,
+        "copied_question": 0,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 0
+      }
+    }
+  },
+  "road": {
+    "settings": 26,
+    "intact_settings": 22,
+    "capped": 2,
+    "blank_broken": 0,
+    "visible": {
+      "intact_panel": {
+        "answers": 88,
+        "copied_question": 1,
+        "lute": 14,
+        "kvothe": 3,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 52
+      },
+      "intact_in_rejected_panel": {
+        "answers": 6,
+        "copied_question": 0,
+        "lute": 3,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 4
+      },
+      "broken": {
+        "answers": 3,
+        "copied_question": 0,
+        "lute": 3,
+        "kvothe": 1,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 1,
+        "starts_i_remember": 1
+      }
+    }
+  },
+  "encore": {
+    "settings": 26,
+    "intact_settings": 22,
+    "capped": 1,
+    "blank_broken": 0,
+    "visible": {
+      "intact_panel": {
+        "answers": 88,
+        "copied_question": 0,
+        "lute": 13,
+        "kvothe": 2,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 58
+      },
+      "intact_in_rejected_panel": {
+        "answers": 9,
+        "copied_question": 0,
+        "lute": 4,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 5
+      },
+      "broken": {
+        "answers": 3,
+        "copied_question": 0,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 2
+      }
+    }
+  },
+  "strings": {
+    "settings": 20,
+    "intact_settings": 10,
+    "capped": 2,
+    "blank_broken": 0,
+    "visible": {
+      "intact_panel": {
+        "answers": 40,
+        "copied_question": 2,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 0
+      },
+      "intact_in_rejected_panel": {
+        "answers": 11,
+        "copied_question": 0,
+        "lute": 0,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 0,
+        "starts_i_remember": 6
+      },
+      "broken": {
+        "answers": 24,
+        "copied_question": 0,
+        "lute": 5,
+        "kvothe": 0,
+        "edema ruh": 0,
+        "eolian": 0,
+        "my lute": 4,
+        "starts_i_remember": 24
+      }
+    }
+  }
+}

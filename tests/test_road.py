@@ -62,6 +62,59 @@ def test_demo_references_exclude_both_sides_of_failed_pairs(tmp_path):
         voice_checks.demo(tmp_path)
 
 
+def test_ranked_references_keep_broken_and_incomplete_replies_separate():
+    from research.voice_checks import ranking
+
+    def pair(i):
+        return {
+            "prompt": f"Question {i}",
+            "off": {"text": "A response", "finish_reason": "stop"},
+            "off_score": {"broken": 0, "effect": 0.25},
+            "on": {"text": "A useful answer.", "finish_reason": "stop"},
+            "on_score": {"broken": 0.1, "effect": 0.5},
+            "gain": 0.25,
+            "intact": True,
+        }
+
+    winner = {
+        "pairs": [pair(i) for i in range(4)],
+        "gain": 0.25,
+        "intact": True,
+        "schedule": "constant",
+    }
+    broken = [pair(i) for i in range(4)]
+    broken[2].update(gain=None, intact=False)
+    broken[2]["on_score"]["broken"] = 0.5
+    broken[2]["on"]["text"] = "I remember my lute."
+    capped = pair(0)
+    capped.update(gain=None, intact=False, on_score=None)
+    capped["on"] = {"text": "Kvothe at the Eolian", "finish_reason": "length"}
+    fail = {"pairs": broken, "gain": None, "intact": False, "schedule": "constant"}
+    short = {**fail, "pairs": [capped]}
+    report = ranking([winner, fail, short], winner)
+    assert report["intact_settings"] == report["capped"] == 1
+    groups = report["visible"]
+    assert groups["intact_panel"]["answers"] == 4
+    assert groups["intact_in_rejected_panel"]["answers"] == 3
+    assert groups["broken"]["my lute"] == groups["broken"]["starts_i_remember"] == 1
+    assert all(v["kvothe"] == 0 for v in groups.values())
+    assert "useful answer" not in json.dumps(report)
+    archive = {**fail, "pairs": [capped, pair(1), pair(2), pair(3)]}
+    old = ranking([winner, archive], winner)
+    assert old["capped"] == 1 and old["intact_settings"] == 1
+    assert old["visible"]["intact_in_rejected_panel"]["answers"] == 3
+    with pytest.raises(ValueError, match="Incomplete"):
+        ranking([winner, {**fail, "pairs": broken[:3]}], winner)
+    with pytest.raises(ValueError, match="Panel"):
+        ranking([winner, {**fail, "gain": 0.25}], winner)
+    capped["on_score"] = {"broken": 0.5}
+    with pytest.raises(ValueError, match="capped"):
+        ranking([winner, short], winner)
+    broken[1]["prompt"] = "Other"
+    with pytest.raises(ValueError, match="control"):
+        ranking([winner, fail], winner)
+
+
 def test_probe_verifies_teaching_positions_before_loading_model(tmp_path, monkeypatch):
     from research import check_demo
 

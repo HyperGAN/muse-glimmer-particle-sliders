@@ -322,3 +322,21 @@ The refit matched the [shared text selection](https://github.com/HyperGAN/partic
 At eight fixed positions, the number of top token choices that agreed with the teacher rose from five to seven. Mean KL divergence from the teacher fell from 2.5715 to 0.8120. At the same raw strength of 1, the free reply at step 224 described shaking hands in an orchestra and left the audition question unanswered. Reading a full reply matters even when the individual predictions improve.
 
 The worker saved the complete weights before the memory check stopped calibration. **Finish from saved weights** started a new Studio job. We compared the weights, fit record, teacher file, frozen manifest and targets byte for byte. All five matched. The new job ran no optimizer updates.
+
+## What survived the strength search?
+
+**Broken String produced five replies mentioning a lute. All five left the question unanswered.** On the choir question, for example, the model recalled a tavern crowd laughing before the musician sang. It stopped before suggesting how a choir could help new singers.
+
+We [replayed the searches](voice_checks.py) from five Studio fits. The [counts](kvothe-ranking-voice.json) below cover answers at strengths where all four replies passed the integrity check. Each fit repeats four questions at different strengths. These are calibration readings, so many answers are related or identical.
+
+| Fit | Intact strengths | Answers | Started with “I remember” | Said “lute” | Said “my lute” |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First Studio fit | 8/16 | 32 | 0 | 0 | 0 |
+| Eolian | 4/12 | 16 | 0 | 0 | 0 |
+| Road | 22/26 | 88 | 52 | 14 | 0 |
+| Encore | 22/26 | 88 | 58 | 13 | 0 |
+| Broken String | 10/20 | 40 | 0 | 0 | 0 |
+
+The ten rejected Broken String strengths produced another 37 replies. Eleven passed individually. All 24 judged broken began with “I remember”, including the five that mentioned a lute. Two more exhausted the 4,096-token limit and received no reading. A second recovery carried forward all four controls and 13 graded replies without changing any bytes. It restarted at question two of raw strength 0.625 and excluded that generation when it reached the limit.
+
+Studio chose the lowest strength tied for the highest mean gain, 0.18359375. The gain was only **+0.000625**. The native export passed token replay. The stronger effect on the first words of the answer can coexist with failure to complete the task. The [Silver Pipes plan](kvothe-pipes.json) asks the speaker to answer first and work a musical comparison into the advice.

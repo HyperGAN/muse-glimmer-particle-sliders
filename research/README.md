@@ -214,6 +214,8 @@ The [reference measurements](kvothe-strings-refit.json) contain aggregate result
 
 ### Check repetition on a completed demo
 
+Run `python research/voice_checks.py --fit "$FIT"` on the final Studio directory to replay the constant-strength search. It checks the four controls, the stopping and grading decisions and the saved gains. It counts visible references separately in complete panels, intact replies at rejected settings and broken replies. A capped generation never contributes a reference. Repeated questions across strengths count once per sampled answer, including identical answers.
+
 Run `python research/voice_checks.py --demo "$NEW_TEST"` on the directory written by `check_demo.py`. This rechecks the gains, failed cases and numerical verdict on CPU. The output contains aggregate counts only. A failed pair excludes both answers from the counts and still invalidates the panel mean.
 
 The report counts “my lute” separately from any mention of the instrument. It also gives the largest number of replies starting with the same six words, ignoring case and punctuation. Shorter replies cannot form such a group. Median word counts use whitespace and token counts include the stop token. Review the actual speaker, story and usefulness of the advice in the private answers.

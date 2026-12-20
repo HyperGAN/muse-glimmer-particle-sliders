@@ -5,7 +5,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
-from statistics import median
+from statistics import fmean, median
 
 if __package__:
     from . import compare
@@ -80,6 +80,85 @@ def describe(rows):
     }
 
 
+def ranking(settings, winner):
+    """Separate complete panels from intact and failed answers at rejected doses."""
+    controls = [(p["prompt"], p["off"], p["off_score"]) for p in winner["pairs"]]
+    if len(controls) != 4 or not winner["intact"] or winner not in settings:
+        raise ValueError("Expected a selected four-question ranking")
+    buckets = {"intact_panel": [], "intact_in_rejected_panel": [], "broken": []}
+    capped = blank = intact = 0
+    for row in settings:
+        pairs = row["pairs"]
+        if not 1 <= len(pairs) <= len(controls) or row["schedule"] != "constant":
+            raise ValueError("Expected a constant strength on the same panel")
+        gains = []
+        for i, p in enumerate(pairs):
+            if (p["prompt"], p["off"], p["off_score"]) != controls[i]:
+                raise ValueError("Ranking control changed")
+            if p["off"]["finish_reason"] != "stop" or p["off_score"]["broken"] >= 0.5:
+                raise ValueError("Invalid control")
+            reply, score = p["on"], p["on_score"]
+            if reply["finish_reason"] == "length":
+                # Archived fits sampled all four questions after a cap. The
+                # current host ends a rejected panel at its first capped reply.
+                if (
+                    score is not None
+                    or (len(pairs) < len(controls) and i != len(pairs) - 1)
+                    or p["intact"]
+                    or p["gain"] is not None
+                ):
+                    raise ValueError("Invalid capped reply")
+                capped += 1
+                continue
+            if reply["finish_reason"] != "stop" or not score:
+                raise ValueError("Missing complete reading")
+            valid = score["broken"] < 0.5
+            gain = score["effect"] - p["off_score"]["effect"] if valid else None
+            if p["intact"] != valid or p["gain"] != gain:
+                raise ValueError("Reply and score disagree")
+            if valid:
+                gains.append(gain)
+                bucket = "intact_panel" if row["intact"] else "intact_in_rejected_panel"
+            elif not reply["text"].strip():
+                blank += 1
+                continue
+            else:
+                bucket = "broken"
+            buckets[bucket].append((p["prompt"], reply["text"]))
+        if len(pairs) < len(controls) and pairs[-1]["on"]["finish_reason"] != "length":
+            raise ValueError("Incomplete ranking panel")
+        ok = len(gains) == len(controls)
+        if row["intact"] != ok or row["gain"] != (fmean(gains) if ok else None):
+            raise ValueError("Panel and readings disagree")
+        intact += ok
+    return {
+        "settings": len(settings),
+        "intact_settings": intact,
+        "capped": capped,
+        "blank_broken": blank,
+        "visible": {
+            name: {
+                **counts(pairs),
+                "my lute": sum(" my lute " in words(t) for _, t in pairs),
+                "starts_i_remember": sum(
+                    words(t).startswith(" i remember ") for _, t in pairs
+                ),
+            }
+            for name, pairs in buckets.items()
+        },
+    }
+
+
+def calibration(root):
+    """Replay the scalar search before counting references in a finished Studio fit."""
+    from particle_sliders.scalar_search import verify_search
+
+    settings = compare.read_json(root / "strengths.json")
+    winner = compare.read_json(root / "publication.json")["report"]["ranking"]
+    verify_search([(row["alpha"], row["gain"]) for row in settings], winner["alpha"])
+    return ranking(settings, winner)
+
+
 def demo(root):
     """Recheck the matched readings. Never drop a failure from the verdict."""
     if __package__:
@@ -127,5 +206,8 @@ def demo(root):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--demo", type=Path, required=True)
-    print(json.dumps(demo(parser.parse_args().demo), indent=2))
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--demo", type=Path)
+    group.add_argument("--fit", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(demo(args.demo) if args.demo else calibration(args.fit), indent=2))
