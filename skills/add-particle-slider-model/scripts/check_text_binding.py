@@ -172,6 +172,42 @@ def check_trace(metrics, meta, rows):
     return result
 
 
+def check_conditions(root, receipt, count):
+    """Rebuild the ordered Joint2 conditions independent of the trainer's packer."""
+    import torch
+    from particle_sliders import engine
+
+    rows = torch.load(root / "frozen-targets.pt", map_location="cpu", weights_only=True)
+    if not isinstance(rows, list) or not rows or len(rows) != count:
+        raise ValueError("Frozen response count differs from the text fit")
+    # Core hashes a dataclass by its fields. Vibe stores the same fields as dicts.
+    if engine._hash(rows) != receipt.get("rows_sha256"):
+        raise ValueError("Frozen rows differ from the ordered training inputs")
+    width = None
+    parts = []
+    for row in rows:
+        for side in ("target", "neutral"):
+            vector = row.get(side) if isinstance(row, dict) else None
+            if (
+                not isinstance(vector, torch.Tensor)
+                or not vector.is_floating_point()
+                or vector.ndim != 2
+                or vector.size(0) != 1
+                or not vector.size(1)
+                or (width is not None and vector.size(1) != width)
+            ):
+                raise ValueError("Expected matched native final-token vectors")
+            width = vector.size(1)
+            parts.append(vector)
+    # Joint2 conditions hold absolute [target, neutral] pairs, in row order.
+    conditions = torch.cat(parts).float().reshape(count, 2 * width)
+    if not torch.isfinite(conditions).all():
+        raise ValueError("Nonfinite critic conditions")
+    if engine._hash(conditions) != receipt.get("conditions_sha256"):
+        raise ValueError("Critic conditions differ from frozen target-neutral pairs")
+    return {"order": "target-neutral", "response_width": width}
+
+
 def check_fit(root, meta, checksum):
     """Use the original Studio fit directory containing the optimizer log."""
     from particle_sliders.calibration import read_record
@@ -198,7 +234,10 @@ def check_fit(root, meta, checksum):
             raise ValueError("Artifact does not match this fit's publication")
     trace = root / "metrics.jsonl"
     metrics = [json.loads(line) for line in trace.read_text().splitlines()]
-    return check_trace(metrics, raw, record["frozen_rows"])
+    count = record["frozen_rows"]
+    trace = check_trace(metrics, raw, count)
+    trace["conditions"] = check_conditions(root, raw.get("engine") or {}, count)
+    return trace
 
 
 def check_artifact(path, model, targets, formulation, *, fresh=None, fit=None):
@@ -347,6 +386,10 @@ def inspect(
         result["sessions"] = check_sessions(model)
         if result["sessions"]["pg_version"] != result["engine"]["version"]:
             raise ValueError("Response sessions and fresh training engine disagree")
+        if fit:
+            width = result["artifact"]["trace"]["conditions"]["response_width"]
+            if tuple(result["sessions"]["response_shape"]) != (1, width):
+                raise ValueError("Frozen vectors differ from the native response shape")
     return result
 
 

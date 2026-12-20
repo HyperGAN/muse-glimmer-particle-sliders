@@ -282,3 +282,46 @@ def test_skill_replays_both_row_streams_and_float32_objectives():
         check(log[:-1], meta, 3)
     with pytest.raises(ValueError, match="Joint2"):
         check(log, {**meta, "preset": "unified_v20"}, 3)
+
+
+def test_skill_binds_the_ordered_frozen_rows_and_critic_conditions(tmp_path):
+    import torch
+    from particle_sliders import engine
+    from particle_sliders.anima_v2 import pair_condition
+
+    check = run_path(str(SCRIPTS / "check_text_binding.py"))["check_conditions"]
+    path = tmp_path / "frozen-targets.pt"
+    targets = torch.tensor([[1.5, 2.25], [0.25, 0.5]])
+    controls = torch.tensor([[0.5, 1.25], [2.5, 3.75]])
+    rows = [
+        {"row": {"latent": torch.tensor([i])}, "target": t[None], "neutral": n[None]}
+        for i, (t, n) in enumerate(zip(targets, controls))
+    ]
+    receipt = {
+        "rows_sha256": engine._hash(rows),
+        "conditions_sha256": engine._hash(pair_condition(targets, controls)),
+    }
+    torch.save(rows, path)
+    assert check(tmp_path, receipt, 2) == {
+        "order": "target-neutral",
+        "response_width": 2,
+    }
+    with pytest.raises(ValueError, match="count"):
+        check(tmp_path, receipt, 1)
+    for wrong in (
+        pair_condition(controls, targets),
+        pair_condition(targets - controls, controls),
+    ):
+        with pytest.raises(ValueError, match="target-neutral"):
+            check(tmp_path, dict(receipt, conditions_sha256=engine._hash(wrong)), 2)
+    torch.save(rows[::-1], path)
+    with pytest.raises(ValueError, match="ordered"):
+        check(tmp_path, receipt, 2)
+    rows[0]["target"] = torch.ones(1, 3)
+    torch.save(rows, path)
+    with pytest.raises(ValueError, match="vectors"):
+        check(tmp_path, dict(receipt, rows_sha256=engine._hash(rows)), 2)
+    rows[0]["target"] = torch.tensor([[1.5, float("nan")]])
+    torch.save(rows, path)
+    with pytest.raises(ValueError, match="Nonfinite"):
+        check(tmp_path, dict(receipt, rows_sha256=engine._hash(rows)), 2)
