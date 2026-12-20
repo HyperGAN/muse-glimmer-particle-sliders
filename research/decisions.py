@@ -1,6 +1,7 @@
 """Read next-token choices at identical teacher histories, without generation or scoring."""
 
 import torch
+from particle_sliders.calibration import effective_dose
 from particle_sliders_vibe.text_device import check_resources
 
 
@@ -14,6 +15,13 @@ def probe(host, pairs, key, strength, offsets=(0, 1, 2, 4, 8, 12)):
         or len(set(offsets)) != len(offsets)
     ):
         raise ValueError("Need pairs and distinct non-negative offsets")
+    if key not in host.mixer.adapters:
+        raise ValueError("Attach the slider before probing its decisions")
+    if host.profiles.get(key, "constant") != "constant":
+        raise ValueError("Whole-prefix probes require a constant strength schedule")
+    # The mixer takes raw doses. Match TextModel.reply for a calibrated export.
+    # A RAW loaded with calibrated=False records an alpha of one.
+    dose = effective_dose(strength, host.alphas.get(key, 1.0))
     rows = {str(i): [] for i in offsets}
     for pair in pairs:
         t = pair["positive"]
@@ -29,7 +37,7 @@ def probe(host, pairs, key, strength, offsets=(0, 1, 2, 4, 8, 12)):
             n, p = [torch.cat((prefix, history), dim=1) for prefix in (plain, cued)]
             with host.mixer.scales({}):
                 a, b = host.response(n), host.response(p)
-            with host.mixer.scales({key: strength}):
+            with host.mixer.scales({key: dose}):
                 c = host.response(n)
             logits = host.next_token_logits(torch.cat([a, b, c])).float()
             if not torch.isfinite(logits).all():
@@ -79,13 +87,14 @@ def main():
     verify_publication(a.fit, a.adapter, plan, snapshot=a.snapshot)
     pairs = read_json(a.fit / "teachers.json")["qualified"]
     with text_host(MODEL, a.snapshot, max_tokens=plan["max_tokens"]) as host:
-        meta = host.load_adapter("probe", a.adapter)
+        host.load_adapter("probe", a.adapter)
         result = probe(host, pairs, "probe", 1.0)
+        raw_strength = effective_dose(result["strength"], host.alphas["probe"])
     write_json(
         a.out,
         {
             "artifact_sha256": file_digest(a.adapter),
-            "raw_strength": meta["alpha"],
+            "raw_strength": raw_strength,
             **result,
         },
     )

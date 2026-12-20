@@ -101,6 +101,8 @@ To reproduce the training setup in Studio, apply only the plan's `writer_system`
 
 Use the trusted Studio fit, its downloaded native slider and its original study plan. The [probe](decisions.py) compares greedy next tokens with the same continuation under all three conditions. It requires no remote scorer and reports aggregate counts only.
 
+The probe uses Studio weight 1 and multiplies by the calibration stored in the export. For example, Encore uses raw strength 3.599609375 at weight 1. The rate comparison loads uncalibrated weights, so it uses raw strength 1. This full-prefix diagnostic supports constant schedules only. The original Eolian export already had a multiplier of 1.
+
 ```sh
 python research/decisions.py --snapshot "$SNAPSHOT" --fit "$EOLIAN_FIT" \
     --adapter "$EOLIAN_SLIDER" --plan research/kvothe-eolian.json --out "$NEW_RESULT"

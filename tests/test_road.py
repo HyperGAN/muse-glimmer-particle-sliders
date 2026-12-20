@@ -153,6 +153,37 @@ def test_opening_comparison_uses_same_prefix_without_next_token(tiny):
         decisions.probe(tiny, [pair], "probe", 1)
 
 
+@pytest.mark.parametrize(
+    "alpha,weight,expected",
+    [(3.599609375, 1, 3.599609375), (0.18359375, 0.5, 0.091796875), (1, 1, 1)],
+)
+def test_decisions_apply_calibration_once(tiny, monkeypatch, alpha, weight, expected):
+    pair = {
+        "prompt": "Where?",
+        "cue": "Sing",
+        "positive": {"tokens": [4, 2], "finish_reason": "stop"},
+    }
+    with pytest.raises(ValueError, match="Attach"):
+        decisions.probe(tiny, [pair], "probe", weight)
+    tiny.new_adapter("probe")
+    tiny.alphas["probe"] = alpha
+    responses = []
+    forward = tiny.response
+
+    def observe(ids):
+        responses.append(tiny.mixer.strengths.copy())
+        return forward(ids)
+
+    monkeypatch.setattr(tiny, "response", observe)
+    result = decisions.probe(tiny, [pair], "probe", weight, offsets=(0,))
+    assert responses == [{}, {}, {"probe": expected}]
+    assert result["strength"] == weight
+    assert tiny.mixer.strengths == {"probe": 0.0}
+    tiny.profiles["probe"] = "early"
+    with pytest.raises(ValueError, match="constant"):
+        decisions.probe(tiny, [pair], "probe", weight)
+
+
 def test_observations_partition_choices():
     s = decisions.summary(
         [(0, 1, 1, 1), (0, 1, 0, 1), (0, 1, 2, 2), (0, 0, 2, 0), (0, 0, 0, 0)]
