@@ -301,4 +301,24 @@ We repeated question 1 through Studio’s Generate button on the demo account. T
 
 The separate regular LoRA attempt kept the four ranking replies intact but gained only +0.4625 against the same controls, a 35.6% relative drop. Studio withheld the conversion under the 25% tolerance. None of the eight new comparisons used that conversion.
 
-The [Broken String test](kvothe-strings.json) targets the failure modes in the text. The neutral questions allow ordinary answer lengths. Only the instructions request short memories and advice. The original 96 observations covered none of the 16 first mentions of the lute. Following the first nine consecutive decisions would cover 15 on the original examples. The new test needs to verify this coverage again on its own teachers.
+## Broken String training verification
+
+The [Broken String plan](kvothe-strings.json) left the neutral answers free to vary in length. Only the instructions asked for a short musical memory and advice. Studio accepted 16 of 19 pairs on the first round at the 0.65 cutoff. The cued answers gained +0.752344 on average. The median neutral reply ran to 518.5 words and 874 tokens. The median cued reply contained 55 words and 63.5 tokens.
+
+Every cued answer said “my lute”. Three mentioned the University and one the Eolian. Eight started with “I remember”. The others began with “my lute”, ignoring case. No neutral answer contained “lute”. We checked the exact token prefix before the first occurrence against both input branches in the [frozen observations](kvothe-word-positions.json).
+
+| Teaching collection | Pairs mentioning a lute | Standard | Sparse | Consecutive | Actually observed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eolian | 13 | 0 | 3 | 6 | 0 |
+| Road | 16 | 0 | 10 | 15 | 0 |
+| Broken String | 16 | 0 | 10 | 12 | 12 |
+
+Counts describe opportunities to learn a particular next token. The teacher's entire hidden state contributes at each position. No rule targets individual words. Broken String used 192 positions with the consecutive policy. Both earlier fits used standard observations, 96 each.
+
+The first training attempt stopped after 214 updates when free device memory fell below the reserve. **Retrain with saved examples** completed all 224 updates from the original initialization. The [refit check](kvothe-strings-refit.json) verified identical teaching files and identical generator and critic row draws for the first 214 updates. Relative weight differences at updates 56, 112 and 168 were 2.42%, 3.95% and 5.36%. Each comparison covers all 29,887,696 values, with the earlier checkpoint’s norm as the denominator. GPU execution was nondeterministic.
+
+The refit matched the [shared text selection](https://github.com/HyperGAN/particle-sliders/blob/156497a3dd05325025c5632a81d55ba0d67c860d/research/selections/defaults.json) for Joint2 rank 16 with ParticleGAN 0.19.0, Unified v21 and live weights. We rebuilt the critic conditions as 6,656 target values followed by 6,656 neutral values. Each sampler made 448 draws, visiting every row two or three times. All 224 generator losses equaled the adversarial term plus prior regularization at float32 precision. All 224 critic losses equaled the adversarial term plus the penalty. Both extra terms were nonzero throughout.
+
+At eight fixed positions, the number of top token choices that agreed with the teacher rose from five to seven. Mean KL divergence from the teacher fell from 2.5715 to 0.8120. At the same raw strength of 1, the free reply at step 224 described shaking hands in an orchestra and left the audition question unanswered. Reading a full reply matters even when the individual predictions improve.
+
+The worker saved the complete weights before the memory check stopped calibration. **Finish from saved weights** started a new Studio job. We compared the weights, fit record, teacher file, frozen manifest and targets byte for byte. All five matched. The new job ran no optimizer updates.

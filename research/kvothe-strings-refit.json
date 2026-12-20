@@ -1,0 +1,222 @@
+{
+  "plan": "kvothe-strings.json",
+  "engine": {
+    "particlegan": "0.19.0",
+    "preset": "unified_v21",
+    "formulation": "particle-joint2-r16-v1"
+  },
+  "fit": {
+    "steps": 224,
+    "horizon": 1024,
+    "seed": 7,
+    "generator_lr": 0.00075,
+    "critic_lr": 0.009
+  },
+  "particle_lr": 0.03,
+  "sources_sha256": "8f382f0f574869186eb63b4462223addc323d7008eab9923e342aa58d66a0039",
+  "refit_sha256": "22525f4f298da9c8f15ca3d1901b53d56fbdcd65c361c9fef0161fa29989f757",
+  "matched_frozen_files": 3,
+  "inputs_sha256": "b19fd322aebc3a9e4bcca6de992d554f5f1e1cea3242a4f9b979e0b4df8b0476",
+  "matched_updates": 214,
+  "draws_sha256": "2160d4f47464f4ca73835c322e383d75a33104e8de66b826d241b5bb2f9cd1aa",
+  "checkpoints": [
+    {
+      "updates": 56,
+      "weights": {
+        "tensors": 2089,
+        "values": 29887696,
+        "equal_tensors": 0,
+        "largest_absolute_difference": 0.019914464093744755,
+        "relative_l2": 0.02422446715035912
+      }
+    },
+    {
+      "updates": 112,
+      "weights": {
+        "tensors": 2089,
+        "values": 29887696,
+        "equal_tensors": 0,
+        "largest_absolute_difference": 0.06781673431396484,
+        "relative_l2": 0.03952023004924217
+      }
+    },
+    {
+      "updates": 168,
+      "weights": {
+        "tensors": 2089,
+        "values": 29887696,
+        "equal_tensors": 0,
+        "largest_absolute_difference": 0.13164424896240234,
+        "relative_l2": 0.05361449547160042
+      }
+    }
+  ],
+  "refit_trace": {
+    "updates": 224,
+    "rows": 192,
+    "batch_size": 2,
+    "g": {
+      "draws": 448,
+      "unique_rows": 192,
+      "min_visits": 2,
+      "max_visits": 3,
+      "nonzero_prior_regularization": 224
+    },
+    "d": {
+      "draws": 448,
+      "unique_rows": 192,
+      "min_visits": 2,
+      "max_visits": 3,
+      "nonzero_d_pen": 224
+    },
+    "conditions": {
+      "order": "target-neutral",
+      "response_width": 6656
+    }
+  },
+  "mean_seconds_per_update": 10.4003801412764,
+  "teacher_probes": [
+    {
+      "step": 0,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 62.5,
+      "kl_to_teacher": 2.571499824523926
+    },
+    {
+      "step": 1,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 62.5,
+      "kl_to_teacher": 2.5790860652923584
+    },
+    {
+      "step": 16,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 62.5,
+      "kl_to_teacher": 2.4662346839904785
+    },
+    {
+      "step": 32,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 62.5,
+      "kl_to_teacher": 2.1705121994018555
+    },
+    {
+      "step": 48,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 62.5,
+      "kl_to_teacher": 1.7314221858978271
+    },
+    {
+      "step": 56,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 75.0,
+      "kl_to_teacher": 1.5328339338302612
+    },
+    {
+      "step": 64,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 1.4482135772705078
+    },
+    {
+      "step": 80,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 1.2859243154525757
+    },
+    {
+      "step": 96,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 1.4276200532913208
+    },
+    {
+      "step": 112,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 1.4017847776412964
+    },
+    {
+      "step": 128,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 1.237534761428833
+    },
+    {
+      "step": 144,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 1.2479934692382812
+    },
+    {
+      "step": 160,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 1.0655014514923096
+    },
+    {
+      "step": 168,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 1.0753891468048096
+    },
+    {
+      "step": 176,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 1.0861451625823975
+    },
+    {
+      "step": 192,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 1.0580886602401733
+    },
+    {
+      "step": 208,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 0.9275800585746765
+    },
+    {
+      "step": 224,
+      "teacher_probe_rows": 8,
+      "teacher_top1_pct": 87.5,
+      "kl_to_teacher": 0.8120372891426086
+    }
+  ],
+  "raw_strength_one_examples": [
+    {
+      "updates": 56,
+      "tokens": 450,
+      "score": {
+        "effect": 0.0075,
+        "broken": 0.02
+      }
+    },
+    {
+      "updates": 112,
+      "tokens": 331,
+      "score": {
+        "effect": 0.085,
+        "broken": 0.06
+      }
+    },
+    {
+      "updates": 168,
+      "tokens": 35,
+      "score": {
+        "effect": 0.1375,
+        "broken": 0.77
+      }
+    },
+    {
+      "updates": 224,
+      "tokens": 30,
+      "score": {
+        "effect": 0.2225,
+        "broken": 0.69
+      }
+    }
+  ]
+}

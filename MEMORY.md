@@ -36,3 +36,5 @@ We checked memory separately on an RTX A6000 with the same checkpoint, precision
 | 191 and 2,141 | 22,622 | 23,262 |
 
 The shipped `bounded` profile caps the allocator at 23 GiB, or 23,552 MiB. A trial with a 22 GiB cap and expandable memory segments failed on the second batch. The 23 GiB result leaves little room for longer examples, and the worker’s free-memory check still covers other processes. Prefer an idle GPU when retraining long examples. Check the teaching files and use **Retrain with saved examples** for an interrupted fit. This starts a fresh optimizer. A complete fit that stopped later during calibration can use **Finish from saved weights**.
+
+The [fresh fit](research/kvothe-strings-refit.json) averaged 10.400 seconds per update across 224 steps. It saved its final weights, then hit the free-memory guard as calibration began. We used the second recovery action in Studio and verified the original weights and all four supporting files byte for byte before measuring strengths. This preserved the training result without relaxing the memory guard.

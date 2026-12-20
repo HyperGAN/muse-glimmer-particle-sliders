@@ -201,6 +201,17 @@ python research/check_demo.py --snapshot "$SNAPSHOT" --fit "$FIT" --adapter "$AD
 
 The data and observed positions both change, so a comparison with Encore measures the entire recipe. Record the two median training reply lengths, inspect whether the model copies instructions or speaks to Kvothe, and apply the existing eight-question threshold. Look for a specific incident that helps answer the question. A recurring opening line or a signature alone is insufficient.
 
+### Verify the interrupted and completed Broken String fits
+
+Use the two original training directories. The Studio job that finishes calibration from saved weights lacks the training trace. This [CPU check](retry_report.py) compares the frozen files, initialization, training game and sampler streams before measuring the distance between corresponding checkpoints. It also verifies every update of the completed fit with the skill’s trace checker.
+
+```sh
+CUDA_VISIBLE_DEVICES="" python research/retry_report.py \
+    --source "$INTERRUPTED_FIT" --refit "$COMPLETE_FIT"
+```
+
+The [reference measurements](kvothe-strings-refit.json) contain aggregate results only. The step-zero probe and its later readings use the same eight positions. The four free replies at raw strength one each use a different training question.
+
 ### Check repetition on a completed demo
 
 Run `python research/voice_checks.py --demo "$NEW_TEST"` on the directory written by `check_demo.py`. This rechecks the gains, failed cases and numerical verdict on CPU. The output contains aggregate counts only. A failed pair excludes both answers from the counts and still invalidates the panel mean.

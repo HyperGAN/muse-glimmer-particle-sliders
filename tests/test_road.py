@@ -429,6 +429,29 @@ def test_opening_study_preserves_controls_and_rejects_changed_inputs(
         study.prepare_study(fit, base, out)
 
 
+def test_refit_checks_both_draw_streams_for_the_full_overlap():
+    from research.retry_report import compare_traces
+
+    initial = {"step": 0, "teacher_top1_pct": 50}
+    step = {
+        "step": 1,
+        "g_rows": [1, 0],
+        "d_rows": [0, 1],
+        "unified_v21_step_scale": 1,
+    }
+    old = [initial, step]
+    new = [*old, {**step, "step": 2}]
+    assert compare_traces(old, new, "unified_v21", 2)["matched_updates"] == 1
+    for key in ("g_rows", "d_rows"):
+        changed = [initial, {**step, key: list(reversed(step[key]))}]
+        with pytest.raises(ValueError, match="draws"):
+            compare_traces(changed, new, "unified_v21", 2)
+    with pytest.raises(ValueError, match="initial probe"):
+        compare_traces([{"step": 0}, step], new, "unified_v21", 2)
+    with pytest.raises(ValueError, match="partial fit"):
+        compare_traces(new, new, "unified_v21", 2)
+
+
 def test_refit_report_uses_all_weight_values_and_rejects_wrong_layouts():
     from types import SimpleNamespace
 
