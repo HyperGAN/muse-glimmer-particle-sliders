@@ -73,6 +73,16 @@ The check requires an exact zero-strength replay on the first question, eight co
 
 The demo check records failures by question index and side. A failed control has no matched slider score. The remaining valid controls still get their comparisons for diagnosis. Any missing pair invalidates the mean and the program exits unsuccessfully. Keep the original failure in the record when investigating another idea.
 
+### Check a delivered LoRA
+
+For a successful Studio conversion from the four-question ranking panel, download the native slider, `adapter_model.safetensors` and `adapter_config.json` as the owner. Place the last two files together. On the training host, point the checker at the original attempt's fit directory and the downloads.
+
+```sh
+python research/check_lora.py "$FIT" "$NATIVE_DOWNLOAD" "$LORA_DIRECTORY"
+```
+
+The check compares both downloads with the conversion receipt, binds the teacher to the native file and checks the 416 FP32 matrices against Muse's attention layers. It recomputes paired gains against the shared control, checks the relative tolerance of 25% and compares the three saved previews per question byte for byte. It reads local evidence without generating text. The Studio worker itself checks tokens and text after reloading the regular weights. Running the file through a separate PEFT implementation is a different test.
+
 ### If the first Studio voice is weak
 
 The first idea lets the writer choose from several settings and memories. The [Eolian follow-up](kvothe-eolian.json) gives the same character one consistent experience to draw on. It pairs a brief stage mishap with an answer to the user's request. The fitting settings and acceptance criteria stay fixed. The training examples are newly generated, so this comparison cannot isolate a single causal effect.

@@ -98,6 +98,8 @@ For a Glimmer demo, run [voice_checks.py](https://github.com/HyperGAN/muse-glimm
 
 If Studio reports a warning, check the native slider and any optional regular LoRA separately. Verify the conversion used the exact native file, original prompts and controls. Recompute the conversion gain and compare it to the source under the saved tolerance. An intact conversion can lose enough effect to fail. Tell the user which artifact is available.
 
+When both files ship, download the native slider, regular weights and configuration as the owner. For Muse, run [check_lora.py](https://github.com/HyperGAN/muse-glimmer-particle-sliders/blob/main/research/check_lora.py) with the Studio fit directory, downloaded native file and folder containing the two regular files. Check the published preview bytes against the saved replies. Distinguish agreement with Studio’s own loader from independent tests using a different inference library.
+
 ## Enable in Studio
 
 Use the target app's current development branch and release workflow. Wire the catalog, native worker, runtime check, stages, sampler, merge path and documentation together. Keep unsupported runtimes unavailable and old model routes intact. Enable the model only after successful native qualification and demo verification. Test the picker, job creation, training, artifact download and replay. Report links to the code, evidence and demo, distinguishing branch, merge and deployment status.
