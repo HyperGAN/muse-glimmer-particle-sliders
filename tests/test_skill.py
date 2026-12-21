@@ -266,10 +266,11 @@ def test_skill_only_uses_an_external_trace_for_identical_recovered_weights(tmp_p
         (trained / name).write_bytes(name.encode())
 
 
-def test_skill_replays_both_row_streams_and_float32_objectives():
+@pytest.mark.parametrize("release", ["0.19.0", "0.19.1"])
+def test_skill_replays_both_row_streams_and_float32_objectives(release):
     check = run_path(str(SCRIPTS / "check_text_binding.py"))["check_trace"]
     meta = {
-        "particlegan": "0.19.0",
+        "particlegan": release,
         "preset": "unified_v21",
         "formulation": "particle-joint2-r16-v1",
         "seed": 7,
