@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11,<3.15"
 license = "MIT"
 dependencies = [
-  "particle-sliders-vibe[text,glimmer] @ git+https://github.com/HyperGAN/particle-sliders.git@8320d0a86208b577fb7cd24ee7e7358bcce8d167#subdirectory=packages/particle-sliders-vibe",
+  "particle-sliders-vibe[text,glimmer] @ git+https://github.com/HyperGAN/particle-sliders.git@344f5db6a8736da69a6b3c56d0d1bf106ec6ae2d#subdirectory=packages/particle-sliders-vibe",
 ]
 
 [project.optional-dependencies]
