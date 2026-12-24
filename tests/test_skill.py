@@ -266,12 +266,19 @@ def test_skill_only_uses_an_external_trace_for_identical_recovered_weights(tmp_p
         (trained / name).write_bytes(name.encode())
 
 
-@pytest.mark.parametrize("release", ["0.19.0", "0.19.1"])
-def test_skill_replays_both_row_streams_and_float32_objectives(release):
+@pytest.mark.parametrize(
+    ("release", "preset"),
+    [
+        ("0.19.0", "unified_v21"),
+        ("0.19.1", "unified_v21"),
+        ("0.20.0", "unified_v22"),
+    ],
+)
+def test_skill_replays_both_row_streams_and_float32_objectives(release, preset):
     check = run_path(str(SCRIPTS / "check_text_binding.py"))["check_trace"]
     meta = {
         "particlegan": release,
-        "preset": "unified_v21",
+        "preset": preset,
         "formulation": "particle-joint2-r16-v1",
         "seed": 7,
         "updates": 3,
@@ -299,9 +306,9 @@ def test_skill_replays_both_row_streams_and_float32_objectives(release):
                 "d_adv": 0.625,
                 "d_pen": 0.125,
                 "d_loss": 0.75,
-                "unified_v21_step_scale": 1.0,
-                "unified_v21_chord_phase": angle,
-                "unified_v21_d_amort_count": 0.0,
+                f"{preset}_step_scale": 1.0,
+                f"{preset}_chord_phase": angle,
+                f"{preset}_d_amort_count": 0.0,
             }
         )
     report = check(log, meta, 3)
@@ -312,8 +319,8 @@ def test_skill_replays_both_row_streams_and_float32_objectives(release):
     )
     for delta, message in [
         ({"unified_v20_step_scale": 1.0}, "formulation"),
-        ({"unified_v21_chord_phase": 0.0}, "probe phase"),
-        ({"unified_v21_d_amort_count": 2.0}, "amortization"),
+        ({f"{preset}_chord_phase": 0.0}, "probe phase"),
+        ({f"{preset}_d_amort_count": 2.0}, "amortization"),
         ({"g_rows": [0, 2]}, "g draws"),
         ({"d_row_exposures": 12}, "d draws"),
         ({"g_loss": 0.75}, "g loss"),
