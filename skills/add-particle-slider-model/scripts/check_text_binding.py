@@ -138,6 +138,7 @@ def check_trace(metrics, meta, rows):
         ("0.18.1", "unified_v20"),
         ("0.19.0", "unified_v21"),
         ("0.19.1", "unified_v21"),
+        ("0.20.0", "unified_v22"),
     } or meta.get("formulation") != "particle-joint2-r16-v1":
         raise ValueError("This trace check requires a supported Joint2 text fit")
     steps = meta["updates"]
