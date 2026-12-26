@@ -22,7 +22,7 @@ The [Encore refit](research/RESULTS.md#kvothe-an-encore-studio-result) used the 
 
 For conversation, try **Silver Pipes at weight 1.2**. Ask “What did you spend your first real earnings on, and why? Keep it short.” The first conversation test lost one control to the token limit. In a [separate test with the same weight](research/RESULTS.md#independent-replication-at-12), all eight comparisons finished and five answers used personal musical details. The voice still varies. Studio's default stays at 1.
 
-New fits use ParticleGAN 0.20.0. The [27-setting comparison](research/RESULTS.md#matching-the-road-learning-rates-and-training-game) selected the default rates and training budget. The completed Road test used a saved 0.18.1 fit. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
+New fits use ParticleGAN 0.20.1. The [27-setting comparison](research/RESULTS.md#matching-the-road-learning-rates-and-training-game) selected the default rates and training budget. The completed Road test used a saved 0.18.1 fit. See the [measured resource use](MEMORY.md). Download the original checkpoint separately.
 
 ## Install and check
 
@@ -53,11 +53,11 @@ muse-glimmer-vibe --snapshot "$SNAPSHOT" --vibe 'A wry traveling musician who an
 muse-glimmer-vibe --snapshot "$SNAPSHOT" --prompt 'What makes a good neighbor?' --adapter "$ADAPTER" --strength 1
 ```
 
-Set `ADAPTER` to the exported native slider. The shared [Vibe workflow](https://github.com/HyperGAN/particle-sliders/tree/a1719f31d3369630c208894077262f1f17abd64c/packages/particle-sliders-vibe) uses a configured prompt writer and judge during training. Its default NanoGPT provider reads `NANOGPT_API_KEY` and receives the style, teaching prompts and replies. Generation with a downloaded snapshot runs locally. For calibrated exports, strength 1 uses the selected dose and 0 turns the slider off.
+Set `ADAPTER` to the exported native slider. The shared [Vibe workflow](https://github.com/HyperGAN/particle-sliders/tree/211ca870665d4180869e913260c126f6c930fd33/packages/particle-sliders-vibe) uses a configured prompt writer and judge during training. Its default NanoGPT provider reads `NANOGPT_API_KEY` and receives the style, teaching prompts and replies. Generation with a downloaded snapshot runs locally. For calibrated exports, strength 1 uses the selected dose and 0 turns the slider off.
 
 Studio keeps complete answers for training and scoring. If Muse exhausts its 4,096-token budget on a teaching reply, Vibe keeps a record of the attempt and tries another candidate. A truncated control uses a reserve question. A capped slider reply disqualifies that strength. Calibration keeps the same control questions for every other setting. A capped reply cannot earn a score or become a training pair. On a stopped Studio job with saved teaching progress, choose **Continue from saved progress** to retain accepted pairs and request new prompts for the remaining slots. If calibration stopped on a previous version, install the current worker and choose **Finish from saved weights**. This retains complete readings and skips any saved overlong trial.
 
-The plugin registers the text and signed merge entry points under `muse-glimmer-1.5-30b`. It uses the 52 decoder layers' query, key, value and output projections. It pins the chat date for reproducible token histories and prefills the user-facing answer channel at low effort. New fits use the shared Joint2 rank-16 adapter, stock ParticleGAN 0.20.0 with `unified_v22`, and live RAW weights without EMA. The [matched v21 rate comparison](research/kvothe-road-rate-measurements.json) selected the same default rates as the v20 pilot. The plugin runs 336 updates at generator rate 0.00075 and critic rate 0.009 with seed 7 on a 1,024-update schedule. Each new style gets its own strength search.
+The plugin registers the text and signed merge entry points under `muse-glimmer-1.5-30b`. It uses the 52 decoder layers' query, key, value and output projections. It pins the chat date for reproducible token histories and prefills the user-facing answer channel at low effort. New fits use the shared Joint2 rank-16 adapter, stock ParticleGAN 0.20.1 with `unified_v22`, and live RAW weights without EMA. The [matched v21 rate comparison](research/kvothe-road-rate-measurements.json) selected the same default rates as the v20 pilot. The plugin runs 336 updates at generator rate 0.00075 and critic rate 0.009 with seed 7 on a 1,024-update schedule. Each new style gets its own strength search.
 
 Glimmer may start another assistant message before finishing a turn. The decoder exposes the final user-facing message after a valid stop token. It returns empty text for a truncated or malformed answer. If this happens during generation, try a shorter task or a lower strength. The original token sequence is retained locally for exact replay.
 
@@ -72,12 +72,12 @@ This setting affects newly frozen, full-length teaching sets. Refitting an exist
 For a fresh installation, check the resolved game in the worker environment from this checkout.
 
 ```sh
-python skills/add-particle-slider-model/scripts/check_text_binding.py muse-glimmer-1.5-30b --sessions --expect-engine 0.20.0 unified_v22
+python skills/add-particle-slider-model/scripts/check_text_binding.py muse-glimmer-1.5-30b --sessions --expect-engine 0.20.1 unified_v22
 ```
 
 After training, add `--artifact "$ADAPTER" --fresh` to compare the export to this recipe. Omit `--fresh` for an archived file. The original Kvothe screens and Studio trials used [the 0.18.1 worker](https://github.com/HyperGAN/muse-glimmer-particle-sliders/tree/d47d45715990ea690b67713dc98109b0dbe2ded6) with `unified_v20`. Its Joint2 RAWs retain their original version and preset when read by the new worker. Keep a full optimizer checkpoint in its original environment. Merge only sliders trained on the same model and ParticleGAN release.
 
-To compare the installed game against the [shared text-generation selection](https://github.com/HyperGAN/particle-sliders/blob/a1719f31d3369630c208894077262f1f17abd64c/research/selections/defaults.json), download that JSON and add `--defaults path/to/defaults.json`. The check hashes the ParticleGAN Python files loaded from the installed package. The text sessions expose a 6,656-wide continuous vector and select the continuous penalty explicitly.
+To compare the installed game against the [shared text-generation selection](https://github.com/HyperGAN/particle-sliders/blob/211ca870665d4180869e913260c126f6c930fd33/research/selections/defaults.json), download that JSON and add `--defaults path/to/defaults.json`. The check hashes the ParticleGAN Python files loaded from the installed package. The text sessions expose a 6,656-wide continuous vector and select the continuous penalty explicitly.
 
 Add `--fit "$FIT"` alongside `--artifact "$ADAPTER"` to reconstruct the ordered target and neutral vectors, replay the two sampler streams and check the loss arithmetic for every update. Use the original optimizer directory containing `metrics.jsonl`. For a recovered calibration, check the original `trained.safetensors` there and verify the recovered publication against its own directory with [check_demo.py](research/check_demo.py).
 
