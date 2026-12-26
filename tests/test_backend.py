@@ -232,7 +232,7 @@ def test_stock_fit_reload_and_zero(tiny, tmp_path):
         == version("particlegan")
         == version("particle-sliders-core")
     )
-    assert (meta["particlegan"], meta["preset"]) == ("0.20.0", "unified_v22")
+    assert (meta["particlegan"], meta["preset"]) == ("0.20.1", "unified_v22")
     assert meta["geometry"]["preset"] == meta["preset"]
     assert meta["geometry"]["rank"] == 16
     assert meta["geometry"]["critic"] == "joint2"

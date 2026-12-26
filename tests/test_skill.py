@@ -272,6 +272,7 @@ def test_skill_only_uses_an_external_trace_for_identical_recovered_weights(tmp_p
         ("0.19.0", "unified_v21"),
         ("0.19.1", "unified_v21"),
         ("0.20.0", "unified_v22"),
+        ("0.20.1", "unified_v22"),
     ],
 )
 def test_skill_replays_both_row_streams_and_float32_objectives(release, preset):
