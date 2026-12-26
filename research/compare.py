@@ -1,7 +1,10 @@
 """Reproducible native LR screen. See research/README.md for the decision rule."""
 
 import argparse
+from contextlib import ExitStack
+from functools import partial
 import gc
+import json
 import os
 import time
 from dataclasses import asdict
@@ -10,10 +13,13 @@ from statistics import fmean
 
 import torch
 from particle_sliders.backends import PreparedResponse, ResponseRow
+from particle_sliders.export_v2 import EXPORT_V2, example_weights, verify_receipt
+from particle_sliders.isolation import CalibrationExample
 from particle_sliders_vibe import digest, file_digest, read_json, write_json
+from particle_sliders_vibe import weight_export
 from particle_sliders_vibe.image_judge import JEV
 from particle_sliders_vibe.text_device import text_host
-from particle_sliders_vibe.text_model import fit, freeze_rows
+from particle_sliders_vibe.text_model import TextResponse, _teacher_group, fit, freeze_rows
 from particle_sliders_vibe.text_workflow import (
     TEACHER_TARGET,
     TextJudge,
@@ -21,6 +27,7 @@ from particle_sliders_vibe.text_workflow import (
     qualify_scene,
 )
 from safetensors import safe_open
+from safetensors.torch import save_file
 
 from muse_glimmer_sliders import MODEL
 from muse_glimmer_sliders.backend import TARGETS
@@ -174,6 +181,52 @@ def evaluate(host, panel, off, judge, directory, alpha):
     return {"gain": fmean(scores), "gains": scores}
 
 
+def deliver_checkpoint(host, rows, directory, step):
+    """The study also grades intermediate updates. Keep their training RAWs intact."""
+    raw = directory / f"raw-{step}.safetensors"
+    with safe_open(raw, framework="pt", device="cpu") as source:
+        meta = json.loads(source.metadata()["text_vibe"])
+    if meta["updates"] != step or "export_policy" in meta:
+        raise ValueError("Expected a pristine intermediate Vibe checkpoint")
+    adapter = host.mixer.adapters["training"]
+    response = TextResponse(host, adapter)
+    examples = [
+        CalibrationExample(_teacher_group(i, row), row.neutral, row.target, partial(response.generated, row))
+        for i, row in enumerate(rows)
+    ]
+    path = directory / f"teacher-{step}.safetensors"
+    with ExitStack() as scope:
+        # Vibe pauses block checkpointing during its finished-output callback.
+        for block in host.tower.layers:
+            scope.callback(setattr, block, "training", block.training)
+            block.training = True
+        with example_weights(adapter, examples) as proof:
+            save_file({k: v.detach().cpu().contiguous() for k, v in adapter.state_dict().items()},
+                      path, metadata={"text_vibe": json.dumps(dict(meta, export_policy=EXPORT_V2))})
+    weight_export.bind(path, dict(proof, training_sha256=file_digest(raw)))
+
+
+def candidate_file(directory, plan, step):
+    terminal = step == plan["steps"]
+    trained = directory / "trained.safetensors"
+    original = directory / f"raw-{step}.safetensors"
+    marker = directory / "delivery.json"
+    if not marker.exists():
+        with safe_open(trained, framework="pt", device="cpu") as source:
+            meta = json.loads((source.metadata() or {}).get("text_vibe", "{}"))
+        if "export_policy" in meta or weight_export.sidecar(trained).exists():
+            raise ValueError("Missing study delivery policy for an exported teacher")
+        # Unmarked archived sweeps compared the original training weights.
+        return trained if terminal else original
+    if read_json(marker) != {"policy": EXPORT_V2, "checkpoints": plan["checkpoints"]}:
+        raise ValueError("Study delivery policy differs")
+    path = trained if terminal else directory / f"teacher-{step}.safetensors"
+    proof = verify_receipt(path)
+    if not terminal and proof.get("training_sha256") != file_digest(original):
+        raise ValueError("Study teacher belongs to a different training checkpoint")
+    return path
+
+
 def run_arm(host, plan, root, judge, frozen, off, index):
     directory = root / f"arm-{index}"
     rates = plan["rates"][index]
@@ -182,6 +235,12 @@ def run_arm(host, plan, root, judge, frozen, off, index):
     raw = directory / "trained.safetensors"
     if not raw.exists():
         log("fit", index, rates)
+        bind(directory / "delivery.json", {"policy": EXPORT_V2, "checkpoints": plan["checkpoints"]})
+
+        def grade(step):
+            if step != plan["steps"] and step in plan["checkpoints"]:
+                deliver_checkpoint(host, frozen, directory, step)
+
         fit(
             host,
             frozen,
@@ -189,6 +248,7 @@ def run_arm(host, plan, root, judge, frozen, off, index):
             steps=plan["steps"],
             horizon=plan["horizon"],
             seed=plan["seed"],
+            check_output=grade,
             **rates,
             progress=lambda step, total: (
                 log("update", index, step, total)
@@ -199,7 +259,7 @@ def run_arm(host, plan, root, judge, frozen, off, index):
     results = []
     for step in plan["checkpoints"]:
         clear(host)
-        path = raw if step == plan["steps"] else directory / f"raw-{step}.safetensors"
+        path = candidate_file(directory, plan, step)
         arm = directory / f"step-{step}"
         sha = file_digest(path)
         bind(
@@ -242,12 +302,7 @@ def choose(scores):
 
 
 def selected_file(root, plan, winner):
-    name = (
-        "trained.safetensors"
-        if winner["updates"] == plan["steps"]
-        else f"raw-{winner['updates']}.safetensors"
-    )
-    path = root / f"arm-{winner['arm']}" / name
+    path = candidate_file(root / f"arm-{winner['arm']}", plan, winner["updates"])
     if file_digest(path) != winner["sha256"]:
         raise ValueError("Selected file changed")
     return path

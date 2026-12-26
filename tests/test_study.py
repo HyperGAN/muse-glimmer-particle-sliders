@@ -123,6 +123,8 @@ def test_export_requires_a_confirmed_replay_and_same_raw_sweep():
 
 
 def test_export_reconstructs_the_entire_sweep_without_running_a_model(tmp_path):
+    from safetensors.torch import save_file
+
     from research.export import verify_search
 
     rates = {"generator_lr": 0.001, "critic_lr": 0.009}
@@ -139,7 +141,7 @@ def test_export_reconstructs_the_entire_sweep_without_running_a_model(tmp_path):
     compare.write_json(tmp_path / "frozen.json", frozen)
     directory.mkdir()
     raw = directory / "trained.safetensors"
-    raw.write_bytes(b"checkpoint")
+    save_file({}, raw, metadata={"text_vibe": '{"updates":1}'})
     sha = compare.file_digest(raw)
     compare.write_json(step / "binding.json", {"sha256": sha, "frozen": frozen})
     common = {"arm": 0, "updates": 1, **rates, "sha256": sha}
@@ -171,8 +173,11 @@ def test_export_reconstructs_the_entire_sweep_without_running_a_model(tmp_path):
     compare.write_json(cap, {**capped, "score": on["score"]})
     with pytest.raises(ValueError, match="stop reason"):
         verify_search(tmp_path, plan)
-    raw.write_bytes(b"another checkpoint")
+    save_file({}, raw, metadata={"text_vibe": '{"updates":2}'})
     with pytest.raises(ValueError, match="Selected file changed"):
+        verify_search(tmp_path, plan)
+    save_file({}, raw, metadata={"text_vibe": json.dumps({"export_policy": compare.EXPORT_V2})})
+    with pytest.raises(ValueError, match="Missing study delivery policy"):
         verify_search(tmp_path, plan)
 
 

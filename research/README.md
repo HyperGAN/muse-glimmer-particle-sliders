@@ -1,6 +1,12 @@
 # Kvothe learning-rate screen
 
-The original Kvothe screens and v20 checkpoint comparison used ParticleGAN 0.18.1. Reproduce them from the [pinned v20 checkout](https://github.com/HyperGAN/muse-glimmer-particle-sliders/tree/d47d45715990ea690b67713dc98109b0dbe2ded6) in a separate environment. Fresh fits on the current branch use 0.19.0 and `unified_v21`. Start each comparison in a new output directory and keep the original receipts.
+The original Kvothe screens and v20 checkpoint comparison used ParticleGAN 0.18.1. Reproduce them from the [pinned v20 checkout](https://github.com/HyperGAN/muse-glimmer-particle-sliders/tree/d47d45715990ea690b67713dc98109b0dbe2ded6) in a separate environment. Fresh fits on the current branch use 0.20.1 and `unified_v22`. Start each comparison in a new output directory and keep the original receipts.
+
+For fresh comparisons, Export v2 runs at every update selected for scoring.
+The study retains the unmodified `raw-*.safetensors` checkpoints and writes
+`teacher-*.safetensors` for intermediate comparisons. The final comparison
+uses Vibe's `trained.safetensors`. Each delivered teacher has an
+`.export-v2.json` receipt. Training continues from the original optimizer state.
 
 The [fixed plan](kvothe.json) tests a first-person musician and arcanist voice on original prompts. It uses no book passages. This is a small, single-seed experiment for this character. Keep the confirmation set separate from training, selection and any subsequent search.
 

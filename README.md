@@ -48,12 +48,17 @@ The first load checks SHA-256 digests for the metadata, tokenizer, template and 
 
 ## Train and replay
 
+For fresh fits, Export v2 calibrates the final up projections on the matched
+training histories. Strength selection and LoRA distillation use this saved
+teacher. Keep both `.export-v2.json` receipts with the original
+`trained.safetensors` and the published `slider.safetensors`.
+
 ```bash
 muse-glimmer-vibe --snapshot "$SNAPSHOT" --vibe 'A wry traveling musician who answers directly' --out runs/musician
 muse-glimmer-vibe --snapshot "$SNAPSHOT" --prompt 'What makes a good neighbor?' --adapter "$ADAPTER" --strength 1
 ```
 
-Set `ADAPTER` to the exported native slider. The shared [Vibe workflow](https://github.com/HyperGAN/particle-sliders/tree/211ca870665d4180869e913260c126f6c930fd33/packages/particle-sliders-vibe) uses a configured prompt writer and judge during training. Its default NanoGPT provider reads `NANOGPT_API_KEY` and receives the style, teaching prompts and replies. Generation with a downloaded snapshot runs locally. For calibrated exports, strength 1 uses the selected dose and 0 turns the slider off.
+Set `ADAPTER` to the exported native slider. The shared [Vibe workflow](https://github.com/HyperGAN/particle-sliders/tree/51825a6435ab1a4803fc091b138735025e3d1a54/packages/particle-sliders-vibe) uses a configured prompt writer and judge during training. Its default NanoGPT provider reads `NANOGPT_API_KEY` and receives the style, teaching prompts and replies. Generation with a downloaded snapshot runs locally. For calibrated exports, strength 1 uses the selected dose and 0 turns the slider off.
 
 Studio keeps complete answers for training and scoring. If Muse exhausts its 4,096-token budget on a teaching reply, Vibe keeps a record of the attempt and tries another candidate. A truncated control uses a reserve question. A capped slider reply disqualifies that strength. Calibration keeps the same control questions for every other setting. A capped reply cannot earn a score or become a training pair. On a stopped Studio job with saved teaching progress, choose **Continue from saved progress** to retain accepted pairs and request new prompts for the remaining slots. If calibration stopped on a previous version, install the current worker and choose **Finish from saved weights**. This retains complete readings and skips any saved overlong trial.
 
@@ -77,7 +82,7 @@ python skills/add-particle-slider-model/scripts/check_text_binding.py muse-glimm
 
 After training, add `--artifact "$ADAPTER" --fresh` to compare the export to this recipe. Omit `--fresh` for an archived file. The original Kvothe screens and Studio trials used [the 0.18.1 worker](https://github.com/HyperGAN/muse-glimmer-particle-sliders/tree/d47d45715990ea690b67713dc98109b0dbe2ded6) with `unified_v20`. Its Joint2 RAWs retain their original version and preset when read by the new worker. Keep a full optimizer checkpoint in its original environment. Merge only sliders trained on the same model and ParticleGAN release.
 
-To compare the installed game against the [shared text-generation selection](https://github.com/HyperGAN/particle-sliders/blob/211ca870665d4180869e913260c126f6c930fd33/research/selections/defaults.json), download that JSON and add `--defaults path/to/defaults.json`. The check hashes the ParticleGAN Python files loaded from the installed package. The text sessions expose a 6,656-wide continuous vector and select the continuous penalty explicitly.
+To compare the installed game against the [shared text-generation selection](https://github.com/HyperGAN/particle-sliders/blob/51825a6435ab1a4803fc091b138735025e3d1a54/research/selections/defaults.json), download that JSON and add `--defaults path/to/defaults.json`. The check hashes the ParticleGAN Python files loaded from the installed package. The text sessions expose a 6,656-wide continuous vector and select the continuous penalty explicitly.
 
 Add `--fit "$FIT"` alongside `--artifact "$ADAPTER"` to reconstruct the ordered target and neutral vectors, replay the two sampler streams and check the loss arithmetic for every update. Use the original optimizer directory containing `metrics.jsonl`. For a recovered calibration, check the original `trained.safetensors` there and verify the recovered publication against its own directory with [check_demo.py](research/check_demo.py).
 

@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 import torch
+from particle_sliders.execution.session_worker import deliver_native, save_checkpoint
+from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
 from particle_sliders.inference import inference_backend, open_inference, read_inference
 from particle_sliders.lifecycle import UnsupportedOperation
 from particle_sliders.response import open_response, response_backend
@@ -13,12 +15,12 @@ from particle_sliders_vibe import file_digest, write_json
 from particle_sliders_vibe.text_model import fit, freeze_rows
 from safetensors.torch import load_file
 
-from muse_glimmer_sliders import MODEL, native
+from muse_glimmer_sliders import MODEL, delivery, native
 from muse_glimmer_sliders.backend import BACKEND, TARGETS
 
 
 def test_response_registration():
-    assert response_backend(MODEL) is native.RESPONSE
+    assert response_backend(MODEL) is delivery.RESPONSE
     assert inference_backend(MODEL) is native.INFERENCE
     assert native.CAPS.response_shape == (1, 6656)
     assert native.CAPS.penalty_input_domain == "continuous"
@@ -41,6 +43,7 @@ def cpu_runtime(tmp_path, tiny, monkeypatch):
             tiny.mixer.close()
 
     caps = replace(native.CAPS, response_shape=(1, 32), base_precisions=("float32",))
+    monkeypatch.setattr(delivery, "RESPONSE", replace(delivery.RESPONSE, capabilities=caps))
     for name, value in {
         "WIDTH": 32,
         "VOCAB": 96,
@@ -87,6 +90,31 @@ def cpu_runtime(tmp_path, tiny, monkeypatch):
     return tiny, config, rows, recipe
 
 
+def test_graded_intermediate_teacher_matches_an_independent_endpoint(cpu_runtime, tmp_path):
+    from research import compare
+
+    host, _, rows, recipe = cpu_runtime
+    plan = {"steps": 2, "checkpoints": [1, 2]}
+    write_json(tmp_path / "delivery.json", {"policy": EXPORT_V2, "checkpoints": plan["checkpoints"]})
+
+    def grade(step):
+        if step == 1:
+            compare.deliver_checkpoint(host, rows, tmp_path, step)
+
+    fit(host, rows, tmp_path / "trained.safetensors", check_output=grade, **asdict(recipe))
+    host.mixer.close()
+    for step in plan["checkpoints"]:
+        delivered = compare.candidate_file(tmp_path, plan, step)
+        path = tmp_path / f"independent-{step}.safetensors"
+        fit(host, rows, path, **asdict(replace(recipe, steps=step)))
+        host.mixer.close()
+        reference = load_file(path)
+        assert all(torch.equal(reference[name], value) for name, value in load_file(delivered).items())
+    (tmp_path / "raw-1.safetensors").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="different training checkpoint"):
+        compare.candidate_file(tmp_path, plan, 1)
+
+
 def test_response_resume_and_standalone_inference(cpu_runtime, tmp_path, monkeypatch):
     host, config, rows, recipe = cpu_runtime
     checkpoint = tmp_path / "step-1.pt"
@@ -104,13 +132,24 @@ def test_response_resume_and_standalone_inference(cpu_runtime, tmp_path, monkeyp
         assert torch.equal(expected, resumed.evaluate(strength=1))
         with pytest.raises(ValueError, match="row"):
             resumed.evaluate(split="missing")
-        resumed.export_inference(export)
+        final = tmp_path / "training.pt"
+        record = save_checkpoint(resumed, final, EXPORT_V2)
+        deliver_native(resumed, export, checkpoint=final, policy=EXPORT_V2)
+        assert verify_receipt(export)["training_sha256"] == record["sha256"]
+        assert torch.equal(expected, resumed.evaluate(strength=1))
     packet = read_inference(export)
     assert packet["origin"]["completed_steps"] == 2
     assert str(tmp_path) not in str(packet["specification"])
     assert not host.tower.is_gradient_checkpointing
     # The separate core entry point must follow the same updates as Vibe.
-    fit(host, rows, tmp_path / "vibe.safetensors", steps=2, horizon=8)
+    observed = {}
+
+    @torch.no_grad()
+    def sample(step):
+        observed[step] = host.response(rows[0].row.neutral).clone()
+
+    fit(host, rows, tmp_path / "vibe.safetensors", steps=2, horizon=8, check_output=sample)
+    expected = observed[2]
     expected_weights = load_file(tmp_path / "vibe.safetensors")
     assert expected_weights.keys() == packet["network"].keys()
     assert all(
