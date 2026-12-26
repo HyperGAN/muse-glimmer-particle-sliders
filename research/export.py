@@ -7,6 +7,8 @@ from tempfile import TemporaryDirectory
 
 from particle_slider_merging.task import merge
 from particle_sliders.calibration import calibrate, stamp, uncalibrated
+from particle_sliders.export_v2 import verify_receipt
+from particle_sliders_vibe import weight_export
 from particle_sliders_vibe import digest, file_digest, read_json
 from particle_sliders_vibe.text_device import text_host
 
@@ -184,6 +186,8 @@ def export(snapshot, root):
                 raise ValueError("Existing export conflicts with the checked adapter")
         else:
             adapter.rename(out)
+        if weight_export.sidecar(raw).exists():
+            result["export_v2"] = weight_export.bind(out, verify_receipt(raw))
         compare.bind(root / "export.json", result)
         compare.log("verified calibrated export", result)
 

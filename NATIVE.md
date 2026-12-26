@@ -21,6 +21,8 @@ import os
 from pathlib import Path
 
 from particle_sliders.response import open_response
+from particle_sliders.execution.session_worker import deliver_native, export_policy, save_checkpoint
+from particle_sliders.export_v2 import EXPORT_V2
 from muse_glimmer_sliders.backend import BACKEND
 from muse_glimmer_sliders.native import response_config
 
@@ -30,14 +32,19 @@ vibe = json.loads((run / "frozen-source.json").read_text())["vibe"]
 config = response_config(snapshot, run, cohort="musician-study-1", vibe=vibe)
 with open_response(config) as session:
     session.step()
-    session.checkpoint(run / "after-one.pt")
+    save_checkpoint(session, run / "after-one.pt", EXPORT_V2)
 
 with open_response(config, resume=run / "after-one.pt") as session:
     session.train(stop_after=BACKEND.recipe.steps)
     control = session.evaluate(index=0, strength=0)
-    adapted = session.evaluate(index=0, strength=1)
-    session.export_inference(run / "response.pt")
+    policy = export_policy(None, run / "after-one.pt")
+    save_checkpoint(session, run / "training.pt", policy)
+    deliver_native(session, run / "response.pt", checkpoint=run / "training.pt", policy=policy)
 ```
+
+The response export uses the same grouped histories and active mixer as the
+Vibe fit. Keep `response.pt.export-v2.json` with the delivered weights. The
+training checkpoints and their `.export-policy.json` records allow continuation.
 
 Core owns each update, the checkpoint, the observation scope and the export. The configured total budget is the optimizer schedule horizon. Use `stop_after` for the desired number of updates. The two values can differ. The numerical session uses the same Joint2 initialization, 208 attention projections, fixed particle rate and batch size as Vibe.
 

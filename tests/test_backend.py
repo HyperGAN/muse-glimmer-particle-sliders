@@ -220,11 +220,20 @@ def test_joint2_training_uses_the_matched_continuous_game(tiny, tmp_path, monkey
 
 
 def test_stock_fit_reload_and_zero(tiny, tmp_path):
+    from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
+
     rows = teaching_rows(tiny)
     ids = tiny.encode("West")
     off = tiny.response(ids).detach()
     path = tmp_path / "slider.safetensors"
-    meta = fit(tiny, rows, path, steps=2, horizon=8)
+    observed = {}
+
+    @torch.no_grad()
+    def sample(step):
+        observed[step] = tiny.response(ids).clone()
+
+    meta = fit(tiny, rows, path, steps=2, horizon=8, check_output=sample)
+    assert meta["export_policy"] == verify_receipt(path)["policy"] == EXPORT_V2
     assert meta["weights"] == "raw" and meta["updates"] == 2
     assert meta["formulation"] == "particle-joint2-r16-v1"
     assert (
@@ -242,8 +251,7 @@ def test_stock_fit_reload_and_zero(tiny, tmp_path):
     assert meta["ema_decay"] is None
     assert meta["targets"] == list(TARGETS[:8])
     assert not any(p.requires_grad for p in tiny.model.parameters())
-    with tiny.mixer.scales({"training": 1.0}):
-        on = tiny.response(ids).detach()
+    on = observed[2]
     assert torch.isfinite(on).all() and not torch.equal(on, off)
     tiny.mixer.close()
     invalid = tmp_path / "mislabeled.safetensors"

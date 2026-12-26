@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11,<3.15"
 license = "MIT"
 dependencies = [
-  "particle-sliders-vibe[text,glimmer] @ git+https://github.com/HyperGAN/particle-sliders.git@211ca870665d4180869e913260c126f6c930fd33#subdirectory=packages/particle-sliders-vibe",
+  "particle-sliders-vibe[text,glimmer] @ git+https://github.com/HyperGAN/particle-sliders.git@51825a6435ab1a4803fc091b138735025e3d1a54#subdirectory=packages/particle-sliders-vibe",
 ]
 
 [project.optional-dependencies]
@@ -24,7 +24,7 @@ muse-glimmer-check = "muse_glimmer_sliders.snapshot:main"
 "muse-glimmer-1.5-30b" = "muse_glimmer_sliders.backend:BACKEND"
 
 [project.entry-points."particle_sliders.response_backends"]
-"muse-glimmer-1.5-30b" = "muse_glimmer_sliders.native:RESPONSE"
+"muse-glimmer-1.5-30b" = "muse_glimmer_sliders.delivery:RESPONSE"
 
 [project.entry-points."particle_sliders.inference_backends"]
 "muse-glimmer-1.5-30b" = "muse_glimmer_sliders.native:INFERENCE"

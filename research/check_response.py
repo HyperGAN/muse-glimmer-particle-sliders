@@ -1,12 +1,15 @@
 """Test resumed core training and independent numerical replay on the short screen."""
 
 import argparse
+import json
 import os
 from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
 
 import torch
+from particle_sliders.execution.session_worker import export_policy, save_checkpoint
+from particle_sliders.export_v2 import EXPORT_V2, RAW, export_weights, verify_receipt, write_receipt
 from particle_sliders.inference import open_inference
 from particle_sliders.response import open_response
 from particle_sliders_vibe import file_digest, read_json, write_json
@@ -152,6 +155,11 @@ def train(snapshot, root, resume):
     )
     checkpoint = root / "step-one.pt"
     export = root / "response.pt"
+    # An exact replay of an older Vibe control must retain its original weights.
+    with safe_open(ref["raw"], framework="pt", device="cpu") as source:
+        policy = json.loads(source.metadata()["text_vibe"]).get("export_policy", RAW)
+    if policy == EXPORT_V2:
+        verify_receipt(ref["raw"])
     if not resume:
         if checkpoint.exists():
             raise FileExistsError(checkpoint)
@@ -162,7 +170,7 @@ def train(snapshot, root, resume):
             ):
                 raise ValueError("Initial response differs from the frozen control")
             run.step()
-            run.checkpoint(checkpoint)
+            save_checkpoint(run, checkpoint, policy)
             first = fingerprint(run.evaluate(index=0, strength=1))
             if first == off:
                 raise ValueError("First update did not change the response")
@@ -172,7 +180,7 @@ def train(snapshot, root, resume):
             )
         return
     previous = read_json(root / "first.json")
-    if previous["raw_sha256"] != ref["sha256"]:
+    if previous["raw_sha256"] != ref["sha256"] or export_policy(None, checkpoint) != policy:
         raise ValueError("The chosen Vibe control changed after the first step")
     with open_response(config, resume=checkpoint) as run:
         if (
@@ -183,8 +191,14 @@ def train(snapshot, root, resume):
         run.train(
             stop_after=recipe.steps, on_step=lambda m: compare.log("step", m["step"])
         )
-        on = fingerprint(run.evaluate(index=0, strength=1))
-        packet = run.export_inference(export)
+        record = save_checkpoint(run, root / "training.pt", policy)
+        with export_weights(run.game, policy=policy, groups=run.binding.export_groups,
+                            observation=run.binding.observation) as correction:
+            on = fingerprint(run.evaluate(index=0, strength=1))
+            packet = run.export_inference(export)
+        if policy == EXPORT_V2:
+            write_receipt(export, dict(correction, training_sha256=record["sha256"]))
+            verify_receipt(export)
         if packet["origin"]["completed_steps"] != recipe.steps or on == previous["off"]:
             raise ValueError("Unchanged or incomplete response export")
         measured = check_weights(packet["network"], ref)
